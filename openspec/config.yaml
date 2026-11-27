@@ -1,0 +1,53 @@
+schema: spec-driven
+
+context: |
+  Language: Portuguese (pt-BR)
+  All artifacts must be written in Brazilian Portuguese.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Projeto: RAG-OFERTAS, agente de apoio a ofertas e orçamentos de construção
+  de linhas de transmissão. Usuários: orçamentistas.
+
+  Documentos de referência (ler antes de propor mudanças):
+  - docs/levantamento-requisitos.md: escopo, workflow de 10 passos, requisitos
+  - docs/mapeamento-calculo-lt.md: estrutura da planilha de custo "Calculo LT"
+  - docs/mapeamento-templates-e-controle.md: templates PT/PC e Controle de Ofertas
+  - docs/mapeamento-base-json.md: base de KPIs existente (BASE/base.json)
+  - docs/prototipo-telas.md: telas do protótipo (Prototipagem/) e sistema de design Broadsheet
+  - docs/analise-dashboard-existente.md: painel atual, origem do extrator
+  - docs/roteiro-de-mudancas.md: ordem das mudanças
+
+  Ambiente: desenvolvimento em Docker. Hospedagem e controle de acesso adiados.
+  Stack: backend NestJS e frontend Angular, ambos em TypeScript;
+  PostgreSQL com pgvector; fila de tarefas no próprio banco.
+  Modelos: Anthropic, Gemini e um terceiro provedor a definir, por tarefa;
+  embeddings do Gemini. LangChain restrito ao serviço de modelos do backend.
+  Chamadas registradas no banco, sem rastreamento externo.
+  A extração de planilhas parte da biblioteca do painel atual
+  (lt-ofertas-dashboard); ver docs/analise-dashboard-existente.md.
+
+  Regras do domínio:
+  - As pastas de propostas e os arquivos originais são somente leitura.
+  - Todo valor apresentado tem fonte (arquivo, aba e célula, ou seção e cláusula).
+  - Sem fonte, o sistema declara a lacuna; nunca estima preço.
+  - A planilha de custo é organizada por linha (LT ou trecho); as abas estão em espanhol.
+  - O cálculo de custo fica na planilha oficial; a decisão de preço e de fornecedor é do orçamentista.
+  - Abas oficiais: a lista do levantamento mais RT, HT, DT, BDI, K e DesEquipos.
+  - Arquivos DWG ficam fora da análise.
+
+rules:
+  proposal:
+    - Citar o passo do workflow do levantamento que a mudança atende, quando
+      houver
+    - Indicar de quais mudanças anteriores depende
+  specs:
+    - Um cenário por comportamento verificável; usar dados reais das
+      oportunidades-piloto quando houver
+    - Incluir cenário para dado ausente ou com erro
+  tasks:
+    - Terminar cada mudança com um grupo de verificação contra as
+      oportunidades-piloto
+    - Incluir tarefa que confirme que os arquivos originais não foram alterados,
+      quando a mudança ler arquivos
+githubCopilot:
+  cloudAgent: true

@@ -1,0 +1,128 @@
+<main class="pagina">
+  <div class="head">
+    <div>
+      <div class="kicker">Passos 1 a 3 do workflow</div>
+      <h1 class="titulo">Oportunidades</h1>
+      <p class="lead">Informe a pasta das propostas. O sistema inventaria as oportunidades e analisa só o que é novo ou foi alterado desde a última vez.</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary" type="button" (click)="verificar()" [disabled]="!pastas().length || emAndamento()">
+        <i class="ph-duotone ph-arrows-clockwise"></i>Verificar alterações
+      </button>
+      <button class="btn btn-primary" type="button" (click)="abrirDialogo()">
+        <i class="ph-duotone ph-folder-plus"></i>Registrar pasta
+      </button>
+    </div>
+  </div>
+
+  @if (erro(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+
+  <section class="sec">
+    <div class="side">
+      <h3>Pastas registradas</h3>
+      <div>{{ pastas().length }} {{ pastas().length === 1 ? 'pasta' : 'pastas' }} · somente leitura</div>
+    </div>
+    <div class="body">
+      @for (p of pastas(); track p.id) {
+        <div class="row"><div class="k">Pasta raiz</div><div class="v">{{ p.caminho }}
+          @if (!p.somente_leitura) { <span class="tag tag-accent-2">Montada com escrita</span> }</div></div>
+        @if (p.ultimo_inventario; as i) {
+          <div class="row"><div class="k">Último inventário</div>
+            <div class="v">{{ f.dataHora(i.concluido_em) }} · {{ f.numero(i.oportunidades) }} oportunidades · {{ f.numero(i.arquivos) }} arquivos</div></div>
+          <div class="row"><div class="k">Desde o inventário anterior</div>
+            <div class="v">{{ f.numero(i.novos) }} novos · {{ f.numero(i.alterados) }} alterados · {{ f.numero(i.removidos) }} removidos
+              · {{ f.numero(i.encaminhados) }} encaminhados para análise</div></div>
+          <div class="row"><div class="k">Fora da análise</div>
+            <div class="v">{{ f.numero(i.fora_da_analise) }} arquivos DWG · {{ f.numero(i.apenas_nuvem) }} apenas na nuvem</div></div>
+          @if (ilegiveis(p)) {
+            <div class="row"><div class="k">Não lidos</div>
+              <div class="v"><span class="tag tag-accent-2">{{ ilegiveis(p) }} pastas ou arquivos</span>
+                <span class="note">os arquivos já conhecidos nessas pastas não foram dados como removidos</span></div></div>
+          }
+        } @else {
+          <div class="row"><div class="k">Último inventário</div><div class="v"><span class="pend">Ainda não concluído</span></div></div>
+        }
+        @if (p.ultima_tarefa; as t) {
+          @if (t.situacao === 'pendente' || t.situacao === 'em_execucao') {
+            <div class="row"><div class="k">Inventário em andamento</div>
+              <div class="v">{{ t.situacao === 'pendente' ? 'Na fila desde ' + f.dataHora(t.criada_em) : 'Em execução desde ' + f.dataHora(t.iniciada_em) }}</div></div>
+          } @else if (t.situacao === 'falhou') {
+            <div class="row"><div class="k">Último inventário</div><div class="v"><span class="erro">Falhou: {{ t.erro }}</span></div></div>
+          }
+        }
+      } @empty {
+        <p class="pend">{{ carregando() ? 'Carregando…' : 'Nenhuma pasta registrada. Use "Registrar pasta".' }}</p>
+      }
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="side">
+      <h3>Lista</h3>
+      <div>{{ contagem().propostas }} {{ contagem().propostas === 1 ? 'proposta' : 'propostas' }} · {{ contagem().leiloes }} {{ contagem().leiloes === 1 ? 'estudo de leilão' : 'estudos de leilão' }}
+        @if (contagem().fora) { · {{ contagem().fora }} fora do padrão }</div>
+      <div class="field" style="margin-top: var(--space-4)">
+        <label for="busca">Buscar</label>
+        <input class="input" id="busca" placeholder="Código, cliente, empreendimento" [ngModel]="busca()" (ngModelChange)="busca.set($event)">
+      </div>
+      <div class="field" style="margin-top: var(--space-3)">
+        <label for="situacao">Situação da análise</label>
+        <select class="input" id="situacao" [ngModel]="filtro()" (ngModelChange)="filtro.set($event)">
+          <option value="">Todas</option>
+          @for (s of situacoes; track s) { <option [value]="s">{{ ROTULO_ANALISE[s] }}</option> }
+        </select>
+      </div>
+    </div>
+    <div class="body">
+      <table class="table">
+        <thead><tr><th>Oportunidade</th><th>Controle de Ofertas</th><th>Análise</th><th>Planilha vigente</th><th></th></tr></thead>
+        <tbody>
+          @for (o of filtradas(); track o.id) {
+            <tr>
+              <td>{{ f.identificacao(o) }}
+                <small>@if (o.categoria === 'estudo_leilao') { cliente e empreendimento pendentes }
+                  @else if (o.categoria === 'fora_do_padrao') { nome fora do padrão · campos pendentes }
+                  @else { {{ o.tipo }} · {{ o.empreendimento }} }</small></td>
+              <td><span class="pend">Ainda não importado</span></td>
+              <td><span class="tag {{ CLASSE_ANALISE[o.situacao_analise] }}">{{ ROTULO_ANALISE[o.situacao_analise] }}</span>
+                <small>{{ f.numero(o.arquivos) }} arquivos · {{ f.numero(o.a_analisar) }} a analisar</small></td>
+              <td>
+                @if (f.resumoVigente(o.vigentes); as v) { {{ v }} }
+                @else if (o.versoes_custo) {
+                  <a class="btn btn-ghost" [routerLink]="['/oportunidades', o.id, 'planilha-vigente']">Indicar · {{ o.versoes_custo }} {{ o.versoes_custo === 1 ? 'versão' : 'versões' }}</a>
+                } @else { <span class="pend">Sem planilha</span> }
+              </td>
+              <td><a class="btn btn-ghost" [routerLink]="['/oportunidades', o.id]">Abrir</a></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5"><span class="pend">{{ lista().length ? 'Nenhuma oportunidade com esses filtros.' : 'Nenhuma oportunidade inventariada.' }}</span></td></tr>
+          }
+        </tbody>
+      </table>
+      <p class="note" style="margin-top: var(--space-3)">Mostrando {{ filtradas().length }} de {{ lista().length }}. "Abrir" leva à oportunidade.</p>
+    </div>
+  </section>
+
+  @if (dialogo()) {
+    <div class="dialog-backdrop" (click)="dialogo.set(false)">
+      <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="registrar-titulo" (click)="$event.stopPropagation()" (ngSubmit)="registrar()">
+        <h2 class="dialog-title" id="registrar-titulo">Registrar pasta de propostas</h2>
+        <div class="dialog-body">
+          <div class="field">
+            <label for="caminho">Caminho da pasta no servidor</label>
+            <input class="input" id="caminho" name="caminho" placeholder="/dados/propostas/BRA-2026" required autofocus
+                   [ngModel]="caminho()" (ngModelChange)="caminho.set($event)">
+          </div>
+          <p class="note">A pasta é só lida: o sistema não cria, altera nem apaga nada nela. No Docker, as propostas ficam em /dados/propostas.</p>
+          @if (erroRegistro(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+        </div>
+        <div class="dialog-actions">
+          <button class="btn btn-secondary" type="button" (click)="dialogo.set(false)">Cancelar</button>
+          <button class="btn btn-primary" type="submit" [disabled]="registrando() || !caminho().trim()">
+            <i class="ph-duotone ph-folder-plus"></i>Registrar e inventariar
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</main>

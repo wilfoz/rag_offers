@@ -1,0 +1,81 @@
+@if (op(); as o) {
+<main class="pagina">
+  <div class="head">
+    <div>
+      <div class="kicker">{{ o.codigo ?? o.pasta }}@if (escopo()) { · {{ escopo() }} } · Estudo de custo</div>
+      <h1 class="titulo">Planilha de custo vigente</h1>
+      <p class="lead">A pasta tem várias versões do "Calculo LT". Indique qual é a oficial; o sistema não escolhe por conta própria. Se houver versão com e sem REIDI, indique as duas.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-secondary" [routerLink]="['/oportunidades', o.id]"><i class="ph-duotone ph-arrow-left"></i>Oportunidade</a>
+      <button class="btn btn-primary" type="button" (click)="confirmar()" [disabled]="gravando() || !atual() || !alterada()">
+        <i class="ph-duotone ph-check"></i>Confirmar indicação
+      </button>
+    </div>
+  </div>
+
+  @if (dados(); as d) {
+    @if (d.escopos.length > 1) {
+      <div class="seg" role="radiogroup" aria-label="Lote">
+        @for (e of d.escopos; track e.escopo) {
+          <label class="seg-opt"><input type="radio" name="escopo" [value]="e.escopo" [checked]="e.escopo === escopo()"
+            (change)="selecionarEscopo(e.escopo)"><span>{{ f.rotuloEscopo(e.escopo) }} · {{ e.versoes.length }}</span></label>
+        }
+      </div>
+    }
+
+    @if (atual(); as a) {
+      <section class="sec">
+        <div class="side"><h3>Versões na pasta</h3><div>{{ a.versoes.length }} {{ a.versoes.length === 1 ? 'arquivo' : 'arquivos' }} · ordenadas pela modificação</div></div>
+        <div class="body">
+          @for (v of a.versoes; track v.id) {
+            <label class="pick" [class.cur]="escolha().vigente === v.id">
+              <input type="radio" name="vigente" [value]="v.id" [checked]="escolha().vigente === v.id" (change)="mudar('vigente', v.id)">
+              <div>
+                <div class="nm">{{ v.nome }}</div>
+                <div class="meta"><button class="src" [appOrigem]="origem(v)">Modificada em {{ f.dataHora(v.modificado_em) }} · {{ f.tamanho(v.tamanho) }} ·
+                  {{ v.revisao ?? 'revisão não identificada no nome' }}<i class="ph-duotone ph-file-magnifying-glass"></i></button></div>
+                <div class="meta">{{ v.pasta }}</div>
+              </div>
+              <div class="tags">
+                @if (etiqueta(v); as t) { <span class="tag tag-accent">{{ t }}</span> }
+                @if (v.superada) { <span class="tag tag-neutral">Obsoleta ou stand-by</span> }
+                @if (v.referencia) { <span class="tag tag-neutral">Referência</span> }
+              </div>
+            </label>
+          }
+          <div class="grid2" style="margin-top: var(--space-6)">
+            <div class="field"><label for="com">Versão com REIDI</label>
+              <select class="input" id="com" [ngModel]="escolha().comReidi ?? ''" (ngModelChange)="mudar('comReidi', $event)">
+                <option value="">Não indicada</option>
+                @for (v of a.versoes; track v.id) { <option [value]="v.id">{{ v.nome }}</option> }
+              </select></div>
+            <div class="field"><label for="sem">Versão sem REIDI</label>
+              <select class="input" id="sem" [ngModel]="escolha().semReidi ?? ''" (ngModelChange)="mudar('semReidi', $event)">
+                <option value="">Não há nesta pasta</option>
+                @for (v of a.versoes; track v.id) { <option [value]="v.id">{{ v.nome }}</option> }
+              </select></div>
+          </div>
+          @if (!escolha().semReidi) { <p class="note" style="margin-top: var(--space-3)">Sem a versão sem REIDI, a coluna correspondente da Proposta Comercial fica pendente.</p> }
+          @if (erro(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+          @if (aviso(); as m) { <p class="note" role="status">{{ m }}</p> }
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="side"><h3>Conferência da extração</h3><div>Planilha vigente</div></div>
+        <div class="body">
+          <p class="pend">A extração e a conferência (linhas, abas lidas, erros de fórmula, identificação e extensão) chegam numa próxima versão.</p>
+        </div>
+      </section>
+    } @else {
+      <p class="pend">Nenhuma planilha de custo encontrada na seção de estudo de custo desta oportunidade.</p>
+      @if (erro(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+    }
+  } @else if (erro(); as e) {
+    <p class="erro" role="alert">{{ e }}</p>
+  } @else {
+    <p class="pend">Carregando…</p>
+  }
+</main>
+}

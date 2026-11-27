@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG-Ofertas · telas complementares</title>
+<link rel="stylesheet" href="_ds/broadsheet-5359d0a4-add1-432c-a9f6-625bf2eb56ee/styles.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+<style>
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-body)}
+button{font-family:inherit}
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-6);padding:var(--space-4) var(--space-8) var(--space-2);max-width:1320px;margin:0 auto}
+.brand{display:flex;flex-direction:column;margin-right:auto}
+.brand b{font-family:var(--font-heading);font-weight:600;font-size:20px;letter-spacing:-0.01em}
+.brand span{font-size:12px;color:var(--color-neutral-700)}
+.tabs{display:flex;gap:25px;flex-wrap:wrap}
+.tabs button{display:flex;align-items:center;gap:6px;background:none;border:0;padding:6px 0;cursor:pointer;font-size:15px;color:var(--color-text);border-bottom:2px solid transparent}
+.tabs button:hover{color:var(--color-accent-700)}
+.tabs button[aria-current=page]{color:var(--color-accent-700);border-bottom-color:var(--color-accent)}
+.tabs a{font-size:13px;color:var(--color-neutral-700);align-self:center;text-decoration:none}
+.tabs a:hover{color:var(--color-accent-700)}
+main{max-width:1320px;margin:0 auto;padding:var(--space-6) var(--space-8) 100px}
+.page{display:none}.page.on{display:block}
+.kicker{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:var(--space-2)}
+.page h1{font-size:46px;line-height:1.08;margin:0 0 var(--space-3);letter-spacing:-0.02em;text-wrap:pretty}
+.lead{font-size:16px;max-width:68ch;color:var(--color-neutral-800);margin:0}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-4);margin-bottom:60px}
+.head>div:first-child{flex:1 1 560px;min-width:0}
+.actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.sec{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);margin-bottom:70px}
+.sec>.side{flex:0 0 220px}
+.sec>.side h3{font-size:24px;margin:0 0 6px}
+.sec>.side div,.note{font-size:13px;color:var(--color-neutral-700)}
+.sec>.body{flex:1 1 560px;min-width:0;overflow-x:auto}
+.sec>.body .table{min-width:560px}
+.label{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:var(--space-1)}
+.row{display:flex;flex-wrap:wrap;gap:4px var(--space-4);padding:var(--space-2) 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);align-items:baseline}
+.row>.k{flex:0 0 220px;font-size:13px;color:var(--color-neutral-700)}
+.row>.v{flex:1 1 280px;min-width:0}
+.src{display:inline-flex;align-items:baseline;gap:8px;text-align:left;background:transparent;border:0;padding:2px 4px;margin:-2px -4px;cursor:pointer;font-size:inherit;color:inherit;border-radius:var(--radius-md)}
+.src:hover{background:color-mix(in srgb,var(--color-accent) 10%,transparent)}
+.src.sel{background:color-mix(in srgb,var(--color-accent) 14%,transparent)}
+.src i{font-size:15px;color:var(--color-accent-700)}
+.pend{font-size:13px;font-style:italic;color:var(--color-neutral-700)}
+.table th{font-weight:400;color:var(--color-neutral-700)}
+.table th:first-child,.table td:first-child{padding-left:0}
+.table td.num,.table th.num{text-align:right;font-variant-numeric:tabular-nums}
+.table td small{display:block;color:var(--color-neutral-700);font-size:12px}
+.bar{height:4px;background:var(--color-neutral-300);max-width:420px;margin-top:var(--space-2)}
+.bar>div{height:100%;background:var(--color-accent)}
+.bar.sm{max-width:120px;margin-top:6px}
+.pick{display:flex;gap:var(--space-3);align-items:flex-start;padding:var(--space-3) 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);cursor:pointer}
+.pick input{margin-top:5px;accent-color:var(--color-accent)}
+.pick .nm{font-size:15px}
+.pick .meta{font-size:12px;color:var(--color-neutral-700)}
+.pick .tags{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pick.cur .nm{font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-4) var(--space-6)}
+.field select,.field .input{max-width:100%}
+@media (max-width:640px){.top,main{padding-left:var(--space-4);padding-right:var(--space-4)}.page h1{font-size:34px}.row>.k{flex-basis:100%}.pick{flex-wrap:wrap}.pick .tags{margin-left:28px}.seg{flex-wrap:wrap}}
+.step{display:flex;gap:var(--space-3);margin-bottom:var(--space-6)}
+.step>.n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--color-accent-100);color:var(--color-accent-800)}
+.step>div:last-child{flex:1;min-width:0}
+.step h4{font-size:18px;margin:2px 0 var(--space-2)}
+.drop{border:1px dashed var(--color-neutral-500);border-radius:var(--radius-md);padding:var(--space-4);font-size:14px;color:var(--color-neutral-700);max-width:520px}
+.seg{margin-bottom:var(--space-4)}
+.diff{font-size:14px;margin:6px 0 0;padding-left:var(--space-3);border-left:2px solid var(--color-neutral-300)}
+.diff del{color:var(--color-neutral-600)}
+.diff ins{text-decoration:none;background:var(--color-accent-100);color:var(--color-accent-800)}
+.sub{display:none}.sub.on{display:block}
+.blank{display:inline-block;min-width:180px;border-bottom:1px solid var(--color-neutral-500);height:1.2em;vertical-align:bottom}
+aside.origin{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--color-surface);box-shadow:var(--shadow-lg);padding:var(--space-6);overflow-y:auto;z-index:20;display:none;flex-direction:column;gap:var(--space-4)}
+aside.origin.on{display:flex}
+aside.origin .ttl{font-family:var(--font-heading);font-weight:600;font-size:22px;line-height:1.2}
+aside.origin .val{font-family:var(--font-heading);font-weight:600;font-size:30px;line-height:1.1}
+aside.origin dl{margin:0;display:grid;gap:var(--space-3)}
+aside.origin dt{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700)}
+aside.origin dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+aside.origin blockquote{margin:0;padding-left:var(--space-3);border-left:2px solid var(--color-accent);font-style:italic;font-size:14px}
+aside.origin .foot{margin-top:auto;font-size:12px;color:var(--color-neutral-700)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><b>RAG-Ofertas</b><span>Telas complementares · dados fictícios</span></div>
+  <nav class="tabs" id="tabs">
+    <button data-p="lista"><i class="ph-duotone ph-list-magnifying-glass"></i>Oportunidades</button>
+    <button data-p="vigente"><i class="ph-duotone ph-file-xls"></i>Planilha vigente</button>
+    <button data-p="montar"><i class="ph-duotone ph-file-doc"></i>Montar proposta</button>
+    <button data-p="fichas"><i class="ph-duotone ph-clipboard-text"></i>Fichas</button>
+    <button data-p="rfp"><i class="ph-duotone ph-list-checks"></i>Análise do RFP</button>
+    <a href="RAG%20Ofertas.dc.html">Projeto, Dashboard, Cotações e Consulta →</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ═══ 1 · OPORTUNIDADES ═══ -->
+<div class="page" id="lista">
+  <div class="head">
+    <div>
+      <div class="kicker">Passos 1 a 3 do workflow</div>
+      <h1>Oportunidades</h1>
+      <p class="lead">Informe a pasta das propostas. O sistema inventaria as oportunidades e analisa só o que é novo ou foi alterado desde a última vez.</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary"><i class="ph-duotone ph-arrows-clockwise"></i>Verificar alterações</button>
+      <button class="btn btn-primary"><i class="ph-duotone ph-folder-plus"></i>Registrar pasta</button>
+    </div>
+  </div>
+
+  <section class="sec">
+    <div class="side"><h3>Pastas registradas</h3><div>1 pasta · somente leitura</div></div>
+    <div class="body">
+      <div class="row"><div class="k">Pasta raiz</div><div class="v">G:\…\BRA-2026</div></div>
+      <div class="row"><div class="k">Último inventário</div><div class="v">27/11/2026, 09:14 · 40 oportunidades · 6.812 arquivos</div></div>
+      <div class="row"><div class="k">Desde o inventário anterior</div><div class="v">38 novos · 12 alterados · 0 removidos</div></div>
+      <div class="row"><div class="k">Fora da análise</div><div class="v">1.204 arquivos DWG · 86 apenas na nuvem</div></div>
+      <div class="row"><div class="k">Análise em andamento</div><div class="v">31 de 50 arquivos · 2026-050 Rio Claro – Monte Alto<div class="bar"><div style="width:62%"></div></div></div></div>
+      <div class="row"><div class="k">Carga inicial</div><div class="v">78 ofertas carregadas de base.json em 26/11/2026 · <span class="pend">substituídas à medida que as planilhas são extraídas</span></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="side">
+      <h3>Lista</h3><div>17 de LT · 2 estudos de leilão</div>
+      <div class="field" style="margin-top:var(--space-4)"><label for="q">Buscar</label><input class="input" id="q" placeholder="Código, cliente, empreendimento"></div>
+      <div class="field" style="margin-top:var(--space-3)"><label for="fs">Situação da análise</label>
+        <select class="input" id="fs"><option>Todas</option><option>Analisada</option><option>Com alterações</option><option>Em análise</option><option>Não analisada</option></select></div>
+    </div>
+    <div class="body">
+      <table class="table">
+        <thead><tr><th>Oportunidade</th><th>Controle de Ofertas</th><th>Análise</th><th>Planilha vigente</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>2026-031 · Cliente Alfa<small>LT 500 kV Serra Azul – Vale Novo</small></td><td>Em elaboração</td><td><span class="tag tag-accent">Analisada</span><small>24/11/2026 · 214 arquivos</small></td><td>R1 · com REIDI</td><td><a class="btn btn-ghost" href="RAG%20Ofertas.dc.html">Abrir</a></td></tr>
+          <tr><td>2026-050 · Cliente Beta<small>LT 500 kV Rio Claro – Monte Alto</small></td><td>Apresentada · contratada</td><td><span class="tag tag-neutral">Em análise · 62%</span><div class="bar sm"><div style="width:62%"></div></div></td><td>R2 · com REIDI</td><td><button class="btn btn-ghost" disabled>Abrir</button></td></tr>
+          <tr><td>2026-018 · Cliente Gama<small>LT 230 kV Itaúna – Jardim Sul</small></td><td>Apresentada · em negociação</td><td><span class="tag tag-accent-2">3 arquivos alterados</span><small>Analisada em 03/06/2026</small></td><td>R1 · sem REIDI</td><td><button class="btn btn-ghost">Reanalisar</button></td></tr>
+          <tr><td>004-2026 · Estudo de leilão<small>Lote 04 · cliente e empreendimento pendentes</small></td><td><span class="pend">Sem registro correspondente</span></td><td><span class="tag tag-accent">Analisada</span><small>30/10/2026 · origem: base.json</small></td><td><button class="btn btn-ghost" data-go="vigente">Indicar · 9 versões</button></td><td><button class="btn btn-ghost">Abrir</button></td></tr>
+          <tr><td>2026-096 · Cliente Delta<small>LT 138 kV Ponte Nova – Colina</small></td><td>Oportunidade de negócio</td><td><span class="tag tag-neutral">Não analisada</span><small>Só fichas de projeto na pasta</small></td><td><span class="pend">Sem planilha</span></td><td><button class="btn btn-ghost">Analisar</button></td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:var(--space-3)">Mostrando 5 de 19. "Abrir" leva à página do projeto.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ═══ 2 · PLANILHA VIGENTE ═══ -->
+<div class="page" id="vigente">
+  <div class="head">
+    <div>
+      <div class="kicker">004-2026 · Lote 04 · 2 Estudo de Custo / 2.1 Planilha Custo</div>
+      <h1>Planilha de custo vigente</h1>
+      <p class="lead">A pasta tem várias versões do "Calculo LT". Indique qual é a oficial; o sistema não escolhe por conta própria. Se houver versão com e sem REIDI, indique as duas.</p>
+    </div>
+    <div class="actions"><button class="btn btn-primary"><i class="ph-duotone ph-check"></i>Confirmar e extrair</button></div>
+  </div>
+
+  <section class="sec">
+    <div class="side"><h3>Versões na pasta</h3><div>4 de 9 arquivos · ordenadas pela modificação</div></div>
+    <div class="body" id="picks">
+      <label class="pick cur"><input type="radio" name="vig" checked><div><div class="nm">Lote 4 (V08d 29.10.2026) - 5+2 (opción final) - CIERRE.xlsm</div><div class="meta">Modificada em 30/10/2026, 18:42 · 42,7 MB · revisão não identificada no nome</div></div><div class="tags"><span class="tag tag-accent">Vigente · com REIDI</span></div></label>
+      <label class="pick"><input type="radio" name="vig"><div><div class="nm">Lote 4 (V08d 29.10.2026) - 5+2 (SIN ANTICIPO) - CIERRE.xlsm</div><div class="meta">Modificada em 30/10/2026, 15:48 · 42,7 MB</div></div><div class="tags"><span class="tag tag-neutral">Variante</span></div></label>
+      <label class="pick"><input type="radio" name="vig"><div><div class="nm">Calculo LT-CLIENTE-LOTE-04-2026-XXX_R2_COM REIDI BR-HE-V01.xlsm</div><div class="meta">Modificada em 21/10/2026, 10:05 · 41,9 MB · R2</div></div><div class="tags"><span class="tag tag-neutral">Usada na carga inicial</span></div></label>
+      <label class="pick"><input type="radio" name="vig"><div><div class="nm">Calculo LT-CLIENTE-LOTE-04-2026-XXX_R1_COM REIDI BR-v02.xlsm</div><div class="meta">Modificada em 02/10/2026, 16:20 · 41,2 MB · R1</div></div><div class="tags"></div></label>
+      <div class="grid2" style="margin-top:var(--space-6)">
+        <div class="field"><label>Versão com REIDI</label><select class="input"><option>Lote 4 (V08d 29.10.2026) - 5+2 (opción final) - CIERRE.xlsm</option></select></div>
+        <div class="field"><label>Versão sem REIDI</label><select class="input"><option>Não há nesta pasta</option></select></div>
+      </div>
+      <p class="note" style="margin-top:var(--space-3)">Sem a versão sem REIDI, a coluna correspondente da Proposta Comercial fica pendente.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="side"><h3>Conferência da extração</h3><div>Última extração: 30/10/2026</div></div>
+    <div class="body">
+      <div class="row"><div class="k">Linhas encontradas</div><div class="v"><button class="src" data-src='{"tipo":"Planilha de custo","titulo":"Linhas do projeto","valor":"3 linhas · 863,1 km","arquivo":"Lote 4 (V08d 29.10.2026) - 5+2 (opción final) - CIERRE.xlsm","local":"Aba Datos · linhas 6 a 8","revisao":"Vigente, com REIDI"}'>3 linhas · 525 kV · 863,1 km<i class="ph-duotone ph-file-magnifying-glass"></i></button></div></div>
+      <div class="row"><div class="k">Abas lidas</div><div class="v">71 de 71 previstas · séries 1 a 3</div></div>
+      <div class="row"><div class="k">Erros de fórmula</div><div class="v"><span class="tag tag-accent-2">4 células</span> <span class="note">#REF! em Ratios coste e R2 · gravadas como indisponíveis, não como zero</span></div></div>
+      <div class="row"><div class="k">Identificação</div><div class="v"><span class="tag tag-accent-2">Divergente</span> <span class="note">Info&amp;Cond traz outro leilão e lote · mantida a identificação da pasta</span></div></div>
+      <div class="row"><div class="k">Extensão</div><div class="v"><span class="note">R2 traz 336,6 km e Datos 330,0 km · usada a de Datos</span></div></div>
+      <div class="row"><div class="k">Planilha recalculada</div><div class="v"><span class="pend">Não é possível confirmar · valores do último salvamento</span></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══ 3 · MONTAR PROPOSTA ═══ -->
+<div class="page" id="montar">
+  <div class="head">
+    <div>
+      <div class="kicker">2026-031 · Cliente Alfa · passos 6 a 8 do workflow</div>
+      <h1>Montar proposta</h1>
+      <p class="lead">Esta oportunidade ainda não tem proposta. Indique os modelos e a pasta de destino; o sistema preenche o que tem fonte e lista o restante como pendência. O resultado é uma minuta para revisão.</p>
+    </div>
+    <div class="actions"><button class="btn btn-primary"><i class="ph-duotone ph-file-plus"></i>Montar minuta R0</button></div>
+  </div>
+
+  <section class="sec">
+    <div class="side"><h3>Modelos</h3><div>2 templates · 3 documentos do cliente</div></div>
+    <div class="body">
+      <div class="step"><div class="n">1</div><div>
+        <h4>Proposta Técnica e Proposta Comercial</h4>
+        <div class="grid2">
+          <div class="field"><label>Template da Proposta Técnica</label><select class="input"><option>templates/20XX-XXX-LT-CLIENTE-PROJETO-PT-R0.docx</option></select></div>
+          <div class="field"><label>Template da Proposta Comercial</label><select class="input"><option>templates/20XX-XXX-LT-CLIENTE-PROJETO-PC-R0.docx</option></select></div>
+        </div>
+        <p class="note" style="margin-top:var(--space-2)">61 campos mapeados nos dois templates · 48 têm fonte na base</p>
+      </div></div>
+      <div class="step"><div class="n">2</div><div>
+        <h4>Planilha de preços, cronograma e histograma</h4>
+        <div class="row"><div class="k">Planilha de preços</div><div class="v"><button class="src" data-src='{"tipo":"Documento","titulo":"Modelo da planilha de preços","valor":"Modelo do cliente","arquivo":"1 Documentos do Cliente/Remessa 01/Anexo IX Planilha de Preços.xlsx","local":"Aba Preços · 142 itens","revisao":"Remessa 01"}'>Anexo IX Planilha de Preços.xlsx · modelo do cliente<i class="ph-duotone ph-file-magnifying-glass"></i></button></div></div>
+        <div class="row"><div class="k">Cronograma</div><div class="v"><span class="pend">Pendente · o RFP não traz modelo de cronograma</span></div></div>
+        <div class="row"><div class="k">Histograma</div><div class="v"><button class="src" data-src='{"tipo":"Planilha de custo","titulo":"Histograma da proposta","valor":"Abas H1 e H2","arquivo":"2 Estudo de Custo/Calculo LT-CLIENTE-PROJETO_R1_COM REIDI.xlsm","local":"Abas H1 e H2 · quantidade por mês","revisao":"R1 · vigente, com REIDI"}'>Abas H1 e H2 da planilha vigente<i class="ph-duotone ph-file-magnifying-glass"></i></button></div></div>
+      </div></div>
+      <div class="step"><div class="n">3</div><div>
+        <h4>Pasta de destino</h4>
+        <div class="field"><label>Onde gravar os arquivos gerados</label><input class="input" value="G:\…\2026-031 - LT - CLIENTE ALFA - Serra Azul\4 - Documentos da Proposta\4.1 - 27.11.2026 R0"></div>
+        <div class="row" style="margin-top:var(--space-2)"><div class="k">Arquivos a criar</div><div class="v">2026-031-LT-ALFA-Serra-Azul-PT-R0.docx<br>2026-031-LT-ALFA-Serra-Azul-PC-R0.docx</div></div>
+        <p class="note" style="margin-top:var(--space-2)">Nenhum arquivo existente é sobrescrito. Se já houver um arquivo com o mesmo nome, o sistema pede outro nome ou outra revisão.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="side"><h3>Arquivos complementares</h3><div>Passo 7 · opcional</div></div>
+    <div class="body">
+      <div class="drop"><i class="ph-duotone ph-upload-simple"></i> Indique arquivos ou uma pasta com informações novas, por exemplo uma nova remessa do cliente.</div>
+      <table class="table" style="margin-top:var(--space-4)">
+        <thead><tr><th>Arquivo indicado</th><th>Classificação</th><th>Efeito na proposta</th></tr></thead>
+        <tbody>
+          <tr><td>Remessa 02/Minuta de Contrato EPC rev1.pdf</td><td>Cliente · contrato</td><td>2 pendências resolvidas (prazo e marcos) · 6 trechos alterados</td></tr>
+          <tr><td>Remessa 02/Anexo III Cronograma.pdf</td><td>Cliente · cronograma</td><td>1 campo preenchido</td></tr>
+          <tr><td>Esclarecimentos 01.pdf</td><td>Cliente · esclarecimento</td><td><span class="pend">Nenhum campo afetado</span></td></tr>
+        </tbody>
+      </table>
+      <div class="actions" style="margin-top:var(--space-4)"><button class="btn btn-secondary"><i class="ph-duotone ph-git-diff"></i>Gerar revisão R1 com estas informações</button></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="side"><h3>Revisões entregues</h3><div>Controle de Ofertas</div></div>
+    <div class="body">
+      <table class="table">
+        <thead><tr><th>Entrega</th><th>Situação no controle</th><th>Observação</th></tr></thead>
+        <tbody>
+          <tr><td>Ainda não entregue</td><td>Em elaboração</td><td><button class="src" data-src='{"tipo":"Documento","titulo":"Situação no Controle de Ofertas","valor":"Em elaboração","arquivo":"templates/FI.BRA.GER-06.01B - CONTROLE DE OFERTAS - 2026.11.26.xlsx","local":"Aba PROGRAMACIÓN · ano 2026, código 31","revisao":"Planilha de 26/11/2026"}'>Entrega prevista para 12/12/2026<i class="ph-duotone ph-file-magnifying-glass"></i></button></td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:var(--space-3)">Quando a oportunidade já tem proposta entregue, esta tela não monta nada: o sistema só analisa a proposta e gera a página e o dashboard.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ═══ 4 · FICHAS ═══ -->
+<div class="page" id="fichas">
+  <div class="head">
+    <div>
+      <div class="kicker">2026-031 · Cliente Alfa · 6 Ficha de Projeto</div>
+      <h1>Fichas FI.ELN.GEN-06.06</h1>
+      <p class="lead">As fichas são preenchidas em espanhol, o idioma dos formulários. Campos que dependem de julgamento da equipe ficam em branco, para preenchimento manual.</p>
+    </div>
+    <div class="actions"><button class="btn btn-primary"><i class="ph-duotone ph-file-doc"></i>Gerar ficha (.docx)</button></div>
+  </div>
+
+  <div class="seg" role="tablist" id="fseg">
+    <label class="seg-opt"><input type="radio" name="f" value="fa" checked><span>06.06A · Evaluación de oportunidad</span></label>
+    <label class="seg-opt"><input type="radio" name="f" value="fb"><span>06.06B · Riesgos y presentación de la oferta</span></label>
+    <label class="seg-opt"><input type="radio" name="f" value="fc"><span>06.06C · Riesgos y negociación de contrato</span></label>
+  </div>
+
+  <div class="sub on" id="fa">
+    <section class="sec">
+      <div class="side"><h3>Datos de la oportunidad</h3><div>8 campos · 6 com fonte · 2 manuais</div></div>
+      <div class="body">
+        <div class="row"><div class="k">Cliente</div><div class="v"><button class="src" data-src='{"tipo":"Documento","titulo":"Cliente","valor":"Cliente Alfa S.A.","arquivo":"1 Documentos do Cliente/Remessa 01/TR-001 Termo de Referência.pdf","local":"Seção 1.1 — Contratante","revisao":"Remessa 01","trecho":"…a Contratante, Cliente Alfa S.A., torna pública a contratação…"}'>Cliente Alfa S.A.<i class="ph-duotone ph-file-magnifying-glass"></i></button></div></div>
+        <div class="row"><div class="k">Proyecto</div><div class="v"><button class="src" data-src='{"tipo":"Documento","titulo":"Proyecto","valor":"LT 500 kV Serra Azul – Vale Novo","arquivo":"1 Documentos do Cliente/Remessa 01/TR-001 Termo de Referência.pdf","local":"Seção 1.2 — Objeto","revisao":"Remessa 01"}'>LT 500 kV Serra Azul – Vale Novo<i class="ph-duotone ph-file-magnifying-glass"></i></button></div></div>
+        <div class="row"><div class="k">Alcance</div><div class="v">Construcción: limpieza de franja, accesos, fundaciones, montaje, tendido y comisionamiento</div></div>
+        <div class="row"><div class="k">Valor estimado</div><div class="v"><button class="src" data-src='{"tipo":"Planilha de custo","titulo":"Venta contrato","valor":"R$ 142,6 mi","arquivo":"2 Estudo de Custo/Calculo LT-CLIENTE-PROJETO_R1_COM REIDI.xlsm","local":"Aba BDI · Venta contrato","revisao":"R1 · vigente, com REIDI"}'>R$ 142,6 mi<i class="ph-duotone ph-file-magnifying-glass"></i></button></div></div>
+        <div class="row"><div class="k">Plazo de ejecución</div><div class="v">18 meses</div></div>
+        <div class="row"><div class="k">Fecha de entrega de la oferta</div><div class="v">12/12/2026</div></div>
+        <div class="row"><div class="k">Interés estratégico</div><div class="v"><span class="blank"></span> <span class="pend">Preenchimento manual</span></div></div>
+        <div class="row"><div class="k">Probabilidad de éxito</div><div class="v"><span class="blank"></span> <span class="pend">Preenchimento manual</span></div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sub" id="fb">
+    <section class="sec">
+      <div class="side"><h3>Riesgos propuestos</h3><div>5 de 14 · cada um com a fonte</div></div>
+      <div class="body">
+        <table class="table">
+          <thead><tr><th>Riesgo</th><th>Origem</th><th>Impacto</th><th>Mitigación</th></tr></thead>
+          <tbody>
+            <tr><td>Multa por retraso: 0,1% al día, límite 10%</td><td><button class="src" data-src='{"tipo":"Documento","titulo":"Multa por atraso","valor":"0,1% ao dia, limitada a 10%","arquivo":"1 Documentos do Cliente/Remessa 02/Minuta de Contrato EPC rev1.pdf","local":"Cláusula 14.3","revisao":"Remessa 02 · rev1","trecho":"…multa de 0,1% por dia de atraso, limitada a 10% do valor do contrato…"}'>Minuta · cláusula 14.3<i class="ph-duotone ph-file-magnifying-glass"></i></button></td><td><span class="tag tag-accent-2">Alto</span></td><td><span class="blank"></span></td></tr>
+            <tr><td>Riesgo geotécnico: 38% del trazado en suelo tipo III</td><td><button class="src" data-src='{"tipo":"Planilha de custo","titulo":"Solo tipo III","valor":"38%","arquivo":"2 Estudo de Custo/Calculo LT-CLIENTE-PROJETO_R1_COM REIDI.xlsm","local":"Aba Suelos · distribuição por linha","revisao":"R1 · vigente, com REIDI"}'>Planilha · aba Suelos<i class="ph-duotone ph-file-magnifying-glass"></i></button></td><td><span class="tag tag-accent-2">Alto</span></td><td><span class="blank"></span></td></tr>
+            <tr><td>Lluvias de diciembre a marzo en período de fundaciones</td><td><button class="src" data-src='{"tipo":"API externa","titulo":"Histórico climático","valor":"Chuva média de 180 a 210 mm de dez a mar","arquivo":"Open-Meteo Historical Weather API","local":"Ponto a 12,4 km do eixo","revisao":"2021–2025"}'>Clima · Open-Meteo<i class="ph-duotone ph-file-magnifying-glass"></i></button></td><td><span class="tag tag-neutral">Medio</span></td><td><span class="blank"></span></td></tr>
+            <tr><td>Liberación de servidumbre a cargo del cliente</td><td>TR · seção 3.4</td><td><span class="tag tag-neutral">Medio</span></td><td><span class="blank"></span></td></tr>
+            <tr><td>Contingencia considerada: 3,3%</td><td>Planilha · aba Risk1</td><td><span class="tag tag-neutral">Bajo</span></td><td><span class="blank"></span></td></tr>
+          </tbody>
+        </table>
+        <p class="note" style="margin-top:var(--space-3)">Os riscos vêm da matriz de riscos do RFP e das abas Risk da planilha de custo. A mitigação é preenchida pela equipe.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="sub" id="fc">
+    <section class="sec">
+      <div class="side"><h3>Negociación de contrato</h3><div>Disponível depois da adjudicação</div></div>
+      <div class="body"><p class="pend">A ficha 06.06C é preenchida quando o Controle de Ofertas registra a oferta como contratada. Esta oportunidade está em elaboração.</p></div>
+    </section>
+  </div>
+</div>
+
+<!-- ═══ 5 · ANÁLISE DO RFP ═══ -->
+<div class="page" id="rfp">
+  <div class="head">
+    <div>
+      <div class="kicker">2026-031 · Cliente Alfa · 1 Documentos do Cliente · 2 remessas</div>
+      <h1>Análise do RFP</h1>
+      <p class="lead">O que o cliente exige, quais riscos os documentos trazem e o que mudou entre as remessas. Cada item aponta para o documento e a cláusula.</p>
+    </div>
+  </div>
+
+  <div class="seg" id="rseg">
+    <label class="seg-opt"><input type="radio" name="r" value="ra" checked><span>Exigências · 47</span></label>
+    <label class="seg-opt"><input type="radio" name="r" value="rb"><span>Riscos · 14</span></label>
+    <label class="seg-opt"><input type="radio" name="r" value="rc"><span>Remessa 01 → 02</span></label>
+  </div>
+
+  <div class="sub on" id="ra">
+    <section class="sec">
+      <div class="side"><h3>Matriz de exigências</h3><div>Técnicas 21 · comerciais 9 · contratuais 11 · SMS 6</div>
+        <div class="field" style="margin-top:var(--space-4)"><label>Categoria</label><select class="input"><option>Todas</option><option>Técnica</option><option>Comercial</option><option>Contratual</option><option>SMS e meio ambiente</option></select></div>
+        <div class="field" style="margin-top:var(--space-3)"><label>Atendimento</label><select class="input"><option>Todos</option><option>Atende</option><option>Desvio</option><option>A esclarecer</option></select></div>
+      </div>
+      <div class="body">
+        <table class="table">
+          <thead><tr><th>Exigência</th><th>Categoria</th><th>Fonte</th><th>Atendimento</th></tr></thead>
+          <tbody>
+            <tr><td>Prazo de execução de 18 meses a partir da Ordem de Serviço</td><td>Contratual</td><td><button class="src" data-src='{"tipo":"Documento","titulo":"Prazo de execução","valor":"18 meses","arquivo":"1 Documentos do Cliente/Remessa 02/Minuta de Contrato EPC rev1.pdf","local":"Cláusula 5.1","revisao":"Remessa 02 · rev1","trecho":"…o prazo de execução das obras é de 18 (dezoito) meses contados da emissão da Ordem de Serviço…"}'>Minuta · 5.1<i class="ph-duotone ph-file-magnifying-glass"></i></button></td><td><span class="tag tag-accent">Atende</span><small>Cronograma da planilha: 14 meses</small></td></tr>
+            <tr><td>Seguro-garantia de 10% do valor do contrato</td><td>Comercial</td><td>Minuta · 12.1</td><td><span class="tag tag-accent">Atende</span></td></tr>
+            <tr><td>Ensaio de arrancamento em 100% das fundações estaiadas</td><td>Técnica</td><td>ET Construção · 7.4.2</td><td><span class="tag tag-accent-2">Desvio</span><small>Planilha considera 20% das torres</small></td></tr>
+            <tr><td>Técnico de segurança por frente de serviço</td><td>SMS</td><td>Guia de Mobilização · 3.2</td><td><span class="tag tag-accent">Atende</span></td></tr>
+            <tr><td>Data-base de preços</td><td>Comercial</td><td><span class="pend">Não informada</span></td><td><span class="tag tag-neutral">A esclarecer</span><small>Incluída na lista de questionamentos</small></td></tr>
+          </tbody>
+        </table>
+        <div class="actions" style="margin-top:var(--space-4)"><button class="btn btn-secondary"><i class="ph-duotone ph-question"></i>Lista de questionamentos ao cliente · 6</button><button class="btn btn-secondary"><i class="ph-duotone ph-export"></i>Exportar matriz</button></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sub" id="rb">
+    <section class="sec">
+      <div class="side"><h3>Riscos</h3><div>14 riscos · 3 com a contratada, sem limite</div></div>
+      <div class="body">
+        <table class="table">
+          <thead><tr><th>Risco</th><th>Responsável</th><th>Limite</th><th>Fonte</th></tr></thead>
+          <tbody>
+            <tr><td>Condições geotécnicas diferentes das sondagens</td><td>Contratada</td><td><span class="tag tag-accent-2">Sem limite</span></td><td><button class="src" data-src='{"tipo":"Documento","titulo":"Risco geotécnico","valor":"Contratada, sem limite","arquivo":"1 Documentos do Cliente/Remessa 01/Anexo VI Matriz de Riscos.xlsx","local":"Aba Matriz · linha 7","revisao":"Remessa 01"}'>Matriz de Riscos · linha 7<i class="ph-duotone ph-file-magnifying-glass"></i></button></td></tr>
+            <tr><td>Atraso na liberação fundiária</td><td>Cliente</td><td>—</td><td>Matriz de Riscos · linha 9</td></tr>
+            <tr><td>Chuvas acima da média histórica</td><td>Contratada</td><td><span class="tag tag-accent-2">Sem limite</span></td><td>Matriz de Riscos · linha 12</td></tr>
+            <tr><td>Atraso no fornecimento de estruturas pelo cliente</td><td>Cliente</td><td>Prorrogação de prazo, sem custo</td><td>Minuta · 6.4</td></tr>
+          </tbody>
+        </table>
+        <p class="note" style="margin-top:var(--space-3)">Mostrando 4 de 14. Estes riscos alimentam a ficha FI.ELN.GEN-06.06B.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="sub" id="rc">
+    <section class="sec">
+      <div class="side"><h3>O que mudou</h3><div>Remessa 01 (14/09/2026) → Remessa 02 (16/11/2026)</div></div>
+      <div class="body">
+        <div class="row"><div class="k">Documentos novos</div><div class="v">2 · Anexo III Cronograma.pdf, Carta-convite rev1.pdf</div></div>
+        <div class="row"><div class="k">Documentos removidos</div><div class="v">Nenhum</div></div>
+        <div class="row"><div class="k">Documentos alterados</div><div class="v">1 · Minuta de Contrato EPC (rev0 → rev1) · 6 trechos</div></div>
+        <div class="label" style="margin-top:var(--space-6)">Trechos alterados · Minuta de Contrato EPC</div>
+        <table class="table">
+          <thead><tr><th>Cláusula</th><th>Alteração</th><th>Efeito</th></tr></thead>
+          <tbody>
+            <tr><td>5.1 Prazo</td><td><div class="diff">prazo de execução das obras é de <del>20 (vinte)</del> <ins>18 (dezoito)</ins> meses</div></td><td>Campo "Prazo" da PC atualizado</td></tr>
+            <tr><td>14.3 Multas</td><td><div class="diff">multa de <del>0,05%</del> <ins>0,1%</ins> por dia de atraso</div></td><td>Novo risco proposto na ficha 06.06B</td></tr>
+            <tr><td>8.5 Pagamento</td><td><div class="diff">em até <del>45 (quarenta e cinco)</del> <ins>30 (trinta)</ins> dias da aprovação da medição</div></td><td>Campo "Pagamento" atualizado</td></tr>
+          </tbody>
+        </table>
+        <p class="note" style="margin-top:var(--space-3)">Mostrando 3 de 6 trechos.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+</main>
+
+<!-- ═══ PAINEL DE ORIGEM ═══ -->
+<aside class="origin" id="origin" aria-label="Origem do valor">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+    <div><div class="kicker" style="font-size:10px;margin-bottom:6px" id="o-tipo"></div><div class="ttl" id="o-titulo"></div></div>
+    <button class="btn btn-icon" id="o-x" aria-label="Fechar"><span style="font-size:22px;line-height:1">×</span></button>
+  </div>
+  <div class="val" id="o-valor"></div>
+  <dl id="o-dl"></dl>
+  <blockquote id="o-trecho"></blockquote>
+  <div class="foot">Arquivo original somente leitura · extraído em 24/11/2026<br><button class="btn btn-secondary" style="margin-top:var(--space-2)"><i class="ph-duotone ph-arrow-square-out"></i>Abrir arquivo</button></div>
+</aside>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var KEY='rag-ofertas-compl-page';
+  function go(p){
+    $$('.page').forEach(function(e){e.classList.toggle('on',e.id===p)});
+    $$('#tabs button').forEach(function(b){ if(b.dataset.p===p) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current') });
+    close(); try{localStorage.setItem(KEY,p)}catch(e){} window.scrollTo(0,0);
+  }
+  $$('#tabs button').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.p)})});
+  $$('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.go)})});
+  function seg(id){ $$('#'+id+' input').forEach(function(i){ i.addEventListener('change',function(){
+    $$('#'+id+' input').forEach(function(j){ var el=document.getElementById(j.value); if(el) el.classList.toggle('on',j.checked) }); close(); }) }) }
+  seg('fseg'); seg('rseg');
+  $$('#picks .pick input').forEach(function(i){ i.addEventListener('change',function(){
+    $$('#picks .pick').forEach(function(l){ l.classList.toggle('cur', $('input',l).checked) }) }) });
+  var o=$('#origin');
+  function close(){ o.classList.remove('on'); $$('.src.sel').forEach(function(e){e.classList.remove('sel')}) }
+  $('#o-x').addEventListener('click',close);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close() });
+  $$('.src').forEach(function(b){ b.addEventListener('click',function(){
+    var d=JSON.parse(b.dataset.src); close(); b.classList.add('sel');
+    $('#o-tipo').textContent='Origem · '+d.tipo; $('#o-titulo').textContent=d.titulo; $('#o-valor').textContent=d.valor||'';
+    var dl=$('#o-dl'); dl.textContent='';
+    [['Arquivo',d.arquivo],['Local',d.local],['Revisão',d.revisao]].forEach(function(kv){ if(!kv[1]) return;
+      var dt=document.createElement('dt'), dd=document.createElement('dd'); dt.textContent=kv[0]; dd.textContent=kv[1]; var w=document.createElement('div'); w.appendChild(dt); w.appendChild(dd); dl.appendChild(w) });
+    var t=$('#o-trecho'); t.textContent=d.trecho||''; t.style.display=d.trecho?'block':'none';
+    o.classList.add('on');
+  }) });
+  var start='lista'; try{ start=localStorage.getItem(KEY)||start }catch(e){}
+  var h0=location.hash.slice(1), e0=h0&&document.getElementById(h0); if(e0&&e0.classList.contains('page')) start=h0;
+  go(start);
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(document.getElementById(h) && document.getElementById(h).classList.contains('page')) go(h) });
+})();
+</script>
+</body>
+</html>
