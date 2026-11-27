@@ -1,0 +1,32 @@
+# Dados de propostas e segredos nunca entram no repositório
+.env
+*.xlsm
+*.xlsx
+*.xls
+*.pdf
+*.zip
+*.rar
+*.dwg
+*.kmz
+*.mpp
+~$*
+data/
+saida/
+__pycache__/
+.venv/
+node_modules/
+
+# Os templates de proposta ficam versionados
+!20XX-XXX-LT-CLIENTE-PROJETO-PC-R0.docx
+!20XX-XXX-LT-CLIENTE-PROJETO-PT-R0.docx
+
+# Gerados
+dist/
+.angular/
+
+# Base de KPIs (preços e margens): só para a carga inicial, nunca versionada
+BASE/
+# Pacotes antigos do harness
+_to_delete/
+# Arquivos de sistema do Windows e do Google Drive
+desktop.ini

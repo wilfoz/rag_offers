@@ -1,0 +1,20 @@
+{
+  "name": "rag-ofertas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agente de apoio a ofertas e orçamentos de construção de linhas de transmissão",
+  "workspaces": [
+    "packages/planilhas",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run build -w @rag-ofertas/planilhas && npm run build -w backend && npm run build -w frontend",
+    "test": "npm test -w @rag-ofertas/planilhas && npm test -w backend && npm test -w frontend",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "spec:validate": "openspec validate --all"
+  },
+  "engines": {
+    "node": ">=22.20"
+  }
+}

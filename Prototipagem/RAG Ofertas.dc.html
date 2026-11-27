@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/broadsheet-5359d0a4-add1-432c-a9f6-625bf2eb56ee/styles.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+<style>
+body{margin:0;background:#f3f2f2}
+a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-800)}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height:100vh;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);font-size:15px;line-height:1.55">
+
+<header style="display:flex;align-items:center;flex-wrap:wrap;gap:30px;padding:20px 40px 10px;max-width:1320px;margin:0 auto">
+  <div style="display:flex;flex-direction:column;gap:0;margin-right:auto">
+    <span style="font-family:var(--font-heading);font-weight:600;font-size:20px;letter-spacing:-0.01em">RAG-Ofertas</span>
+    <span style="font-size:12px;color:var(--color-neutral-700)">2026-031 · LT · Cliente Alfa · Serra Azul</span>
+  </div>
+  <nav style="display:flex;gap:25px;flex-wrap:wrap">
+    <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="4">
+      <button onClick="{{ n.go }}" style="display:flex;align-items:center;gap:6px;background:none;border:0;padding:6px 0;cursor:pointer;font-size:15px;color:{{ n.color }};border-bottom:2px solid {{ n.line }}"><i class="{{ n.icon }}" style="font-size:18px"></i>{{ n.label }}</button>
+    </sc-for>
+  </nav>
+</header>
+
+<main style="max-width:1320px;margin:0 auto;padding:30px 40px 100px">
+
+<!-- ═══ PÁGINA DO PROJETO ═══ -->
+<sc-if value="{{ isProjeto }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px;margin-bottom:60px">
+    <div style="flex:1 1 560px;min-width:0">
+      <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:10px">Oportunidade 2026-031 · Linha de transmissão</div>
+      <h1 style="font-size:46px;line-height:1.08;margin:0 0 15px;letter-spacing:-0.02em;text-wrap:pretty">LT 500 kV Serra Azul – Vale Novo</h1>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--color-neutral-700)">
+        <span>Cliente Alfa</span><span>·</span><span>Analisada em 24/11/2026</span><span>·</span>
+        <span style="font-size:11px;padding:3px 10px;border-radius:1px;background:var(--color-accent-2-100);color:var(--color-accent-2-800)">Proposta R1 · minuta</span>
+        <span style="font-size:11px;padding:3px 10px;border-radius:1px;background:var(--color-neutral-200);color:var(--color-neutral-800)">13 pendências</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:14px;padding:10px 18px;border-radius:2px;border:1px solid var(--color-divider);background:transparent;color:var(--color-text)" style-hover="background:color-mix(in srgb,var(--color-text) 7%,transparent)"><i class="ph-duotone ph-folder-plus" style="font-size:17px"></i>Arquivos complementares</button>
+      <button onClick="{{ goDashboard }}" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:14px;padding:10px 18px;border-radius:2px;border:1px solid transparent;background:var(--color-accent);color:var(--color-bg)" style-hover="background:var(--color-accent-600)"><i class="ph-duotone ph-chart-bar" style="font-size:17px"></i>Abrir dashboard</button>
+    </div>
+  </div>
+
+  <!-- Informações gerais -->
+  <section style="display:flex;flex-wrap:wrap;gap:20px 40px;margin-bottom:70px">
+    <div style="flex:0 0 220px">
+      <h3 style="font-size:24px;margin:0 0 6px">Informações gerais</h3>
+      <div style="font-size:13px;color:var(--color-neutral-700)">9 campos · 1 pendente</div>
+    </div>
+    <div style="flex:1 1 560px;min-width:0">
+      <sc-for list="{{ geral }}" as="r" hint-placeholder-count="9">
+        <div style="display:flex;flex-wrap:wrap;gap:4px 20px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)">
+          <div style="flex:0 0 220px;font-size:13px;color:var(--color-neutral-700);padding-top:2px">{{ r.label }}</div>
+          <div style="flex:1 1 280px;min-width:0">
+            <sc-if value="{{ r.ok }}"><button onClick="{{ r.open }}" style="display:inline-flex;align-items:baseline;gap:8px;text-align:left;background:{{ r.bg }};border:0;padding:2px 4px;margin:-2px -4px;cursor:pointer;font-size:15px;color:var(--color-text);border-radius:2px" style-hover="background:color-mix(in srgb,var(--color-accent) 10%,transparent)"><span>{{ r.value }}</span><i class="ph-duotone ph-file-magnifying-glass" style="font-size:15px;color:var(--color-accent)"></i></button></sc-if>
+            <sc-if value="{{ r.pending }}"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="font-size:11px;padding:3px 10px;border-radius:1px;background:var(--color-accent-2-100);color:var(--color-accent-2-800)">Pendente</span><span style="font-size:13px;color:var(--color-neutral-700);font-style:italic">{{ r.note }}</span></div></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- Engenharia -->
+  <section style="display:flex;flex-wrap:wrap;gap:20px 40px;margin-bottom:70px">
+    <div style="flex:0 0 220px">
+      <h3 style="font-size:24px;margin:0 0 6px">Engenharia</h3>
+      <div style="font-size:13px;color:var(--color-neutral-700)">8 campos · 2 pendentes</div>
+    </div>
+    <div style="flex:1 1 560px;min-width:0">
+      <sc-for list="{{ engenharia }}" as="r" hint-placeholder-count="8">
+        <div style="display:flex;flex-wrap:wrap;gap:4px 20px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)">
+          <div style="flex:0 0 220px;font-size:13px;color:var(--color-neutral-700);padding-top:2px">{{ r.label }}</div>
+          <div style="flex:1 1 280px;min-width:0">
+            <sc-if value="{{ r.ok }}"><button onClick="{{ r.open }}" style="display:inline-flex;align-items:baseline;gap:8px;text-align:left;background:{{ r.bg }};border:0;padding:2px 4px;margin:-2px -4px;cursor:pointer;font-size:15px;color:var(--color-text);border-radius:2px" style-hover="background:color-mix(in srgb,var(--color-accent) 10%,transparent)"><span>{{ r.value }}</span><i class="ph-duotone ph-file-magnifying-glass" style="font-size:15px;color:var(--color-accent)"></i></button></sc-if>
+            <sc-if value="{{ r.pending }}"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="font-size:11px;padding:3px 10px;border-radius:1px;background:var(--color-accent-2-100);color:var(--color-accent-2-800)">Pendente</span><span style="font-size:13px;color:var(--color-neutral-700);font-style:italic">{{ r.note }}</span></div></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- Escopo -->
+  <section style="display:flex;flex-wrap:wrap;gap:20px 40px;margin-bottom:70px">
+    <div style="flex:0 0 220px">
+      <h3 style="font-size:24px;margin:0 0 6px">Escopo dos serviços</h3>
+      <div style="font-size:13px;color:var(--color-neutral-700)">Matriz de responsabilidades de Info&amp;Cond e documentos do cliente</div>
+    </div>
+    <div style="flex:1 1 560px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px">
+      <sc-for list="{{ escopo }}" as="col" hint-placeholder-count="3">
+        <div>
+          <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);padding-bottom:10px;border-bottom:1px solid var(--color-divider);margin-bottom:5px">{{ col.title }}</div>
+          <sc-for list="{{ col.items }}" as="it" hint-placeholder-count="4">
+            <button onClick="{{ it.open }}" style="display:flex;width:100%;justify-content:space-between;gap:10px;text-align:left;background:{{ it.bg }};border:0;padding:8px 4px;margin:0 -4px;cursor:pointer;font-size:14px;color:var(--color-text);border-radius:2px" style-hover="background:color-mix(in srgb,var(--color-accent) 10%,transparent)"><span>{{ it.label }}</span><i class="ph-duotone ph-file-magnifying-glass" style="font-size:14px;color:var(--color-accent);flex:none;margin-top:3px"></i></button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- Condições comerciais -->
+  <section style="display:flex;flex-wrap:wrap;gap:20px 40px;margin-bottom:70px">
+    <div style="flex:0 0 220px">
+      <h3 style="font-size:24px;margin:0 0 6px">Condições comerciais e contratuais</h3>
+      <div style="font-size:13px;color:var(--color-neutral-700)">8 campos · 1 pendente</div>
+    </div>
+    <div style="flex:1 1 560px;min-width:0">
+      <sc-for list="{{ comerciais }}" as="r" hint-placeholder-count="8">
+        <div style="display:flex;flex-wrap:wrap;gap:4px 20px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)">
+          <div style="flex:0 0 220px;font-size:13px;color:var(--color-neutral-700);padding-top:2px">{{ r.label }}</div>
+          <div style="flex:1 1 280px;min-width:0">
+            <sc-if value="{{ r.ok }}"><button onClick="{{ r.open }}" style="display:inline-flex;align-items:baseline;gap:8px;text-align:left;background:{{ r.bg }};border:0;padding:2px 4px;margin:-2px -4px;cursor:pointer;font-size:15px;color:var(--color-text);border-radius:2px" style-hover="background:color-mix(in srgb,var(--color-accent) 10%,transparent)"><span>{{ r.value }}</span><i class="ph-duotone ph-file-magnifying-glass" style="font-size:15px;color:var(--color-accent)"></i></button></sc-if>
+            <sc-if value="{{ r.pending }}"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="font-size:11px;padding:3px 10px;border-radius:1px;background:var(--color-accent-2-100);color:var(--color-accent-2-800)">Pendente</span><span style="font-size:13px;color:var(--color-neutral-700);font-style:italic">{{ r.note }}</span></div></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- Clima -->
+  <section style="display:flex;flex-wrap:wrap;gap:20px 40px;margin-bottom:70px">
+    <div style="flex:0 0 220px">
+      <h3 style="font-size:24px;margin:0 0 6px">Histórico climático</h3>
+      <button onClick="{{ src.clima }}" style="display:inline-flex;align-items:baseline;gap:6px;background:none;border:0;padding:0;cursor:pointer;font-size:13px;color:var(--color-accent-700);text-align:left">Open-Meteo · 2021–2025 · ponto a 12,4 km do eixo <i class="ph-duotone ph-file-magnifying-glass"></i></button>
+    </div>
+    <div style="flex:1 1 560px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px">
+      <div>
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:15px"><span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700)">Chuva média mensal · mm</span><span style="font-size:12px;color:var(--color-accent-2-700)">Críticos: dez – mar</span></div>
+        <div style="display:flex;align-items:flex-end;gap:4px;height:150px">
+          <sc-for list="{{ chuva }}" as="m" hint-placeholder-count="12">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px">
+              <span style="font-size:10px;color:var(--color-neutral-700)">{{ m.v }}</span>
+              <div style="width:100%;height:{{ m.h }}%;background:{{ m.c }};border-radius:1px"></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:4px;margin-top:6px"><sc-for list="{{ meses12 }}" as="l" hint-placeholder-count="12"><span style="flex:1;text-align:center;font-size:11px;color:var(--color-neutral-700)">{{ l }}</span></sc-for></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:15px"><span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700)">Rajada máxima média · m/s</span><span style="font-size:12px;color:var(--color-accent-2-700)">Críticos: jul – set</span></div>
+        <div style="display:flex;align-items:flex-end;gap:4px;height:150px">
+          <sc-for list="{{ vento }}" as="m" hint-placeholder-count="12">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px">
+              <span style="font-size:10px;color:var(--color-neutral-700)">{{ m.v }}</span>
+              <div style="width:100%;height:{{ m.h }}%;background:{{ m.c }};border-radius:1px"></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:4px;margin-top:6px"><sc-for list="{{ meses12 }}" as="l" hint-placeholder-count="12"><span style="flex:1;text-align:center;font-size:11px;color:var(--color-neutral-700)">{{ l }}</span></sc-for></div>
+      </div>
+      <p style="grid-column:1/-1;margin:0;font-size:14px;max-width:680px;color:var(--color-neutral-800);text-wrap:pretty">Chuva concentrada de dezembro a março: evitar escavação de fundações nesse período. Rajadas acima de 11 m/s de julho a setembro coincidem com o lançamento de cabos previsto no cronograma (meses 7 a 13).</p>
+    </div>
+  </section>
+
+  <!-- Situação -->
+  <section style="display:flex;flex-wrap:wrap;gap:20px 40px;margin-bottom:70px">
+    <div style="flex:0 0 220px">
+      <h3 style="font-size:24px;margin:0 0 6px">Situação da proposta</h3>
+      <button onClick="{{ src.controle }}" style="display:inline-flex;align-items:baseline;gap:6px;background:none;border:0;padding:0;cursor:pointer;font-size:13px;color:var(--color-accent-700);text-align:left">Controle de Ofertas: em elaboração <i class="ph-duotone ph-file-magnifying-glass"></i></button>
+    </div>
+    <div style="flex:1 1 560px;min-width:0">
+      <div style="display:flex;flex-wrap:wrap;gap:30px 60px;margin-bottom:40px">
+        <div><div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700)">Revisão atual</div><div style="font-family:var(--font-heading);font-weight:600;font-size:34px;line-height:1.1">R1 <span style="font-size:15px;font-weight:400;font-style:italic;color:var(--color-accent-2-700)">minuta para revisão</span></div></div>
+        <div style="flex:1 1 260px"><div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700)">Campos do template</div><div style="font-family:var(--font-heading);font-weight:600;font-size:34px;line-height:1.1">48 <span style="font-size:15px;font-weight:400;color:var(--color-neutral-700)">de 61 preenchidos com fonte</span></div><div style="height:4px;background:var(--color-neutral-300);margin-top:10px;max-width:420px"><div style="width:79%;height:100%;background:var(--color-accent)"></div></div></div>
+      </div>
+      <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:5px">Pendências · 13</div>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:40px">
+        <thead><tr>
+          <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px 10px 10px 0;border-bottom:1px solid var(--color-divider)">Campo</th>
+          <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Documento · seção</th>
+          <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Motivo</th>
+        </tr></thead>
+        <tbody>
+          <sc-for list="{{ pendencias }}" as="p" hint-placeholder-count="6">
+            <tr><td style="padding:10px 10px 10px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)">{{ p.campo }}</td><td style="padding:10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:var(--color-neutral-800)">{{ p.doc }}</td><td style="padding:10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:var(--color-neutral-700);font-style:italic">{{ p.motivo }}</td></tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:5px">Histórico de revisões</div>
+      <sc-for list="{{ revisoes }}" as="v" hint-placeholder-count="2">
+        <div style="display:flex;flex-wrap:wrap;gap:6px 20px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)">
+          <span style="flex:0 0 60px;font-weight:600">{{ v.rev }}</span>
+          <span style="flex:0 0 110px;color:var(--color-neutral-700)">{{ v.data }}</span>
+          <span style="flex:1 1 300px">{{ v.desc }}</span>
+          <span style="font-size:11px;padding:3px 10px;border-radius:1px;background:var(--color-neutral-200);color:var(--color-neutral-800);align-self:flex-start">{{ v.sit }}</span>
+        </div>
+      </sc-for>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:25px">
+        <button style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:14px;padding:10px 18px;border-radius:2px;border:1px solid var(--color-divider);background:transparent;color:var(--color-text)" style-hover="background:color-mix(in srgb,var(--color-text) 7%,transparent)"><i class="ph-duotone ph-file-doc" style="font-size:17px"></i>Abrir minuta PT R1</button>
+        <button style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:14px;padding:10px 18px;border-radius:2px;border:1px solid var(--color-divider);background:transparent;color:var(--color-text)" style-hover="background:color-mix(in srgb,var(--color-text) 7%,transparent)"><i class="ph-duotone ph-file-doc" style="font-size:17px"></i>Abrir minuta PC R1</button>
+        <button style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:14px;padding:10px 6px;border-radius:2px;border:0;background:transparent;color:var(--color-accent-700)" style-hover="background:color-mix(in srgb,var(--color-accent) 10%,transparent)"><i class="ph-duotone ph-check-circle" style="font-size:17px"></i>Aprovar revisão</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Documentos -->
+  <section style="display:flex;flex-wrap:wrap;gap:20px 40px;margin-bottom:40px">
+    <div style="flex:0 0 220px">
+      <h3 style="font-size:24px;margin:0 0 6px">Documentos-fonte</h3>
+      <div style="font-size:13px;color:var(--color-neutral-700)">2 remessas do cliente · 214 arquivos inventariados</div>
+    </div>
+    <div style="flex:1 1 560px;min-width:0;overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:14px;min-width:560px">
+        <thead><tr>
+          <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px 10px 10px 0;border-bottom:1px solid var(--color-divider)">Arquivo</th>
+          <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Seção</th>
+          <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Remessa / revisão</th>
+          <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Situação</th>
+        </tr></thead>
+        <tbody>
+          <sc-for list="{{ documentos }}" as="d" hint-placeholder-count="7">
+            <tr>
+              <td style="padding:10px 10px 10px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)"><span style="display:inline-flex;gap:8px;align-items:baseline"><i class="{{ d.icon }}" style="color:var(--color-neutral-600)"></i>{{ d.nome }}</span></td>
+              <td style="padding:10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:var(--color-neutral-800)">{{ d.secao }}</td>
+              <td style="padding:10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:var(--color-neutral-800)">{{ d.rem }}</td>
+              <td style="padding:10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)"><span style="font-size:11px;padding:3px 10px;border-radius:1px;background:{{ d.tagBg }};color:{{ d.tagFg }};white-space:nowrap">{{ d.sit }}</span></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</sc-if>
+
+<!-- ═══ DASHBOARD ═══ -->
+<sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px;margin-bottom:50px">
+    <div style="flex:1 1 520px;min-width:0">
+      <button onClick="{{ goProjeto }}" style="display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin-bottom:10px;cursor:pointer;font-size:13px;color:var(--color-accent-700)"><i class="ph-duotone ph-arrow-left"></i>Página do projeto</button>
+      <h1 style="font-size:42px;line-height:1.08;margin:0 0 10px;letter-spacing:-0.02em">Dashboard da proposta</h1>
+      <div style="font-size:14px;color:var(--color-neutral-700)">Calculo LT-CLIENTE-PROJETO_R1.xlsm · vigente, com REIDI · extraído em 24/11/2026</div>
+    </div>
+    <div style="display:inline-flex;overflow:hidden;border:1px solid var(--color-divider);border-radius:2px">
+      <sc-for list="{{ trechos }}" as="t" hint-placeholder-count="3">
+        <button onClick="{{ t.go }}" style="padding:8px 16px;font-size:14px;border:0;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <section style="margin-bottom:70px">
+    <h3 style="font-size:24px;margin:0 0 20px">Indicadores financeiros</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:30px 60px">
+      <sc-for list="{{ fin }}" as="k" hint-placeholder-count="5">
+        <button onClick="{{ k.open }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:{{ k.bg }};border:0;padding:6px;margin:-6px;cursor:pointer;color:var(--color-text);border-radius:2px" style-hover="background:color-mix(in srgb,var(--color-accent) 10%,transparent)">
+          <span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700)">{{ k.label }}</span>
+          <span style="font-family:var(--font-heading);font-weight:600;font-size:36px;line-height:1.1;letter-spacing:-0.01em">{{ k.value }}</span>
+          <span style="font-size:12px;color:var(--color-neutral-700)">{{ k.note }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="margin-bottom:70px">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:20px">
+      <h3 style="font-size:24px;margin:0">Fluxo de caixa mensal</h3>
+      <div style="display:flex;gap:20px;font-size:13px;color:var(--color-neutral-800)">
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;background:var(--color-neutral-500)"></span>Custo</span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;background:var(--color-accent)"></span>Venda</span>
+        <span>R$ milhões</span>
+      </div>
+    </div>
+    <div style="overflow-x:auto"><div style="min-width:720px">
+      <div style="display:flex;gap:8px;height:200px;align-items:flex-end;border-bottom:1px solid var(--color-divider)">
+        <sc-for list="{{ fluxo }}" as="m" hint-placeholder-count="14">
+          <div style="flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%">
+            <div title="Custo {{ m.c }}" style="width:42%;height:{{ m.hc }}%;background:var(--color-neutral-500)"></div>
+            <div title="Venda {{ m.v }}" style="width:42%;height:{{ m.hv }}%;background:var(--color-accent)"></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:8px;padding-top:6px">
+        <sc-for list="{{ fluxo }}" as="m" hint-placeholder-count="14"><span style="flex:1;text-align:center;font-size:11px;color:var(--color-neutral-700)">M{{ m.n }}</span></sc-for>
+      </div>
+      <div style="display:flex;gap:8px;padding-top:12px;align-items:baseline">
+        <sc-for list="{{ fluxo }}" as="m" hint-placeholder-count="14"><span style="flex:1;text-align:center;font-size:12px;color:{{ m.sc }}">{{ m.saldo }}</span></sc-for>
+      </div>
+      <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);padding-top:6px">Saldo acumulado · venda − custo</div>
+    </div></div>
+  </section>
+
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:60px;margin-bottom:70px">
+    <div>
+      <h3 style="font-size:24px;margin:0 0 15px">Indicadores unitários</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:14px">
+        <thead><tr>
+          <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px 10px 10px 0;border-bottom:1px solid var(--color-divider)">Indicador</th>
+          <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Custo</th>
+          <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px 0 10px 10px;border-bottom:1px solid var(--color-divider)">Venda</th>
+        </tr></thead>
+        <tbody>
+          <sc-for list="{{ unit }}" as="u" hint-placeholder-count="5">
+            <tr>
+              <td style="padding:10px 10px 10px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)">{{ u.nome }} <span style="color:var(--color-neutral-700);font-size:13px">{{ u.un }}</span></td>
+              <td style="padding:6px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)"><button onClick="{{ u.openC }}" style="background:{{ u.bgC }};border:0;padding:4px;cursor:pointer;font-size:14px;color:var(--color-text);border-radius:2px;font-variant-numeric:tabular-nums" style-hover="background:color-mix(in srgb,var(--color-accent) 10%,transparent)">{{ u.c }}</button></td>
+              <td style="padding:6px 0 6px 6px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)"><button onClick="{{ u.openV }}" style="background:{{ u.bgV }};border:0;padding:4px;cursor:pointer;font-size:14px;font-weight:600;color:var(--color-text);border-radius:2px;font-variant-numeric:tabular-nums" style-hover="background:color-mix(in srgb,var(--color-accent) 10%,transparent)">{{ u.v }}</button></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <div style="font-size:12px;color:var(--color-neutral-700);margin-top:10px;font-style:italic">Fundações: só os grupos de fundações de S{n}, sem acessos nem limpeza de faixa.</div>
+    </div>
+    <div>
+      <h3 style="font-size:24px;margin:0 0 15px">Canteiros</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:30px 50px">
+        <sc-for list="{{ canteiros }}" as="k" hint-placeholder-count="3">
+          <button onClick="{{ k.open }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:{{ k.bg }};border:0;padding:6px;margin:-6px;cursor:pointer;color:var(--color-text);border-radius:2px" style-hover="background:color-mix(in srgb,var(--color-accent) 10%,transparent)">
+            <span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700)">{{ k.label }}</span>
+            <span style="font-family:var(--font-heading);font-weight:600;font-size:30px;line-height:1.1">{{ k.value }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section style="margin-bottom:70px">
+    <h3 style="font-size:24px;margin:0 0 15px">KPIs de atividade</h3>
+    <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:14px;min-width:820px">
+      <thead><tr>
+        <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px 10px 10px 0;border-bottom:1px solid var(--color-divider)">Atividade</th>
+        <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Quantidade</th>
+        <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Equipes</th>
+        <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Período</th>
+        <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Produção / equipe / mês</th>
+        <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Custo unit.</th>
+        <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px 0 10px 10px;border-bottom:1px solid var(--color-divider)">Venda unit.</th>
+      </tr></thead>
+      <tbody>
+        <sc-for list="{{ ativ }}" as="a" hint-placeholder-count="4">
+          <tr>
+            <td style="padding:12px 10px 12px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)">{{ a.nome }}</td>
+            <td style="padding:12px 10px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);font-variant-numeric:tabular-nums">{{ a.qtd }}</td>
+            <td style="padding:12px 10px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)">{{ a.eq }}</td>
+            <td style="padding:12px 10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:var(--color-neutral-800)">{{ a.per }}</td>
+            <td style="padding:6px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)"><button onClick="{{ a.open }}" style="background:{{ a.bg }};border:0;padding:4px;cursor:pointer;font-size:14px;font-weight:600;color:var(--color-text);border-radius:2px" style-hover="background:color-mix(in srgb,var(--color-accent) 10%,transparent)">{{ a.prod }}</button></td>
+            <td style="padding:12px 10px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);font-variant-numeric:tabular-nums">{{ a.c }}</td>
+            <td style="padding:12px 0 12px 10px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);font-variant-numeric:tabular-nums">{{ a.v }}</td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+    </div>
+    <div style="font-size:12px;color:var(--color-neutral-700);margin-top:10px;font-style:italic">Produção = quantidade ÷ (equipes × meses do período).</div>
+  </section>
+
+  <section>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:20px">
+      <h3 style="font-size:24px;margin:0">Histograma mensal · mão de obra</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--color-neutral-800)">
+        <sc-for list="{{ fases }}" as="f" hint-placeholder-count="5"><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;background:{{ f.c }}"></span>{{ f.n }}</span></sc-for>
+      </div>
+    </div>
+    <div style="overflow-x:auto"><div style="min-width:720px;display:flex;gap:10px">
+      <div style="display:flex;flex-direction:column;justify-content:space-between;height:220px;font-size:11px;color:var(--color-neutral-700);text-align:right;width:56px"><span>{{ histMax }}</span><span>pessoas</span><span>0</span></div>
+      <div style="flex:1">
+        <div style="display:flex;gap:8px;height:220px;align-items:flex-end;border-bottom:1px solid var(--color-divider)">
+          <sc-for list="{{ hist }}" as="m" hint-placeholder-count="14">
+            <div title="{{ m.tot }} pessoas" style="flex:1;height:100%;display:flex;flex-direction:column-reverse">
+              <sc-for list="{{ m.segs }}" as="s"><div style="height:{{ s.h }}%;background:{{ s.c }}"></div></sc-for>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:8px;padding-top:6px">
+          <sc-for list="{{ hist }}" as="m" hint-placeholder-count="14"><span style="flex:1;text-align:center;font-size:11px;color:var(--color-neutral-700)">M{{ m.n }}</span></sc-for>
+        </div>
+        <div style="display:flex;gap:8px;padding-top:2px">
+          <sc-for list="{{ hist }}" as="m" hint-placeholder-count="14"><span style="flex:1;text-align:center;font-size:12px;font-weight:600">{{ m.tot }}</span></sc-for>
+        </div>
+      </div>
+    </div></div>
+    <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);margin:40px 0 5px">Equipamentos · quantidade por mês</div>
+    <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:820px;font-variant-numeric:tabular-nums">
+      <tbody>
+        <sc-for list="{{ equip }}" as="e" hint-placeholder-count="4">
+          <tr>
+            <td style="padding:8px 10px 8px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);width:170px">{{ e.n }}</td>
+            <sc-for list="{{ e.v }}" as="x"><td style="padding:8px 4px;text-align:center;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:{{ x.c }}">{{ x.v }}</td></sc-for>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+    </div>
+    <button onClick="{{ src.hist }}" style="display:inline-flex;align-items:baseline;gap:6px;background:none;border:0;padding:0;margin-top:12px;cursor:pointer;font-size:13px;color:var(--color-accent-700)">Origem: abas H1–H2 e HT, em quantidade (sem conversão para horas) <i class="ph-duotone ph-file-magnifying-glass"></i></button>
+  </section>
+</sc-if>
+
+<!-- ═══ COTAÇÕES ═══ -->
+<sc-if value="{{ isCotacoes }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px;margin-bottom:50px">
+    <div style="flex:1 1 560px;min-width:0">
+      <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:10px">3 Cotações · 9 PDFs de 5 fornecedores</div>
+      <h1 style="font-size:42px;line-height:1.08;margin:0 0 10px;letter-spacing:-0.02em">Ranking de cotações</h1>
+      <p style="font-size:14px;color:var(--color-neutral-700);margin:0;max-width:640px;text-wrap:pretty">Base de comparação: preço + impostos + frete, por unidade do material. O ranking apoia a decisão; nenhum fornecedor é escolhido e nenhum preço da planilha de custo é alterado.</p>
+    </div>
+    <div style="font-size:13px;color:var(--color-neutral-700)">Data da consulta: 26/11/2026</div>
+  </div>
+
+  <sc-if value="{{ hasAssoc }}" hint-placeholder-val="{{ true }}">
+  <section style="margin-bottom:60px;max-width:900px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><i class="ph-duotone ph-warning" style="font-size:18px;color:var(--color-accent-2-600)"></i><h4 style="font-size:19px;margin:0">Associações para confirmar</h4></div>
+    <sc-for list="{{ assoc }}" as="a" hint-placeholder-count="2">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)">
+        <span style="flex:1 1 360px;font-size:14px"><span style="color:var(--color-neutral-700)">{{ a.forn }} cotou</span> “{{ a.desc }}” <span style="color:var(--color-neutral-700)">→</span> <strong style="font-weight:600">{{ a.mat }}</strong></span>
+        <sc-if value="{{ a.open }}">
+          <div style="display:flex;gap:6px">
+            <button onClick="{{ a.ok }}" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:13px;padding:7px 14px;border-radius:2px;border:1px solid transparent;background:var(--color-accent);color:var(--color-bg)" style-hover="background:var(--color-accent-600)">Confirmar</button>
+            <button onClick="{{ a.no }}" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:13px;padding:7px 14px;border-radius:2px;border:1px solid var(--color-divider);background:transparent;color:var(--color-text)" style-hover="background:color-mix(in srgb,var(--color-text) 7%,transparent)">Não é o mesmo</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ a.done }}"><span style="font-size:13px;font-style:italic;color:var(--color-neutral-700)">{{ a.result }}</span></sc-if>
+      </div>
+    </sc-for>
+  </section>
+  </sc-if>
+
+  <section style="display:flex;flex-wrap:wrap;gap:30px 50px;margin-bottom:70px">
+    <div style="flex:0 0 260px">
+      <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:8px">Materiais</div>
+      <sc-for list="{{ mats }}" as="m" hint-placeholder-count="5">
+        <button onClick="{{ m.go }}" style="display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:{{ m.bg }};border:0;border-left:2px solid {{ m.line }};padding:10px 12px;cursor:pointer;color:var(--color-text);margin-bottom:2px" style-hover="background:color-mix(in srgb,var(--color-accent) 8%,transparent)">
+          <span style="font-size:15px;font-weight:{{ m.fw }}">{{ m.nome }}</span>
+          <span style="font-size:12px;color:var(--color-neutral-700)">{{ m.sub }}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="flex:1 1 560px;min-width:0">
+      <h2 style="font-size:30px;margin:0 0 6px">{{ mat.nome }}</h2>
+      <div style="font-size:14px;color:var(--color-neutral-700);margin-bottom:25px">{{ mat.qtdTxt }} · base em R$ por {{ mat.un }}</div>
+      <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:14px;min-width:680px">
+        <thead><tr>
+          <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px 10px 10px 0;border-bottom:1px solid var(--color-divider);width:30px">#</th>
+          <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Fornecedor</th>
+          <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Preço</th>
+          <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Impostos</th>
+          <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Frete</th>
+          <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Base</th>
+          <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px 0 10px 10px;border-bottom:1px solid var(--color-divider)">Observações</th>
+        </tr></thead>
+        <tbody>
+          <sc-for list="{{ mat.rows }}" as="q" hint-placeholder-count="3">
+            <tr onClick="{{ q.open }}" style="cursor:pointer;background:{{ q.bg }}" style-hover="background:color-mix(in srgb,var(--color-accent) 8%,transparent)">
+              <td style="padding:12px 10px 12px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);font-family:var(--font-heading);font-weight:600;font-size:20px;color:{{ q.rc }}">{{ q.rank }}</td>
+              <td style="padding:12px 10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)">{{ q.forn }}</td>
+              <td style="padding:12px 10px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);font-variant-numeric:tabular-nums">{{ q.preco }}</td>
+              <td style="padding:12px 10px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:var(--color-neutral-800)">{{ q.imp }}</td>
+              <td style="padding:12px 10px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:var(--color-neutral-800)">{{ q.frete }}</td>
+              <td style="padding:12px 10px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);font-weight:600;font-variant-numeric:tabular-nums">{{ q.base }}</td>
+              <td style="padding:10px 0 10px 10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)"><div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ q.flags }}" as="f"><span style="font-size:11px;padding:3px 8px;border-radius:1px;background:{{ f.bg }};color:{{ f.fg }};white-space:nowrap">{{ f.t }}</span></sc-for></div></td>
+            </tr>
+          </sc-for>
+          <sc-for list="{{ mat.missing }}" as="x" hint-placeholder-count="1">
+            <tr><td style="padding:12px 10px 12px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:var(--color-neutral-500)">—</td><td style="padding:12px 10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:var(--color-neutral-700)">{{ x }}</td><td colspan="5" style="padding:12px 0 12px 10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);font-style:italic;color:var(--color-neutral-700)">Não cotado</td></tr>
+          </sc-for>
+        </tbody>
+      </table>
+      </div>
+      <div style="font-size:12px;color:var(--color-neutral-700);margin-top:10px;font-style:italic">Clique numa linha para ver a página do PDF de onde o item foi extraído.</div>
+    </div>
+  </section>
+
+  <section style="max-width:1000px">
+    <h3 style="font-size:24px;margin:0 0 15px">Total por fornecedor</h3>
+    <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:14px;min-width:640px">
+      <thead><tr>
+        <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px 10px 10px 0;border-bottom:1px solid var(--color-divider)">Fornecedor</th>
+        <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Itens cotados</th>
+        <th style="text-align:right;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Total na base</th>
+        <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px;border-bottom:1px solid var(--color-divider)">Validade</th>
+        <th style="text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);font-weight:400;padding:10px 0 10px 10px;border-bottom:1px solid var(--color-divider)"></th>
+      </tr></thead>
+      <tbody>
+        <sc-for list="{{ fornecedores }}" as="f" hint-placeholder-count="5">
+          <tr>
+            <td style="padding:12px 10px 12px 0;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);font-weight:600">{{ f.nome }}</td>
+            <td style="padding:12px 10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:var(--color-neutral-800)">{{ f.itens }}</td>
+            <td style="padding:12px 10px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);font-variant-numeric:tabular-nums">{{ f.total }}</td>
+            <td style="padding:12px 10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);color:{{ f.vc }}">{{ f.val }}</td>
+            <td style="padding:10px 0 10px 10px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)"><div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ f.flags }}" as="g"><span style="font-size:11px;padding:3px 8px;border-radius:1px;background:{{ g.bg }};color:{{ g.fg }};white-space:nowrap">{{ g.t }}</span></sc-for></div></td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+    </div>
+  </section>
+</sc-if>
+
+<!-- ═══ CONSULTA ═══ -->
+<sc-if value="{{ isConsulta }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-wrap:wrap;gap:40px 60px">
+    <aside style="flex:0 0 240px;display:flex;flex-direction:column;gap:18px">
+      <div>
+        <h1 style="font-size:36px;line-height:1.08;margin:0 0 6px;letter-spacing:-0.02em">Consulta</h1>
+        <p style="font-size:13px;color:var(--color-neutral-700);margin:0;text-wrap:pretty">Respostas sempre com arquivo, seção e revisão. Sem fonte, a resposta diz que não encontrou.</p>
+      </div>
+      <sc-for list="{{ filtros }}" as="f" hint-placeholder-count="5">
+        <label style="display:flex;flex-direction:column;gap:5px">
+          <span style="font-size:12px;color:var(--color-neutral-700)">{{ f.label }}</span>
+          <select style="width:100%;min-height:36px;padding:6px 10px;font:inherit;font-size:14px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:2px">
+            <sc-for list="{{ f.opts }}" as="o"><option>{{ o }}</option></sc-for>
+          </select>
+        </label>
+      </sc-for>
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" checked="{{ true }}" style="accent-color:var(--color-accent);width:16px;height:16px"></input>Só revisões vigentes</label>
+    </aside>
+
+    <div style="flex:1 1 560px;min-width:0;max-width:820px;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button onClick="{{ toggleLang }}" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:13px;padding:7px 12px;border-radius:2px;border:1px solid var(--color-divider);background:transparent;color:var(--color-text)" style-hover="background:color-mix(in srgb,var(--color-text) 7%,transparent)"><i class="ph-duotone ph-translate" style="font-size:16px"></i>{{ langLabel }}</button>
+      </div>
+      <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="3">
+        <div style="padding:25px 0 30px;border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent)">
+          <div style="font-family:var(--font-heading);font-weight:600;font-size:21px;line-height:1.3;margin-bottom:12px;text-wrap:pretty">{{ m.q }}</div>
+          <sc-if value="{{ m.nf }}"><div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 10px;border-radius:1px;background:var(--color-accent-2-100);color:var(--color-accent-2-800);margin-bottom:10px"><i class="ph-duotone ph-question"></i>Informação não encontrada na base</div></sc-if>
+          <p style="font-size:16px;line-height:1.6;margin:0 0 12px;max-width:680px;text-wrap:pretty">{{ m.a }}</p>
+          <sc-if value="{{ m.hasQuote }}"><blockquote style="margin:0 0 14px;padding:0 0 0 18px;font-style:italic;font-size:15px;color:var(--color-neutral-800);max-width:640px">“{{ m.quote }}”</blockquote></sc-if>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <sc-for list="{{ m.cites }}" as="c">
+              <button onClick="{{ c.open }}" style="display:flex;gap:8px;align-items:baseline;text-align:left;background:{{ c.bg }};border:0;padding:4px 6px;margin:0 -6px;cursor:pointer;font-size:13px;color:var(--color-accent-700);border-radius:2px" style-hover="background:color-mix(in srgb,var(--color-accent) 10%,transparent)"><span style="font-weight:600">[{{ c.n }}]</span><span>{{ c.label }}</span></button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      <div style="display:flex;gap:10px;margin-top:30px;align-items:flex-end">
+        <textarea value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" placeholder="Pergunte sobre documentos e propostas…" style="flex:1;min-height:56px;resize:vertical;padding:10px 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:2px"></textarea>
+        <button onClick="{{ send }}" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:14px;padding:10px 18px;border-radius:2px;border:1px solid transparent;background:var(--color-accent);color:var(--color-bg);height:44px" style-hover="background:var(--color-accent-600)"><i class="ph-duotone ph-paper-plane-tilt" style="font-size:17px"></i>Enviar</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</main>
+
+<!-- ═══ PAINEL DE ORIGEM ═══ -->
+<sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ false }}">
+  <aside style="position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--color-surface);box-shadow:var(--shadow-lg);padding:30px;overflow-y:auto;z-index:20;display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div>
+        <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:6px">Origem · {{ p.tipo }}</div>
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:22px;line-height:1.2">{{ p.titulo }}</div>
+      </div>
+      <button onClick="{{ closePanel }}" style="width:36px;height:36px;display:grid;place-items:center;background:none;border:0;cursor:pointer;color:var(--color-text);border-radius:2px;flex:none" style-hover="background:color-mix(in srgb,var(--color-text) 7%,transparent)"><i class="ph-duotone ph-x" style="font-size:20px"></i></button>
+    </div>
+    <div style="font-family:var(--font-heading);font-weight:600;font-size:30px;line-height:1.1">{{ p.valor }}</div>
+    <sc-if value="{{ p.hasFormula }}">
+      <div>
+        <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:6px">Fórmula</div>
+        <div style="font-size:15px;font-style:italic">{{ p.formula }}</div>
+      </div>
+      <div>
+        <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:4px">Origens</div>
+        <sc-for list="{{ p.origens }}" as="o">
+          <div style="padding:10px 0;border-bottom:1px solid var(--color-divider);display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;justify-content:space-between;gap:10px"><span>{{ o.n }}</span><span style="font-weight:600">{{ o.v }}</span></div>
+            <div style="font-size:12px;color:var(--color-neutral-700)">{{ o.o }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ p.hasFile }}">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div><div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:3px">Arquivo</div><div style="font-size:14px;word-break:break-word">{{ p.arquivo }}</div></div>
+        <div><div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:3px">Local</div><div style="font-size:14px">{{ p.local }}</div></div>
+        <div><div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:3px">Revisão</div><div style="font-size:14px">{{ p.revisao }}</div></div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ p.hasTrecho }}">
+      <div>
+        <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:6px">Trecho</div>
+        <div style="font-size:14px;font-style:italic;line-height:1.6;padding:14px;background:var(--color-bg);border-radius:2px">{{ p.trecho }}</div>
+      </div>
+    </sc-if>
+    <div style="font-size:12px;color:var(--color-neutral-700);margin-top:auto">Arquivo original somente leitura · extraído em 24/11/2026</div>
+    <button style="display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:600;font-size:14px;padding:10px 18px;border-radius:2px;border:1px solid var(--color-divider);background:transparent;color:var(--color-text)" style-hover="background:color-mix(in srgb,var(--color-text) 7%,transparent)"><i class="ph-duotone ph-arrow-square-out" style="font-size:17px"></i>Abrir arquivo</button>
+  </aside>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;startPage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;projeto&quot;,&quot;dashboard&quot;,&quot;cotacoes&quot;,&quot;consulta&quot;],&quot;default&quot;:&quot;projeto&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const CL = '2 Estudo de Custo/Calculo LT-CLIENTE-PROJETO_R1_COM REIDI.xlsm';
+const TR = '1 Documentos do Cliente/Remessa 01/TR-001 Termo de Referência.pdf';
+const CT = '1 Documentos do Cliente/Remessa 02/Minuta de Contrato EPC rev1.pdf';
+const N = (n, d = 1) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const xs = (titulo, aba, cel, valor) => ({ id: titulo + aba + cel, tipo: 'Planilha de custo', titulo, valor, arquivo: CL, local: `Aba ${aba} · célula ${cel}`, revisao: 'R1 · vigente, com REIDI' });
+const doc = (titulo, arquivo, local, revisao, trecho, valor) => ({ id: titulo + arquivo + local, tipo: 'Documento', titulo, valor, arquivo, local, revisao, trecho });
+const calc = (titulo, valor, formula, origens) => ({ id: titulo + valor, tipo: 'Indicador calculado', titulo, valor, formula, origens });
+
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const CHUVA = [210,190,180,110,60,25,15,20,45,95,140,200];
+const VENTO = [8.2,7.9,7.5,8.0,9.1,10.4,11.8,12.6,12.1,10.2,9.0,8.5];
+
+const DS = {
+  total: { label: 'Projeto', venda: 142.6, custo: 118.4, margem: 17.0, bdi: 20.4, imp: 13.1, km: 186.4, torres: 412, t: 9640,
+    pre: [7.12, 8.57], fun: [25.3, 30.45], mon: [51.86, 62.42], lan: [17.28, 20.8], can: [6.8, 8.2], ref: 'RT',
+    eq: { fun: [4, 2, 8], mon: [5, 4, 11], lan: [2, 7, 13], gra: [2, 9, 14] } },
+  t1: { label: 'Trecho 1', venda: 84.1, custo: 69.6, margem: 17.2, bdi: 20.4, imp: 7.7, km: 108.2, torres: 241, t: 5650,
+    pre: [4.05, 4.88], fun: [14.6, 17.6], mon: [30.2, 36.4], lan: [9.9, 11.9], can: [3.9, 4.7], ref: 'R1',
+    eq: { fun: [2, 2, 8], mon: [3, 4, 11], lan: [1, 7, 13], gra: [1, 9, 13] } },
+  t2: { label: 'Trecho 2', venda: 58.5, custo: 48.8, margem: 16.6, bdi: 20.4, imp: 5.4, km: 78.2, torres: 171, t: 3990,
+    pre: [3.07, 3.69], fun: [10.7, 12.85], mon: [21.66, 26.02], lan: [7.38, 8.9], can: [2.9, 3.5], ref: 'R2',
+    eq: { fun: [2, 3, 8], mon: [2, 5, 11], lan: [1, 8, 13], gra: [1, 10, 14] } }
+};
+const FLX_C = [2.1,4.8,7.9,10.2,12.4,13.1,12.8,11.9,10.6,9.4,8.1,6.5,5.2,3.4];
+const FLX_V = [0,8.6,7.2,11.0,13.8,15.6,15.9,15.1,13.6,12.2,10.4,8.6,7.1,3.5];
+const FASES = [
+  { n: 'Preliminares', c: 'var(--color-neutral-400)', v: [40,62,55,30,12,0,0,0,0,0,0,0,0,0] },
+  { n: 'Fundações', c: 'var(--color-accent-800)', v: [0,48,96,120,124,118,104,72,0,0,0,0,0,0] },
+  { n: 'Montagem', c: 'var(--color-accent-500)', v: [0,0,0,60,110,150,168,170,160,140,96,0,0,0] },
+  { n: 'Lançamento', c: 'var(--color-accent-300)', v: [0,0,0,0,0,0,44,70,88,92,90,86,60,30] },
+  { n: 'Indiretos', c: 'var(--color-neutral-700)', v: [35,48,60,72,80,84,86,86,82,76,66,52,40,28] }
+];
+const EQUIP = [
+  ['Escavadeira', [2,6,10,12,12,11,10,7,0,0,0,0,0,0]],
+  ['Guindaste', [0,0,0,4,7,9,10,10,9,8,6,0,0,0]],
+  ['Caminhão munck', [4,6,8,10,12,13,14,14,13,12,10,8,6,3]],
+  ['Puller e freio', [0,0,0,0,0,0,2,4,4,4,4,4,3,2]]
+];
+
+const FORN = {
+  A: { nome: 'Fornecedor A', val: '15/01/2027', venc: false, pdf: '3 Cotações/Fornecedor A/Proposta comercial 2026-11-04.pdf' },
+  B: { nome: 'Fornecedor B', val: '20/12/2026', venc: false, pdf: '3 Cotações/Fornecedor B/COT-8812.pdf' },
+  C: { nome: 'Fornecedor C', val: '10/01/2027', venc: false, pdf: '3 Cotações/Fornecedor C/Orçamento 0457-26.pdf' },
+  D: { nome: 'Fornecedor D', val: '30/12/2026', venc: false, pdf: '3 Cotações/Fornecedor D/Cotação LT 500kV.pdf' },
+  E: { nome: 'Fornecedor E', val: '10/11/2026', venc: true, pdf: '3 Cotações/Fornecedor E/Proposta E-2026-311.pdf' }
+};
+// q: [fornecedor, preço, impostos (num | 'incl' | 'ni'), frete (num | 'cif' | 'ni'), página]
+const MATS = [
+  { nome: 'Cabo condutor CAA 954 MCM', un: 'km', qtd: 2240, q: [['A',38900,'incl','cif',3],['B',35100,'incl',1450,2],['C',37800,'ni','cif',4]] },
+  { nome: 'Cabo OPGW 24 fibras', un: 'km', qtd: 188, q: [['A',21400,'incl','cif',5],['D',19900,'incl',900,2]] },
+  { nome: 'Isolador polimérico 500 kV', un: 'un', qtd: 4320, q: [['C',612,'incl','cif',6],['D',585,'incl',22,3],['E',570,'incl','cif',2]] },
+  { nome: 'Ferragens de cadeia', un: 'conjunto', qtd: 1440, q: [['A',1180,'incl','cif',7],['C',1240,'incl','cif',8],['E',1095,'incl','cif',3]] },
+  { nome: 'Aço galvanizado para estruturas', un: 't', qtd: 9640, conv: 'A', q: [['A',13200,'incl','cif',4],['D',12850,'incl',380,4],['B',12600,1512,'cif',3]] }
+];
+
+class Component extends DCLogic {
+  state = {
+    page: (() => { try { return localStorage.getItem('rag-ofertas-page') || this.props.startPage || 'projeto'; } catch (e) { return 'projeto'; } })(),
+    source: null, trecho: 'total', mat: 0, assoc: {}, lang: 'pt', draft: '', extra: []
+  };
+  go = (page) => () => { try { localStorage.setItem('rag-ofertas-page', page); } catch (e) {} this.setState({ page, source: null }); window.scrollTo(0, 0); };
+  opener = (s) => () => this.setState({ source: s });
+  bg = (s) => (this.state.source && s && this.state.source.id === s.id ? 'color-mix(in srgb, var(--color-accent) 14%, transparent)' : 'transparent');
+  kv = (rows) => rows.map(([label, value, s, note]) => s ? { label, value, ok: true, pending: false, open: this.opener(s), bg: this.bg(s) } : { label, ok: false, pending: true, note: note || 'Nenhum documento traz este dado' });
+  it = (label, s) => ({ label, open: this.opener(s), bg: this.bg(s) });
+
+  projeto() {
+    const geral = this.kv([
+      ['Cliente', 'Cliente Alfa', doc('Cliente', TR, 'Seção 1.1 — Contratante', 'Remessa 01', '…a Contratante, Cliente Alfa S.A., torna pública a contratação…', 'Cliente Alfa')],
+      ['Empreendimento', 'LT 500 kV Serra Azul – Vale Novo', doc('Empreendimento', TR, 'Seção 1.2 — Objeto', 'Remessa 01', '…construção da LT 500 kV Serra Azul – Vale Novo, circuito simples…', 'LT 500 kV Serra Azul – Vale Novo')],
+      ['Tensão', '500 kV', xs('Tensão', 'Datos', 'C6', '500 kV')],
+      ['Extensão', '186,4 km · trecho 1: 108,2 km · trecho 2: 78,2 km', xs('Extensão', 'Datos', 'C12:E12', '186,4 km')],
+      ['Circuitos', 'Simples', xs('Circuitos', 'Datos', 'C8', 'Simples')],
+      ['Municípios e estados', '7 municípios em 2 estados', doc('Municípios atravessados', '1 Documentos do Cliente/Remessa 01/Traçado LT SA-VN.kmz', 'Camada "Eixo" · interseção com malha municipal', 'Remessa 01', null, '7 municípios')],
+      ['Recebimento do RFP', '14/09/2026', doc('Recebimento do RFP', 'FI.BRA.GER-06.01B - CONTROLE DE OFERTAS.xlsx', 'Aba 2026 · linha 31 · coluna F', 'Planilha de 26/11/2026', null, '14/09/2026')],
+      ['Entrega da proposta', '12/12/2026', doc('Entrega da proposta', '1 Documentos do Cliente/Remessa 02/Carta-convite rev1.pdf', 'Item 4 — Prazo para apresentação', 'Remessa 02', '…as propostas deverão ser entregues até 12 de dezembro de 2026…', '12/12/2026')],
+      ['Data-base de preços', null, null, 'Não informada no RFP nem na carta-convite']
+    ]);
+    const engenharia = this.kv([
+      ['Estruturas', '412 torres · 348 suspensão, 64 ancoragem', xs('Estruturas', 'Torres', 'B4:C40', '412 torres')],
+      ['Peso das torres', '9.640 t', xs('Peso total das torres', 'Torres', 'H42', '9.640 t')],
+      ['Fundações', 'Tubulão e sapata · 38% em solo tipo III', xs('Fundações', 'Suelos', 'D8:G14', '38% solo tipo III')],
+      ['Cabo condutor', '4 × CAA 954 MCM por fase', xs('Cabo condutor', 'Conductores', 'C5', '4 × CAA 954 MCM')],
+      ['Para-raios e OPGW', '1 × OPGW 24F + 1 × aço EHS 3/8"', xs('Para-raios e OPGW', 'CG', 'C5:C6', 'OPGW 24F + EHS 3/8"')],
+      ['Isoladores', null, null, 'Tipo de isolador não encontrado em nenhum documento'],
+      ['Travessias', '23 · rodovias 9, linhas 6, rios 8', xs('Travessias', 'Travesias', 'B30', '23 travessias')],
+      ['Topografia', null, null, 'Levantamento só em DWG, fora da análise']
+    ]);
+    const S = (l, cel) => this.it(l, xs(l, 'Info&Cond', cel, l));
+    const escopo = [
+      { title: 'Contratada', items: [S('Supressão e limpeza de faixa', 'E22'), S('Acessos', 'E23'), S('Fundações', 'E24'), S('Montagem de estruturas', 'E25'), S('Lançamento e grampeação', 'E26'), S('Comissionamento', 'E29')] },
+      { title: 'Fornecimento do cliente', items: [S('Estruturas metálicas', 'E34'), S('Cabos condutores e OPGW', 'E35'), S('Isoladores e ferragens', 'E36'), this.it('Licenciamento e fundiário', doc('Licenciamento e fundiário', TR, 'Seção 3.4 — Responsabilidades da Contratante', 'Remessa 01', '…caberá à Contratante a obtenção das licenças ambientais e a liberação fundiária…', 'Cliente'))] },
+      { title: 'Excluído', items: [S('Projeto executivo', 'E40'), this.it('Subestações', doc('Subestações', TR, 'Seção 1.4 — Exclusões', 'Remessa 01', '…não fazem parte deste escopo as obras nas subestações terminais…', 'Excluído'))] }
+    ];
+    const C = (l, v, loc, tr) => [l, v, doc(l, CT, loc, 'Remessa 02 · rev1', tr, v)];
+    const comerciais = this.kv([
+      C('Prazo de execução', '18 meses a partir da Ordem de Serviço', 'Cláusula 5.1', '…o prazo de execução das obras é de 18 (dezoito) meses contados da emissão da Ordem de Serviço…'),
+      ['Marcos contratuais', '4 marcos: mobilização, fundações, montagem, energização', doc('Marcos contratuais', '1 Documentos do Cliente/Remessa 02/Anexo III Cronograma.pdf', 'Tabela 1', 'Remessa 02', null, '4 marcos')],
+      C('Medição', 'Mensal, por avanço físico', 'Cláusula 8.2', '…as medições serão mensais e corresponderão ao avanço físico aprovado…'),
+      C('Pagamento', '30 dias após aprovação da medição', 'Cláusula 8.5', '…em até 30 (trinta) dias da aprovação da medição…'),
+      C('Garantia', 'Seguro-garantia de 10% do contrato', 'Cláusula 12.1', '…seguro-garantia no valor de 10% (dez por cento) do preço do contrato…'),
+      C('Multas', '0,1% ao dia, limitadas a 10%', 'Cláusula 14.3', '…multa de 0,1% por dia de atraso, limitada a 10% do valor do contrato…'),
+      ['Adiantamento', null, null, 'Minuta não menciona adiantamento'],
+      ['Riscos', '14 riscos · 3 com a contratada, sem limite', doc('Matriz de riscos', '1 Documentos do Cliente/Remessa 01/Anexo VI Matriz de Riscos.xlsx', 'Aba Matriz · linhas 5–18', 'Remessa 01', null, '14 riscos')]
+    ]);
+    const mx = Math.max(...CHUVA), mv = 14;
+    const chuva = CHUVA.map((v, i) => ({ v, h: (v / mx) * 85, c: [0,1,2,11].includes(i) ? 'var(--color-accent-2-500)' : 'var(--color-neutral-400)' }));
+    const vento = VENTO.map((v, i) => ({ v: N(v), h: (v / mv) * 85, c: [6,7,8].includes(i) ? 'var(--color-accent-2-500)' : 'var(--color-neutral-400)' }));
+    const pendencias = [
+      { campo: 'Data-base de preços', doc: 'PC R1 · seção 2.1', motivo: 'Sem fonte nos documentos do cliente' },
+      { campo: 'Tipo de isolador', doc: 'PT R1 · tabela 3.2', motivo: 'Valor de exemplo do template substituído por marcador' },
+      { campo: 'Topografia do traçado', doc: 'PT R1 · seção 3.4', motivo: 'Dado só em DWG' },
+      { campo: 'Preço sem REIDI', doc: 'PC R1 · tabela 4.1', motivo: 'Só existe a planilha com REIDI' },
+      { campo: 'Cronograma no modelo do cliente', doc: 'PC R1 · anexo B', motivo: 'RFP não traz modelo de cronograma' },
+      { campo: 'Condição de adiantamento', doc: 'PC R1 · seção 5.3', motivo: 'Minuta de contrato não trata do tema' }
+    ];
+    const revisoes = [
+      { rev: 'R1', data: '18/11/2026', desc: 'Remessa 02 do cliente: 6 alterações, 2 pendências resolvidas (prazo e marcos)', sit: 'Minuta' },
+      { rev: 'R0', data: '20/10/2026', desc: 'Montagem inicial a partir dos templates PT e PC', sit: 'Substituída' }
+    ];
+    const T = { ok: ['var(--color-accent-100)', 'var(--color-accent-800)'], alt: ['var(--color-accent-2-100)', 'var(--color-accent-2-800)'], out: ['var(--color-neutral-200)', 'var(--color-neutral-800)'] };
+    const documentos = [
+      ['ph-duotone ph-file-pdf', 'TR-001 Termo de Referência.pdf', 'Documentos do Cliente', 'Remessa 01', 'Analisado', 'ok'],
+      ['ph-duotone ph-file-pdf', 'Minuta de Contrato EPC rev1.pdf', 'Documentos do Cliente', 'Remessa 02', 'Alterado · reanalisado', 'alt'],
+      ['ph-duotone ph-file-pdf', 'Anexo III Cronograma.pdf', 'Documentos do Cliente', 'Remessa 02', 'Novo · analisado', 'ok'],
+      ['ph-duotone ph-file-xls', 'Anexo VI Matriz de Riscos.xlsx', 'Documentos do Cliente', 'Remessa 01', 'Analisado', 'ok'],
+      ['ph-duotone ph-globe-hemisphere-west', 'Traçado LT SA-VN.kmz', 'Documentos do Cliente', 'Remessa 01', 'Analisado', 'ok'],
+      ['ph-duotone ph-file-xls', 'Calculo LT-CLIENTE-PROJETO_R1_COM REIDI.xlsm', 'Estudo de Custo', 'R1 · vigente', 'Analisado', 'ok'],
+      ['ph-duotone ph-file', 'Perfil e planta 01-14.dwg', 'Documentos do Cliente', 'Remessa 01', 'Fora da análise', 'out']
+    ].map(([icon, nome, secao, rem, sit, k]) => ({ icon, nome, secao, rem, sit, tagBg: T[k][0], tagFg: T[k][1] }));
+    return { geral, engenharia, escopo, comerciais, chuva, vento, meses12: MESES, pendencias, revisoes, documentos };
+  }
+
+  dashboard() {
+    const k = this.state.trecho, d = DS[k], ref = d.ref, f = d.venda / DS.total.venda;
+    const mk = (label, value, note, s) => ({ label, value, note, open: this.opener(s), bg: this.bg(s) });
+    const fin = [
+      mk('Venda do contrato', `R$ ${N(d.venda)} mi`, 'com impostos', xs('Venda do contrato · ' + d.label, ref, 'F48', `R$ ${N(d.venda)} mi`)),
+      mk('Custo total', `R$ ${N(d.custo)} mi`, 'sem impostos', xs('Custo total · ' + d.label, ref, 'F46', `R$ ${N(d.custo)} mi`)),
+      mk('Margem bruta', `${N(d.margem)}%`, 'da aba BDI · alvo 16%', xs('Margem bruta · ' + d.label, 'BDI', 'E31', `${N(d.margem)}%`)),
+      mk('BDI', `${N(d.bdi)}%`, 'final', xs('BDI final', 'BDI', 'E35', `${N(d.bdi)}%`)),
+      mk('Impostos', `R$ ${N(d.imp)} mi`, 'PIS, COFINS, ISS', xs('Impostos · ' + d.label, 'Impuestos', 'H22', `R$ ${N(d.imp)} mi`))
+    ];
+    const vs = FLX_V.map(v => v * f), cs = FLX_C.map(v => v * f), mx = Math.max(...vs, ...cs);
+    let acc = 0;
+    const fluxo = cs.map((c, i) => { acc += vs[i] - c; return { n: i + 1, c: N(c), v: N(vs[i]), hc: (c / mx) * 100, hv: (vs[i] / mx) * 100, saldo: N(acc), sc: acc < 0 ? 'var(--color-accent-2-700)' : 'var(--color-text)' }; });
+    const den = { km: [d.km, 'km', 'Datos!C12'], torre: [d.torres, 'torres', 'Torres!B40'], t: [d.t, 't', 'Torres!H42'] };
+    const u = (nome, un, pair, dk, ori) => {
+      const [q, qu, qo] = den[dk];
+      const fmt = v => { const x = v * 1e6 / q; return x >= 10000 ? `R$ ${N(x / 1000)} mil` : `R$ ${N(x, 0)}`; };
+      const sC = calc(`${nome} · custo · ${d.label}`, fmt(pair[0]), `custo ÷ ${qu}`, [{ n: 'Custo', v: `R$ ${N(pair[0], 2)} mi`, o: ori[0] }, { n: qu, v: N(q, 0), o: qo }]);
+      const sV = calc(`${nome} · venda · ${d.label}`, fmt(pair[1]), `venda ÷ ${qu}`, [{ n: 'Venda', v: `R$ ${N(pair[1], 2)} mi`, o: ori[1] }, { n: qu, v: N(q, 0), o: qo }]);
+      return { nome, un, c: fmt(pair[0]), v: fmt(pair[1]), openC: this.opener(sC), openV: this.opener(sV), bgC: this.bg(sC), bgV: this.bg(sV) };
+    };
+    const unit = [
+      u('Projeto', 'por km', [d.custo, d.venda], 'km', [`${ref}!F46`, `${ref}!F48`]),
+      u('Serviços preliminares', 'por km', d.pre, 'km', ['S1!J12 + S2!J12', 'S1!K12 + S2!K12']),
+      u('Fundações', 'por torre', d.fun, 'torre', ['S1!J40:J52 (grupos de fundações)', 'S1!K40:K52 (grupos de fundações)']),
+      u('Montagem', 'por tonelada', d.mon, 't', ['S1!J70', 'S1!K70']),
+      u('Lançamento de cabos', 'por km', d.lan, 'km', ['S1!J112 + S2!J108', 'S1!K112 + S2!K108'])
+    ];
+    const canteiros = [
+      mk('Custo', `R$ ${N(d.can[0])} mi`, '', xs('Canteiros · custo', 'Canteiros', 'G48', `R$ ${N(d.can[0])} mi`)),
+      mk('Venda', `R$ ${N(d.can[1])} mi`, '', xs('Canteiros · venda', 'Canteiros', 'H48', `R$ ${N(d.can[1])} mi`)),
+      mk('Participação', `${N(d.can[1] / d.venda * 100)}%`, '', calc('Participação de canteiros', `${N(d.can[1] / d.venda * 100)}%`, 'venda de canteiros ÷ venda total de serviços', [{ n: 'Venda de canteiros', v: `R$ ${N(d.can[1])} mi`, o: 'Canteiros!H48' }, { n: 'Venda total', v: `R$ ${N(d.venda)} mi`, o: `${ref}!F48` }]))
+    ];
+    const A = (nome, key, qtd, un, cu, vu) => {
+      const [e, a, b] = d.eq[key], m = b - a + 1, p = qtd / (e * m);
+      const s = calc(`Produção · ${nome}`, `${N(p)} ${un}/equipe/mês`, `quantidade ÷ (equipes × meses)`, [{ n: 'Quantidade', v: `${N(qtd, 0)} ${un}`, o: key === 'mon' ? 'Torres!H42' : key === 'fun' ? 'Torres!B40' : 'Datos!C12' }, { n: 'Equipes', v: String(e), o: 'Equipos!D' + (12 + ['fun','mon','lan','gra'].indexOf(key)) }, { n: 'Meses', v: `${m} (M${a}–M${b})`, o: 'CR1!E8:AH8' }]);
+      return { nome, qtd: `${N(qtd, 0)} ${un}`, eq: e, per: `M${a} – M${b} · ${m} meses`, prod: `${N(p)} ${un}`, c: cu, v: vu, open: this.opener(s), bg: this.bg(s) };
+    };
+    const ativ = [
+      A('Fundações', 'fun', d.torres, 'torres', `R$ ${N(d.fun[0] * 1000 / d.torres)} mil`, `R$ ${N(d.fun[1] * 1000 / d.torres)} mil`),
+      A('Montagem', 'mon', d.t, 't', `R$ ${N(d.mon[0] * 1e6 / d.t, 0)}`, `R$ ${N(d.mon[1] * 1e6 / d.t, 0)}`),
+      A('Lançamento de cabos', 'lan', d.km, 'km', `R$ ${N(d.lan[0] * 1000 / d.km)} mil`, `R$ ${N(d.lan[1] * 1000 / d.km)} mil`),
+      A('Grampeação de cabos', 'gra', d.km, 'km', 'R$ 9,8 mil', 'R$ 11,8 mil')
+    ];
+    const hs = FASES.map(fz => fz.v.map(v => Math.round(v * f)));
+    const tots = hs[0].map((_, i) => hs.reduce((s, a) => s + a[i], 0));
+    const hm = Math.ceil(Math.max(...tots) / 50) * 50;
+    const hist = tots.map((tot, i) => ({ n: i + 1, tot, segs: FASES.map((fz, j) => ({ h: (hs[j][i] / hm) * 100, c: fz.c })) }));
+    const equip = EQUIP.map(([n, v]) => ({ n, v: v.map(x => { const y = Math.round(x * f); return { v: y || '·', c: y ? 'var(--color-text)' : 'var(--color-neutral-400)' }; }) }));
+    const trechos = ['total', 't1', 't2'].map(key => ({ label: DS[key].label, go: () => this.setState({ trecho: key, source: null }), bg: key === k ? 'var(--color-accent)' : 'transparent', fg: key === k ? 'var(--color-bg)' : 'var(--color-text)' }));
+    return { fin, fluxo, unit, canteiros, ativ, hist, histMax: hm, fases: FASES, equip, trechos };
+  }
+
+  cotacoes() {
+    const asOk = this.state.assoc;
+    const ASSOC = [
+      { id: 'a1', forn: 'Fornecedor B', desc: 'Cabo 954 ACSR Rail 45/7', mat: 'Cabo condutor CAA 954 MCM' },
+      { id: 'a2', forn: 'Fornecedor A', desc: 'Perfis L ASTM A572 gr.50 galv. (R$/kg)', mat: 'Aço galvanizado para estruturas (convertido para R$/t)' }
+    ];
+    const assoc = ASSOC.map(a => ({ ...a, open: !asOk[a.id], done: !!asOk[a.id], result: asOk[a.id] === 'ok' ? 'Associação confirmada' : 'Item separado para revisão', ok: () => this.setState(s => ({ assoc: { ...s.assoc, [a.id]: 'ok' } })), no: () => this.setState(s => ({ assoc: { ...s.assoc, [a.id]: 'no' } })) }));
+    const tag = (t, kind) => ({ t, bg: kind === 'warn' ? 'var(--color-accent-2-100)' : kind === 'good' ? 'var(--color-accent-100)' : 'var(--color-neutral-200)', fg: kind === 'warn' ? 'var(--color-accent-2-800)' : kind === 'good' ? 'var(--color-accent-800)' : 'var(--color-neutral-800)' });
+    const totals = {};
+    const built = MATS.map((m, mi) => {
+      const rows = m.q.map(([fk, p, im, fr, pg]) => {
+        const impV = typeof im === 'number' ? im : 0, frV = typeof fr === 'number' ? fr : 0, base = p + impV + frV;
+        totals[fk] = totals[fk] || { sum: 0, n: 0 }; totals[fk].sum += base * m.qtd; totals[fk].n++;
+        const flags = [];
+        if (im === 'ni') flags.push(tag('Impostos não informados', 'warn'));
+        if (typeof fr === 'number') flags.push(tag('Frete FOB somado', 'neutral'));
+        if (FORN[fk].venc) flags.push(tag('Validade vencida', 'warn'));
+        if (m.conv === fk) flags.push(tag('Convertido de R$/kg', 'neutral'));
+        const s = doc(`${m.nome} · ${FORN[fk].nome}`, FORN[fk].pdf, `Página ${pg} · tabela de itens`, `Validade ${FORN[fk].val}`, `${m.nome} — ${N(p, 2)} R$/${m.un}${im === 'incl' ? ', impostos inclusos' : ''}${fr === 'cif' ? ', CIF obra' : ''}`, `R$ ${N(base, 2)} / ${m.un}`);
+        return { fk, base, forn: FORN[fk].nome, preco: N(p, 2), imp: im === 'incl' ? 'inclusos' : im === 'ni' ? 'não informado' : '+ ' + N(im, 2), frete: fr === 'cif' ? 'CIF incluso' : fr === 'ni' ? 'não informado' : '+ ' + N(fr, 2), baseTxt: N(base, 2), flags, open: this.opener(s), bg: this.bg(s) };
+      }).sort((a, b) => a.base - b.base).map((r, i) => ({ ...r, rank: i + 1, base: r.baseTxt, rc: i === 0 ? 'var(--color-accent)' : 'var(--color-neutral-500)' }));
+      const missing = Object.keys(FORN).filter(fk => !m.q.some(q => q[0] === fk)).map(fk => FORN[fk].nome);
+      return { ...m, rows, missing, qtdTxt: `${N(m.qtd, 0)} ${m.un}`, i: mi };
+    });
+    const sel = built[this.state.mat];
+    const mats = built.map((m, i) => { const on = i === this.state.mat; return { nome: m.nome, sub: `${m.rows.length} cotações · menor: ${m.rows[0].forn}`, go: () => this.setState({ mat: i, source: null }), bg: on ? 'color-mix(in srgb, var(--color-accent) 8%, transparent)' : 'transparent', line: on ? 'var(--color-accent)' : 'transparent', fw: on ? 600 : 400 }; });
+    const fornecedores = Object.keys(FORN).map(fk => {
+      const t = totals[fk] || { sum: 0, n: 0 }, fl = [];
+      if (t.n < MATS.length) fl.push(tag('Total parcial', 'neutral'));
+      if (FORN[fk].venc) fl.push(tag('Vencida', 'warn'));
+      return { nome: FORN[fk].nome, itens: `${t.n} de ${MATS.length}`, total: `R$ ${N(t.sum / 1e6, 2)} mi`, val: FORN[fk].val, vc: FORN[fk].venc ? 'var(--color-accent-2-700)' : 'var(--color-text)', flags: fl };
+    });
+    return { assoc, hasAssoc: true, mats, mat: sel, fornecedores };
+  }
+
+  consulta() {
+    const es = this.state.lang === 'es';
+    const c = (n, label, s) => ({ n, label, open: this.opener(s), bg: this.bg(s) });
+    const base = [
+      { q: 'Qual é o prazo de execução e quais são os marcos contratuais?',
+        a: es ? 'El plazo de ejecución es de 18 meses contados desde la emisión de la Orden de Servicio [1]. Hay cuatro hitos contractuales: movilización, conclusión de las fundaciones, conclusión del montaje y energización [2].' : 'O prazo de execução é de 18 meses contados da emissão da Ordem de Serviço [1]. São quatro marcos contratuais: mobilização, conclusão das fundações, conclusão da montagem e energização [2].',
+        cites: [c(1, 'Minuta de Contrato EPC rev1.pdf · cláusula 5.1 · Remessa 02', doc('Prazo de execução', CT, 'Cláusula 5.1', 'Remessa 02 · rev1', '…o prazo de execução das obras é de 18 (dezoito) meses contados da emissão da Ordem de Serviço…', '18 meses')),
+                c(2, 'Anexo III Cronograma.pdf · tabela 1 · Remessa 02', doc('Marcos contratuais', '1 Documentos do Cliente/Remessa 02/Anexo III Cronograma.pdf', 'Tabela 1', 'Remessa 02', 'M1 Mobilização · M2 Fundações concluídas · M3 Montagem concluída · M4 Energização', '4 marcos'))] },
+      { q: 'Qual foi a venda de fundações por torre nas propostas de 500 kV deste ano?',
+        a: es ? 'En las revisiones vigentes de tres propuestas de LT 500 kV entregadas en 2026, la venta de fundaciones varió entre R$ 64,2 mil y R$ 78,9 mil por torre [1][2][3]. Los valores consideran solo fundaciones, sin accesos ni limpieza de franja.' : 'Nas revisões vigentes de três propostas de LT 500 kV entregues em 2026, a venda de fundações variou de R$ 64,2 mil a R$ 78,9 mil por torre [1][2][3]. Os valores consideram só fundações, sem acessos nem limpeza de faixa.',
+        cites: [c(1, '2026-012 · Calculo LT R3 · S1!K40:K52 · entregue em 03/03/2026', calc('Fundações por torre · 2026-012', 'R$ 64,2 mil', 'venda de fundações ÷ torres', [{ n: 'Venda de fundações', v: 'R$ 18,23 mi', o: 'S1!K40:K52' }, { n: 'Torres', v: '284', o: 'Torres!B40' }])),
+                c(2, '2026-019 · Calculo LT R2 · S1!K40:K52 · entregue em 22/05/2026', calc('Fundações por torre · 2026-019', 'R$ 71,5 mil', 'venda de fundações ÷ torres', [{ n: 'Venda de fundações', v: 'R$ 25,10 mi', o: 'S1!K40:K52' }, { n: 'Torres', v: '351', o: 'Torres!B40' }])),
+                c(3, '2026-024 · Calculo LT R1 · S1!K40:K52 · entregue em 09/10/2026', calc('Fundações por torre · 2026-024', 'R$ 78,9 mil', 'venda de fundações ÷ torres', [{ n: 'Venda de fundações', v: 'R$ 15,07 mi', o: 'S1!K40:K52' }, { n: 'Torres', v: '191', o: 'Torres!B40' }]))] },
+      { q: 'Qual foi o preço do isolador polimérico na proposta 2025-087?', nf: true,
+        a: es ? 'Esta información no está en la base. La propuesta 2025-087 fue analizada, pero ninguno de sus documentos trae precio de aislador: los aisladores eran suministro del cliente en esa oferta [1].' : 'Essa informação não está na base. A proposta 2025-087 foi analisada, mas nenhum documento dela traz preço de isolador: os isoladores eram fornecimento do cliente nessa oferta [1].',
+        cites: [c(1, '2025-087 · Calculo LT R2 · Info&Cond!E36', { ...xs('Isoladores · 2025-087', 'Info&Cond', 'E36', 'Fornecimento do cliente'), arquivo: '2025-087/2 Estudo de Custo/Calculo LT R2.xlsm', revisao: 'R2 · vigente' })] },
+      { q: 'O que a ficha de avaliação diz sobre o risco geotécnico?',
+        a: es ? 'La ficha clasifica el riesgo geotécnico como alto, por la presencia de suelos blandos en aproximadamente el 38% del trazado y la falta de sondeos en los tramos de várzea [1].' : 'A ficha classifica o risco geotécnico como alto, pela presença de solo mole em cerca de 38% do traçado e pela falta de sondagens nos trechos de várzea [1].',
+        quote: 'Riesgo geotécnico: ALTO. Presencia de suelos blandos en aprox. 38% del trazado; sin sondeos en tramos de várzea.',
+        cites: [c(1, 'FI.ELN.GEN-06.06 B · Análisis de riesgos · seção 4.2 (em espanhol)', doc('Risco geotécnico', '6 Ficha de Projeto/FI.ELN.GEN-06.06 B Análisis de Riesgos.docx', 'Seção 4.2 — Riesgos técnicos', 'Versão de 02/10/2026', 'Riesgo geotécnico: ALTO. Presencia de suelos blandos en aprox. 38% del trazado; sin sondeos en tramos de várzea.', 'Alto'))] }
+    ];
+    const msgs = [...base, ...this.state.extra].map(m => ({ ...m, nf: !!m.nf, hasQuote: !!m.quote, cites: m.cites || [] }));
+    const filtros = [
+      { label: 'Oportunidade', opts: ['Todas', '2026-031 · Serra Azul', '2026-024', '2026-019', '2026-012'] },
+      { label: 'Cliente', opts: ['Todos', 'Cliente Alfa', 'Cliente Beta', 'Cliente Gama'] },
+      { label: 'Tipo de documento', opts: ['Todos', 'Edital / RFP', 'Contrato', 'Planilha de custo', 'Proposta', 'Fichas FI.ELN', 'Cotações'] },
+      { label: 'Tensão', opts: ['Todas', '230 kV', '345 kV', '500 kV'] },
+      { label: 'Período', opts: ['Últimos 12 meses', '2026', '2025', 'Todos'] }
+    ];
+    const send = () => {
+      const t = this.state.draft.trim(); if (!t) return;
+      this.setState(s => ({ draft: '', extra: [...s.extra, { q: t, nf: true, a: 'Não encontrei essa informação na base com os filtros atuais (todas as oportunidades, revisões vigentes). Nenhum valor foi estimado.' }] }));
+    };
+    return { msgs, filtros, langLabel: es ? 'Ver em português' : 'Traduzir para espanhol', toggleLang: () => this.setState(s => ({ lang: s.lang === 'es' ? 'pt' : 'es' })),
+      draft: this.state.draft, onDraft: e => this.setState({ draft: e.target.value }), onKey: e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }, send };
+  }
+
+  renderVals() {
+    const pg = this.state.page;
+    const navItems = [['projeto', 'Projeto', 'ph-duotone ph-file-text'], ['dashboard', 'Dashboard', 'ph-duotone ph-chart-bar'], ['cotacoes', 'Cotações', 'ph-duotone ph-scales'], ['consulta', 'Consulta', 'ph-duotone ph-chat-circle-text']]
+      .map(([k, label, icon]) => ({ label, icon, go: this.go(k), color: k === pg ? 'var(--color-accent-700)' : 'var(--color-text)', line: k === pg ? 'var(--color-accent)' : 'transparent' }));
+    const s = this.state.source;
+    const p = s ? { ...s, valor: s.valor || '', hasFormula: !!s.formula, hasFile: !!s.arquivo, hasTrecho: !!s.trecho, origens: s.origens || [] } : {};
+    const src = {
+      clima: this.opener({ id: 'clima', tipo: 'API externa', titulo: 'Histórico climático', valor: 'Chuva e rajada mensais, 2021–2025', arquivo: 'Open-Meteo Historical Weather API', local: 'Ponto −15,812; −47,903 · 12,4 km do eixo, no ponto médio do traçado', revisao: 'Consulta de 24/11/2026', trecho: 'Variáveis: precipitation_sum, wind_gusts_10m_max. Média mensal de 5 anos.' }),
+      controle: this.opener(doc('Situação no Controle de Ofertas', 'FI.BRA.GER-06.01B - CONTROLE DE OFERTAS - 2026.11.26.xlsx', 'Aba 2026 · linha 31 · colunas M e N', 'Planilha de 26/11/2026', 'Situação: Em elaboração · Resultado: —', 'Em elaboração')),
+      hist: this.opener(xs('Histograma mensal', 'HT', 'C6:Q40 (soma de H1 e H2)', 'Pessoas e equipamentos por mês'))
+    };
+    return {
+      navItems, src, p, panelOpen: !!s, closePanel: () => this.setState({ source: null }),
+      isProjeto: pg === 'projeto', isDashboard: pg === 'dashboard', isCotacoes: pg === 'cotacoes', isConsulta: pg === 'consulta',
+      goDashboard: this.go('dashboard'), goProjeto: this.go('projeto'),
+      ...this.projeto(), ...this.dashboard(), ...this.cotacoes(), ...this.consulta()
+    };
+  }
+}
+</script>
+</body>
+</html>

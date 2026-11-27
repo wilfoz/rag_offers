@@ -1,0 +1,3 @@
+dist/
+# Base de referência com preços e margens: local, nunca versionada
+tests/fixtures/

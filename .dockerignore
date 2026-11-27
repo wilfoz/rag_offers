@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.angular
+data
+BASE
+Prototipagem
+templates
+docs
+openspec
+.claude
+.agents
+.github
+_to_delete
+.env
+**/tests/fixtures
