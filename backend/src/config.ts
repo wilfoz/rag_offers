@@ -8,6 +8,8 @@ export interface Config {
   intervaloFilaMs: number;
   /** Tempo após o qual uma tarefa em execução sem conclusão volta para a fila, em minutos. */
   prazoTarefaMin: number;
+  /** Pasta dos templates e do Controle de Ofertas, montada como somente leitura. */
+  pastaTemplates: string;
 }
 
 export const CONFIG = Symbol('CONFIG');
@@ -27,5 +29,6 @@ export function lerConfig(env: NodeJS.ProcessEnv = process.env): Config {
     porta: inteiro('API_PORT', env.API_PORT, 3000),
     intervaloFilaMs: inteiro('FILA_INTERVALO_MS', env.FILA_INTERVALO_MS, 5000),
     prazoTarefaMin: inteiro('FILA_PRAZO_MIN', env.FILA_PRAZO_MIN, 30),
+    pastaTemplates: env.PASTA_TEMPLATES || '/dados/templates',
   };
 }
