@@ -77,7 +77,7 @@ Recomendação: trocar os marcadores por nomes (por exemplo `{{cliente}}`) numa 
 
 `FI.BRA.GER-06.01B - CONTROLE DE OFERTAS - 2026.11.26.xlsx` — 11 abas.
 
-A aba de trabalho é `PROGRAMACIÓN`: cabeçalho na linha 8, dados a partir da linha 9, 2.331 registros de 2017 a 2026 (334 de 2026).
+A aba de trabalho é `PROGRAMACIÓN`: cabeçalho na linha 8, dados a partir da linha 9, 2.330 registros de 2017 a 2026 (334 de 2026). O cabeçalho se repete na linha 13; a contagem anterior, de 2.331, incluía essa linha.
 
 | Coluna | Conteúdo |
 |---|---|
@@ -94,8 +94,11 @@ Pontos de atenção:
 
 - **Uma oportunidade tem várias linhas**, uma por revisão entregue. A 2026-050 tem seis; a última está como "PRESENTADA CONTRATADA".
 - **Situações usadas:** PRESENTADA CONTRATADA, PRESENTADA EN NEGOCIACIÓN, PRESENTADA ESPERANDO RESOLUCIÓN, PRESENTADA SIN RESPUESTA, PRESENTADA REVISION ANTIGUA, PRESENTADA ULTIMA REVISION DEL AÑO, DENEGADA, ELABORACIÓN, OPORTUNIDAD DE NEGOCIO, DESCARTADA, DESESTIMADA, PROYECTO PARALIZADO, ANULADA.
-- **Resultado:** ganha = PRESENTADA CONTRATADA; perdida = DENEGADA; as demais são situações intermediárias ou de desistência.
-- **Os estudos de leilão usam outra numeração de pasta** (`001-2026`, `004-2026`). A correspondência com o Controle de Ofertas não foi verificada.
+- **Resultado** (decidido em 28/11/2026): ganha = PRESENTADA CONTRATADA; perdida = DENEGADA; encerrada = DESESTIMADA, DESCARTADA, ANULADA e PROYECTO PARALIZADO; em andamento = as demais.
+- **Os estudos de leilão usam outra numeração de pasta** (`001-2026`, `004-2026`). No controle, cada lote e cliente tem código próprio (`004-2026/Lote 04` é o 2026-110 da CELEO). Decidido em 28/11/2026: o lote liga aos registros do ano do leilão cujo PROYECTO cita "Leilão NNN/AAAA" e o número do lote; com cliente na subpasta ("Lote 02 (AXIA)"), o CLIENTE precisa bater. Mais de um código candidato fica como ambíguo.
+- **Códigos compostos** ("70-2", "26A", "3-SE"): 121 registros. Decidido: ligam pela pasta do número base, com o código preservado; "XXX" não liga.
+- **Mesmo ano, código e data:** 44 grupos de revisões distintas entregues no mesmo dia. A chave da importação inclui a ordem do registro no grupo.
+- **Mais de um `FILTRO` = 1:** 122 oportunidades. Vale o registro mais recente, e a duplicidade é informada.
 - O nome do arquivo traz a data; o sistema deve aceitar versões novas do arquivo.
 
 Outras abas (contratações por ano, apresentações mensais, gráficos) são derivadas e não precisam ser importadas na primeira versão.

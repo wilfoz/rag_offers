@@ -8,7 +8,8 @@ A situação e o resultado de cada oferta estão na planilha FI.BRA.GER-06.01B (
 
 - Importação da aba `PROGRAMACIÓN` do Controle de Ofertas.
 - Ligação de cada registro à oportunidade do inventário pelo ano e pelo código.
-- Situação vigente e resultado (ganha, perdida, em andamento) por oportunidade.
+- Situação vigente e resultado (ganha, perdida, encerrada, em andamento) por oportunidade.
+- Ligação dos lotes dos estudos de leilão pelo texto do projeto (leilão e lote) e pelo cliente.
 
 ## Capabilities
 

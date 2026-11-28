@@ -30,7 +30,7 @@ Requisitos: Docker Desktop e, para desenvolvimento e testes fora do Docker, Node
 5. Na oportunidade, abrir **Planilha vigente**, indicar a versão e usar **Confirmar e extrair**. A conferência da extração aparece na mesma tela.
 6. Carga inicial do `BASE/base.json`, uma única vez: ver `docs/extracao-planilha-custo.md`, seção 4.
 
-Rotas principais da API (em http://localhost:3000/api ou pelo frontend em /api): `POST /pastas`, `POST /pastas/:id/inventarios`, `GET /oportunidades`, `GET /oportunidades/:id/estudo-custo`, `PUT /oportunidades/:id/estudo-custo/vigente`, `GET|POST /oportunidades/:id/extracao`, `GET /arquivos/:id/conteudo`.
+Rotas principais da API (em http://localhost:3000/api ou pelo frontend em /api): `POST /pastas`, `POST /pastas/:id/inventarios`, `GET /oportunidades`, `GET /oportunidades/:id/estudo-custo`, `PUT /oportunidades/:id/estudo-custo/vigente`, `GET|POST /oportunidades/:id/extracao`, `POST /controle/importacoes` (sem corpo, importa o Controle de Ofertas mais recente de `templates/`), `GET /oportunidades/:id/controle`, `GET /controle/sem-oportunidade`, `GET /arquivos/:id/conteudo`.
 
 ## Desenvolvimento
 
