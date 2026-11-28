@@ -9,6 +9,6 @@ import { PastasService } from './pastas.service.js';
   imports: [FilaModule],
   controllers: [PastasController, OportunidadesController, ArquivosController, TarefasController],
   providers: [InventarioService, PastasService, OportunidadesService],
-  exports: [InventarioService],
+  exports: [InventarioService, OportunidadesService],
 })
 export class InventarioModule {}

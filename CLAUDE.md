@@ -11,6 +11,7 @@ Agente especialista em ofertas e orçamentos de construção de linhas de transm
 | `docs/mapeamento-templates-e-controle.md` | Templates de PT e PC e Controle de Ofertas |
 | `docs/mapeamento-base-json.md` | Estrutura da base de KPIs `BASE/base.json` e comparação com as planilhas |
 | `docs/analise-dashboard-existente.md` | Análise do painel atual `lt-ofertas-dashboard`, de onde vem o extrator reaproveitado |
+| `docs/extracao-planilha-custo.md` | Como a planilha de custo é extraída, medições, comparação com o `base.json`, descarte da base e perguntas em aberto |
 | `docs/prototipo-telas.md` | Descrição das telas do protótipo, do sistema de design e do que o protótipo não cobre |
 | `docs/roteiro-de-mudancas.md` | Ordem das mudanças planejadas |
 | `openspec/` | Especificações (`specs/`) e mudanças (`changes/`) |
@@ -20,7 +21,7 @@ Agente especialista em ofertas e orçamentos de construção de linhas de transm
 | `Prototipagem/` | Protótipo das telas e sistema de design Broadsheet; referência visual da aplicação, não alterar |
 | `backend/` | API NestJS (ESM) e processo trabalhador; migrações SQL em `backend/migrations/` |
 | `frontend/` | Aplicação Angular; `src/styles/broadsheet.css` é cópia gerada da folha do protótipo |
-| `packages/planilhas/` | Biblioteca de planilhas copiada do `lt-ofertas-dashboard`, sem edição; origem em `ORIGEM.md` |
+| `packages/planilhas/` | Biblioteca de planilhas: `src/lib` copiada do `lt-ofertas-dashboard`, sem edição (origem em `ORIGEM.md`); `src/extracao` é a extração nova, pelo mapa `mapas/calculo-lt.json` |
 | `data/` | Cópia local das propostas (`data/propostas`, montada somente leitura) e arquivos gerados; fora do git |
 
 Propostas (somente leitura): `G:\.shortcut-targets-by-id\1ChVJIaInitLfD6fJfUcG-UM2FMiCySeO\BRA-2026`.
@@ -46,7 +47,7 @@ Comandos: `/opsx:propose`, `/opsx:apply`, `/opsx:archive`, disponíveis depois d
 - **Planilha de custo:** organizada por linha (LT ou trecho); `CR{n}`, `S{n}`, `H{n}`, `Risk{n}`, `R{n}`, `D{n}` são da linha n; `RT`, `HT`, `DT` são totais. Ler por rótulo, não por endereço fixo. Erro de fórmula não é zero.
 - **Identidade da oportunidade** vem da pasta e do Controle de Ofertas, não do cabeçalho da planilha.
 - **Decisões humanas:** preço, margem e escolha de fornecedor são do orçamentista. Proposta montada é minuta até ser aprovada.
-- **Indicadores:** extensão pela aba `Datos`; peso das torres pela aba `Torres`; fundações por torre sem acessos nem limpeza; histograma em quantidade, sem horas; margem é a margem bruta da aba `BDI`, com margem-alvo da planilha ou 16% por padrão.
+- **Indicadores:** extensão pela aba `R{n}` (`Datos` para conferência); peso das torres pela aba `Torres`; fundações por torre sem acessos nem limpeza; histograma em quantidade, sem horas; margem é a margem bruta da aba `BDI`, com margem-alvo da planilha ou 16% por padrão.
 - **Arquivos gerados** vão para a pasta de destino escolhida pelo usuário, sem sobrescrever.
 - **DWG** fora da análise. Descargas atmosféricas fora do escopo climático.
 - **Idioma:** responder em português; oferecer tradução para o espanhol quando pedido. As planilhas e as fichas FI.ELN.GEN estão em espanhol.

@@ -69,7 +69,7 @@ Um agente especialista em ofertas e orçamentos de construção de linhas de tra
 | Regra de dados | A proibição de servidor e de envio a serviços externos do painel atual não se aplica a este projeto. |
 | Fundações por torre | Só fundações, sem acessos nem limpeza de faixa. |
 | Histograma | Em quantidade de pessoas e de equipamentos por mês; sem conversão para horas. Origem: abas `H1` a `H5`. |
-| Extensão da linha | Fonte oficial: aba `Datos`. |
+| Extensão da linha | Fonte oficial: aba `R{n}`; `Datos` para conferência (revisão de 28/11/2026, substitui a decisão anterior pela aba `Datos`). |
 | Planilha de preços e cronograma | Seguem o modelo do cliente em cada RFP. |
 | Arquivos gerados | Gravados nas pastas de destino escolhidas pelo usuário. |
 | Ranking de cotações | Por material, com total por fornecedor (confirmado). |

@@ -19,6 +19,8 @@ COPY backend/package.json backend/
 COPY frontend/package.json frontend/
 RUN npm ci --omit=dev --workspace @rag-ofertas/planilhas --workspace backend --include-workspace-root=false
 COPY --from=build /app/packages/planilhas/dist packages/planilhas/dist
+# Mapa declarativo de extração da planilha de custo, lido em tempo de execução.
+COPY packages/planilhas/mapas packages/planilhas/mapas
 COPY --from=build /app/backend/dist backend/dist
 COPY backend/migrations backend/migrations
 USER node

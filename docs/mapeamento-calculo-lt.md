@@ -107,7 +107,7 @@ Na planilha Engie os suprimentos principais são do cliente; por isso o total é
 
 - **Erros de fórmula gravados:** `#REF!` em `Resumen` (volumes civis), `Ratios coste`, `R{n}` e `Checks`; `#N/A` em `Materiales`, `Insumos` e `Travesias`. A extração deve registrar o erro e não convertê-lo em zero.
 - **Aba `Resumen` desatualizada na planilha Engie:** serviços zerados, enquanto `RT` traz os valores. Usar `RT` e `R{n}` como fonte.
-- **Extensões diferentes entre abas:** no Lote 4, `Datos` traz 307 e 330 km para as linhas 1 e 2, e `R1` e `R2` trazem 307,5 e 336,6 km. Decidido: a fonte oficial é `Datos`.
+- **Extensões diferentes entre abas:** no Lote 4, `Datos` traz 307 e 330 km para as linhas 1 e 2, e `R1` e `R2` trazem 307,5 e 336,6 km. Decidido em 26/11/2026: a fonte oficial é `Datos`; revisto em 28/11/2026: a fonte oficial é `R{n}` (seção 8).
 - **Identificação herdada** de outro estudo em `Info&Cond` (item 1.5).
 - **Valores gravados:** a leitura usa o último cálculo salvo pelo Excel. Se a planilha foi salva sem recalcular, os valores podem estar defasados.
 - **Valor contratado:** o Controle de Ofertas registra para a 2026-050 o valor de R$ 348,5 mi para o trecho MNII–JN2, e a planilha `R2.v04` traz R$ 510,0 mi para os três trechos. A relação entre a planilha vigente e a revisão contratada precisa ser confirmada.
@@ -120,3 +120,16 @@ Na planilha Engie os suprimentos principais são do cliente; por isso o total é
 - A fonte oficial do peso das torres é `Torres`.
 - As abas `RT`, `HT`, `DT`, `BDI` e `K` entram na lista oficial.
 - A aba `DesEquipos` deve ser lida.
+
+## 8. Revisão do mapa de extração (28/11/2026)
+
+- A fonte oficial da extensão passa a ser `R{n}`; `Datos` fica como conferência. Substitui a decisão de 26/11/2026.
+- Montagem por tonelada no dashboard: "Montaje/ton" de `R{n}`.
+- A aba `Risk{n}` é extraída.
+- Pessoas: por equipe, a soma da mão de obra da `DesEquipos`; por linha e por mês, a soma da mão de obra de `H{n}`.
+- Na Axia Lote 02, o pessoal indireto zerado em `HT` é provável erro da planilha (a aba `Indirectos` tem cargos).
+- A identificação "LEILÃO 002-2026" da Axia é herança de outro estudo.
+- Lote 04: a vigente é a cópia de `cierre enviado a celeo 29.10.2026 FINAL`.
+- Valor contratado da 2026-050: o Controle de Ofertas provavelmente considera outra revisão do estudo; a planilha vigente tem três trechos que somam R$ 510,0 mi.
+
+Detalhes em `extracao-planilha-custo.md`.
