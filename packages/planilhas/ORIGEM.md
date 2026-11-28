@@ -47,3 +47,10 @@ para que a comparação com a origem continue possível pelo SHA-256.
 O pacote compila com o TypeScript 5.6, a versão da origem. O TypeScript 6 incorporou ao `lib.dom` tipos
 que o código copiado marca com `@ts-expect-error` (`scan.ts`, `values()` do diretório), e a diretiva passa a
 dar erro; trocar de versão exigiria editar o arquivo copiado. Os testes rodam com os mesmos 43 casos da origem.
+
+## Código novo deste projeto
+
+`src/extracao/` (leitor com tipo de célula e leitura por fluxo, mapa declarativo, motor, extratores e
+orquestração) e `mapas/calculo-lt.json` foram escritos para a mudança `add-cost-workbook-extraction` e não vêm
+da origem. Eles não alteram os arquivos copiados acima. Testes: `tests/extracao.test.ts` (planilhas sintéticas) e
+`tests/extracao-pilotos.test.ts` (valores de controle das planilhas-piloto, pulados sem a cópia local).

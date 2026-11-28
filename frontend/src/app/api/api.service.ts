@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type { Arquivo, EstudoCusto, IndicacaoVigente, Oportunidade, PastaRaiz, TarefaResumo } from './tipos';
+import type { Arquivo, ConferenciaExtracao, EstudoCusto, IndicacaoVigente, Oportunidade, PastaRaiz, TarefaResumo } from './tipos';
 
 /** Mensagem de erro da API para mostrar ao usuário. */
 export function mensagemErro(e: unknown): string {
@@ -49,6 +49,16 @@ export class Api {
 
   indicarVigente(id: string, ind: IndicacaoVigente) {
     return firstValueFrom(this.http.put<EstudoCusto>(`/api/oportunidades/${id}/estudo-custo/vigente`, ind));
+  }
+
+  /** Conferência da extração da planilha vigente do escopo. */
+  conferenciaExtracao(id: string, escopo: string) {
+    return firstValueFrom(this.http.get<ConferenciaExtracao>(`/api/oportunidades/${id}/extracao`, { params: { escopo } }));
+  }
+
+  /** Põe na fila a extração da planilha vigente do escopo. */
+  extrair(id: string, escopo: string, forcar = false) {
+    return firstValueFrom(this.http.post<{ tarefa: { id: string; situacao: string }; criada: boolean }>(`/api/oportunidades/${id}/extracao`, { escopo, forcar }));
   }
 
   /** Endereço do arquivo original, servido só para leitura. */

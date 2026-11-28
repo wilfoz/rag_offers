@@ -1,8 +1,9 @@
-## Purpose
+# cost-workbook-extraction Specification
 
+## Purpose
 Ler a planilha de custo `Calculo LT` vigente de uma oportunidade e gravar na base os dados por linha e os totais, com custo, venda e a célula de origem de cada valor.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Leitura sem alteração
 O sistema MUST ler a planilha de custo em modo somente leitura, a partir dos valores gravados, e MUST NOT executar macros nem salvar o arquivo.
@@ -13,7 +14,7 @@ O sistema MUST ler a planilha de custo em modo somente leitura, a partir dos val
 - **AND** o arquivo original permanece com o mesmo tamanho e a mesma data de modificação
 
 ### Requirement: Linhas do projeto
-O sistema MUST extrair da aba `Datos` cada linha de transmissão ou trecho com número, tensão, nome e extensão, MUST usar `Datos` como fonte oficial da extensão e MUST associar a cada linha as abas da série correspondente. O peso das torres MUST vir da aba `Torres`.
+O sistema MUST extrair da aba `Datos` cada linha de transmissão ou trecho com número, tensão, nome e extensão, MUST usar a extensão de `R{n}` como fonte oficial da extensão da linha n, guardando a de `Datos` para conferência e como alternativa quando `R{n}` não traz a extensão, e MUST associar a cada linha as abas da série correspondente. O peso das torres MUST vir da aba `Torres`.
 
 #### Scenario: Planilha com três linhas
 - **WHEN** a aba `Datos` tem três linhas preenchidas
@@ -21,7 +22,11 @@ O sistema MUST extrair da aba `Datos` cada linha de transmissão ou trecho com n
 
 #### Scenario: Extensão divergente
 - **WHEN** a extensão em `R2` difere da extensão da linha 2 em `Datos`
-- **THEN** o sistema grava a extensão de `Datos` e registra a divergência
+- **THEN** o sistema grava a extensão de `R2`, guarda a de `Datos` e registra a divergência
+
+#### Scenario: R{n} sem extensão
+- **WHEN** a aba `R2` não traz a extensão da linha
+- **THEN** o sistema grava a extensão de `Datos` e registra um aviso
 
 #### Scenario: Séries sem uso
 - **WHEN** a planilha tem abas `CR4` e `CR5` sem linha correspondente em `Datos`
@@ -43,12 +48,20 @@ O sistema MUST extrair de cada `S{n}` as atividades com unidade, quantidade, cus
 - **THEN** a atividade `LANZAMIENTO DE CONDUCTORES` é registrada com unidade, quantidade, custo e venda
 
 ### Requirement: Histograma e desembolso
-O sistema MUST extrair de `HT` e de cada `H{n}` os blocos mensais de pessoal direto, equipamentos, pessoal indireto e mão de obra por atividade, em quantidade, e de `DT` e de cada `D{n}` o desembolso mensal de custo e de venda.
+O sistema MUST extrair de `HT` e de cada `H{n}` os blocos mensais de pessoal direto, equipamentos, pessoal indireto e mão de obra por atividade, em quantidade, com o total de mão de obra de cada mês (soma do bloco de mão de obra por atividade), e de `DT` e de cada `D{n}` o desembolso mensal de custo e de venda, gravando a fração de cada mês e o total do item (o valor do mês é a fração vezes o total). O sistema MUST registrar um aviso quando um bloco do histograma não tem quantidade em nenhum mês e quando o pessoal indireto de `HT` está zerado mas a aba `Indirectos` tem cargos com quantidade.
 
 #### Scenario: Blocos do histograma
 - **WHEN** a aba `HT` é extraída
 - **THEN** cada função e cada tipo de equipamento tem uma quantidade por mês, com o mês identificado pela data da planilha
 - **AND** nenhuma conversão para horas é aplicada
+
+#### Scenario: Total de pessoas da linha
+- **WHEN** a aba `H1` é extraída
+- **THEN** o total de mão de obra de cada mês é a soma das quantidades do bloco de mão de obra por atividade
+
+#### Scenario: Pessoal indireto zerado
+- **WHEN** o bloco de pessoal indireto de `HT` não tem quantidades e a aba `Indirectos` tem cargos com quantidade
+- **THEN** o sistema registra um aviso de provável erro da planilha, sem alterar os valores extraídos
 
 ### Requirement: Cronograma e produção por atividade
 O sistema MUST extrair de cada `CR{n}` as atividades com seção, grupo, unidade, quantidade, número de equipes e meses de início e de fim.
@@ -70,7 +83,7 @@ O sistema MUST extrair de `BDI` a venda do contrato, o custo total, a margem, os
 - **AND** registra a diferença de posição
 
 ### Requirement: Composição das equipes
-O sistema MUST extrair da aba `DesEquipos` a composição de cada equipe: mão de obra por cargo, com quantidade e custos diários, e equipamentos e ferramentas, com quantidade e custos diários de aluguel, combustível e manutenção.
+O sistema MUST extrair da aba `DesEquipos` a composição de cada equipe: mão de obra por cargo, com quantidade e custos diários, e equipamentos e ferramentas, com quantidade e custos diários de aluguel, combustível e manutenção. As pessoas de uma equipe são a soma das quantidades de mão de obra; o total de pessoas da linha vem do histograma `H{n}`.
 
 #### Scenario: Equipe de conferência de perfil
 - **WHEN** a aba `DesEquipos` da planilha Engie Asa Branca é extraída
@@ -79,6 +92,13 @@ O sistema MUST extrair da aba `DesEquipos` a composição de cada equipe: mão d
 #### Scenario: Aba volumosa
 - **WHEN** a aba `DesEquipos` tem mais de 7.000 linhas
 - **THEN** a extração é feita por fluxo, sem carregar a aba inteira em memória
+
+### Requirement: Riscos por linha
+O sistema MUST extrair de cada `Risk{n}` os riscos da linha n, por categoria, com a situação na proposta, os riscos perceptíveis, a consideração, o impacto sobre o custo total, a classe, a ponderação, o impacto ponderado e o extra custo, além do custo base e dos totais de impacto ponderado e de extra custo.
+
+#### Scenario: Risco de caminhos de acesso
+- **WHEN** a aba `Risk1` da planilha Engie Asa Branca é extraída
+- **THEN** o risco "Caminos de acceso" é registrado na categoria SERVICIOS com classe Alto, ponderação 0,75 e o extra custo, com a célula de origem de cada valor
 
 ### Requirement: Dados técnicos
 O sistema MUST extrair os dados técnicos por linha das abas de engenharia: cabos condutores, cabos para-raios e OPGW, torres, cadeias e isoladores, solos, fundações, acessos, limpeza de faixa e travessias.
@@ -122,7 +142,7 @@ O sistema MUST registrar como erro as células com `#REF!`, `#N/A` ou outro erro
 - **THEN** o sistema registra um alerta e mantém a identificação da pasta
 
 ### Requirement: Conferência da extração
-O sistema MUST apresentar, depois de extrair a planilha vigente, um resumo de conferência com as linhas encontradas, as abas lidas, os erros de fórmula e as divergências de identificação e de extensão.
+O sistema MUST apresentar, depois de extrair a planilha vigente, um resumo de conferência com as linhas encontradas, as abas lidas, os erros de fórmula, as divergências de identificação e de extensão, os riscos lidos e os avisos da extração.
 
 #### Scenario: Planilha com erros de fórmula
 - **WHEN** a extração encontra células com erro

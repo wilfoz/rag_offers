@@ -11,6 +11,7 @@
     "start": "node dist/main.js",
     "worker": "node dist/worker.js",
     "migrate": "node dist/db/migrar.js",
+    "carga-base": "node dist/extracao/carga-base.js",
     "test": "vitest run"
   },
   "dependencies": {

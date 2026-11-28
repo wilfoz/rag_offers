@@ -11,6 +11,7 @@ A planilha `Calculo LT` é a fonte dos indicadores do dashboard e dos dados téc
 - Localização por rótulo, com registro da aba e da célula de origem.
 - Registro de erros de fórmula e de inconsistências, sem convertê-los em zero.
 - Resumo de conferência da extração na tela Planilha vigente.
+- Revisão do mapa com o orçamentista (28/11/2026): extensão oficial de `R{n}`, riscos de `Risk{n}`, total de mão de obra de `H{n}` e avisos de inconsistência do histograma.
 - Carga inicial, feita uma única vez, a partir de `BASE/base.json`; depois a base é descartada.
 
 ## Capabilities

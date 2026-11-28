@@ -123,3 +123,60 @@ export interface IndicacaoVigente {
   vigente: { arquivoId: string; reidi: Reidi | null };
   variante?: { arquivoId: string; reidi: Reidi } | null;
 }
+
+/* ---------- Extração da planilha de custo (add-cost-workbook-extraction) ---------- */
+
+export type SituacaoExtracao = 'em_andamento' | 'concluida' | 'falhou' | 'substituida';
+
+export interface ResumoConferencia {
+  linhas: { numero: number; tensao_kv: number | null; nome: string; extensao_km: number | null; fonte_extensao: string | null; origem: string | null }[];
+  extensao_total_km: number | null;
+  tensoes_kv: number[];
+  origem_linhas: string | null;
+  abas: { previstas: number; lidas: number; ausentes: string[]; por_apelido: { oficial: string; real: string }[]; series: number[] };
+  erros_formula: { total: number; por_aba: Record<string, number>; tipos: Record<string, number> };
+  identificacao: { situacao: 'confere' | 'divergente' | 'sem_comparacao'; detalhes: string[] };
+  extensao: { divergencias: { aba: string; celula: string | null; detalhe: string }[] };
+  posicoes_divergentes: { aba: string; esperado: string | null; encontrado: string | null; detalhe: string }[];
+  rotulos_ausentes: number;
+  avisos: string[];
+  riscos: number;
+  recalculo: { modo: string | null; confirmavel: false; mensagem: string };
+}
+
+export interface ExtracaoConferida {
+  id: string;
+  situacao: SituacaoExtracao;
+  arquivo_id: string;
+  arquivo_nome: string;
+  arquivo_caminho: string | null;
+  arquivo_tamanho: number;
+  arquivo_modificado_em: string;
+  mapa_versao: string;
+  iniciada_em: string;
+  concluida_em: string | null;
+  duracao_ms: number | null;
+  erro: string | null;
+  resumo: ResumoConferencia | null;
+  /** A extração corresponde à versão atual do arquivo vigente. */
+  atual: boolean;
+}
+
+export interface OcorrenciaExtracao {
+  tipo: string;
+  aba: string | null;
+  celula: string | null;
+  detalhe: string;
+  esperado: string | null;
+  encontrado: string | null;
+}
+
+export interface ConferenciaExtracao {
+  escopo: string;
+  vigente: VigenteResumo | null;
+  extracao: ExtracaoConferida | null;
+  tarefa: { id: string; situacao: SituacaoTarefa; tentativas: number; erro: string | null } | null;
+  ocorrencias: OcorrenciaExtracao[];
+  carga_inicial: { id: string; situacao: SituacaoExtracao; arquivo_nome: string; base_erro_calculo: boolean | null; substituida_em: string | null }[];
+  historico: { id: string; situacao: SituacaoExtracao; arquivo_nome: string; concluida_em: string | null; erro: string | null }[];
+}

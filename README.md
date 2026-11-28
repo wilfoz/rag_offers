@@ -27,8 +27,10 @@ Requisitos: Docker Desktop e, para desenvolvimento e testes fora do Docker, Node
 2. Pastas de propostas: o Docker Desktop não enxerga a unidade `G:` do Google Drive. Copiar as oportunidades para `data/propostas/BRA-2026` (por exemplo com `robocopy <origem> <destino> /E /COPY:DAT /DCOPY:T`, que só lê a origem) ou apontar `PASTA_PROPOSTAS_HOST` para outra pasta local. A pasta é montada como somente leitura.
 3. `docker compose up -d --build`
 4. Abrir http://localhost:8080, usar **Registrar pasta** com `/dados/propostas/BRA-2026` e aguardar o inventário.
+5. Na oportunidade, abrir **Planilha vigente**, indicar a versão e usar **Confirmar e extrair**. A conferência da extração aparece na mesma tela.
+6. Carga inicial do `BASE/base.json`, uma única vez: ver `docs/extracao-planilha-custo.md`, seção 4.
 
-Rotas principais da API (em http://localhost:3000/api ou pelo frontend em /api): `POST /pastas`, `POST /pastas/:id/inventarios`, `GET /oportunidades`, `GET /oportunidades/:id/estudo-custo`, `PUT /oportunidades/:id/estudo-custo/vigente`, `GET /arquivos/:id/conteudo`.
+Rotas principais da API (em http://localhost:3000/api ou pelo frontend em /api): `POST /pastas`, `POST /pastas/:id/inventarios`, `GET /oportunidades`, `GET /oportunidades/:id/estudo-custo`, `PUT /oportunidades/:id/estudo-custo/vigente`, `GET|POST /oportunidades/:id/extracao`, `GET /arquivos/:id/conteudo`.
 
 ## Desenvolvimento
 
@@ -36,6 +38,7 @@ Rotas principais da API (em http://localhost:3000/api ou pelo frontend em /api):
 npm install                    dependências de todos os pacotes (workspaces)
 npm run typecheck              verificação de tipos
 npm test                       testes do pacote de planilhas, do backend e do frontend
+                               (os de planilha-piloto leem data/propostas/BRA-2026 ou LT_PROPOSTAS; sem elas, são pulados)
 npm run spec:validate          openspec validate --all
 ```
 

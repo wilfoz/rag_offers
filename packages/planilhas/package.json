@@ -5,7 +5,7 @@
   "description": "Leitor de planilhas, extração e modelo copiados do lt-ofertas-dashboard (ver ORIGEM.md)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist"],
+  "files": ["dist", "mapas"],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
