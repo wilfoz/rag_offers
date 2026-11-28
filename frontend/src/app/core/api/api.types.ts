@@ -1,0 +1,269 @@
+/**
+ * Formatos devolvidos pela API (contrato em openspec/changes/refactor-english-clean-architecture/design.md,
+ * seção "API (rotas e JSON)"). JSON em camelCase.
+ */
+
+export type OpportunityCategory = 'proposal' | 'auction_study' | 'non_standard';
+export type AnalysisStatus = 'not_analyzed' | 'analyzing' | 'changed' | 'analyzed';
+export type FileState = 'new' | 'unchanged' | 'changed' | 'removed';
+export type FileAnalysisStatus = 'pending' | 'analyzed' | 'out_of_scope' | 'cloud_only';
+export type Reidi = 'with_reidi' | 'without_reidi';
+export type TaskStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
+
+export interface Inventory {
+  id: string;
+  status: 'running' | 'completed' | 'failed';
+  startedAt: string;
+  finishedAt: string | null;
+  opportunities: number;
+  files: number;
+  added: number;
+  changed: number;
+  unchanged: number;
+  removed: number;
+  outOfScope: number;
+  cloudOnly: number;
+  queued: number;
+  errors: { path: string; error: string }[];
+  error: string | null;
+}
+
+export interface TaskSummary {
+  id: string;
+  type?: string;
+  status: TaskStatus;
+  attempts: number;
+  error: string | null;
+  createdAt: string;
+  startedAt: string | null;
+}
+
+export interface Task extends TaskSummary {
+  payload: unknown;
+  key: string | null;
+  maxAttempts: number;
+  finishedAt: string | null;
+  result: unknown;
+}
+
+export interface RootFolder {
+  id: string;
+  path: string;
+  name: string;
+  readOnly: boolean;
+  registeredAt: string;
+  opportunities: number;
+  lastInventory: Inventory | null;
+  lastTask: TaskSummary | null;
+}
+
+/** POST /root-folders {path}. */
+export interface RegisterRootFolderResult {
+  rootFolder: RootFolder;
+  task: TaskSummary;
+  alreadyRegistered: boolean;
+}
+
+/** POST /root-folders/:id/inventories. */
+export interface EnqueueResult {
+  task: TaskSummary;
+  created: boolean;
+}
+
+export interface CostStudySelectionSummary {
+  scope: string;
+  role: 'current' | 'variant';
+  reidi: Reidi | null;
+  fileId: string;
+  name: string;
+  revision: string | null;
+}
+
+export interface Opportunity {
+  id: string;
+  folder: string;
+  category: OpportunityCategory;
+  code: string | null;
+  projectType: string | null;
+  client: string | null;
+  project: string | null;
+  rootFolderId: string;
+  rootFolder: string;
+  files: number;
+  analyzed: number;
+  pending: number;
+  changedPending: number;
+  outOfScope: number;
+  cloudOnly: number;
+  lastAnalysisAt: string | null;
+  running: number;
+  selections: CostStudySelectionSummary[];
+  analysisStatus: AnalysisStatus;
+  /** Versões da planilha de custo encontradas, somando os escopos. */
+  costVersions: number;
+}
+
+export interface OpportunityFile {
+  id: string;
+  path: string;
+  name: string;
+  extension: string;
+  size: number;
+  modifiedAt: string;
+  section: string | null;
+  deliveryDate: string | null;
+  revision: string | null;
+  state: FileState;
+  analysisStatus: FileAnalysisStatus;
+  analyzedAt: string | null;
+  removedAt: string | null;
+}
+
+export interface CostVersion {
+  id: string;
+  path: string;
+  name: string;
+  size: number;
+  modifiedAt: string;
+  revision: string | null;
+  folder: string;
+  superseded: boolean;
+  reference: boolean;
+}
+
+export interface CostScope {
+  /** '' nas oportunidades comuns; nos estudos de leilão, a subpasta do lote. */
+  scope: string;
+  versions: CostVersion[];
+  selection: CostStudySelectionSummary[];
+}
+
+export interface CostStudy {
+  opportunity: Opportunity;
+  scopes: CostScope[];
+}
+
+/** PUT /opportunities/:id/cost-study/selection → CostStudy. */
+export interface CostStudySelectionInput {
+  scope: string;
+  current: { fileId: string; reidi: Reidi | null };
+  variant?: { fileId: string; reidi: Reidi } | null;
+}
+
+/* ---------- Extração da planilha de custo ---------- */
+
+export type ExtractionStatus = 'running' | 'completed' | 'failed' | 'superseded';
+
+export interface ExtractionSummary {
+  lines: { number: number; voltageKv: number | null; name: string; lengthKm: number | null; lengthSource: string | null; source: string | null }[];
+  totalLengthKm: number | null;
+  voltagesKv: number[];
+  linesSource: string | null;
+  sheets: { expected: number; read: number; missing: string[]; byAlias: { official: string; actual: string }[]; series: number[] };
+  formulaErrors: { total: number; bySheet: Record<string, number>; byType: Record<string, number> };
+  identification: { status: 'matches' | 'mismatch' | 'not_compared'; details: string[] };
+  length: { mismatches: { sheet: string; cell: string | null; detail: string }[] };
+  positionMismatches: { sheet: string; expected: string | null; found: string | null; detail: string }[];
+  missingLabels: number;
+  warnings: string[];
+  risks: number;
+  recalculation: { mode: string | null; confirmable: false; message: string };
+}
+
+export interface ExtractionRecord {
+  id: string;
+  status: ExtractionStatus;
+  fileId: string;
+  fileName: string;
+  filePath: string | null;
+  fileSize: number;
+  fileModifiedAt: string;
+  mapVersion: string;
+  startedAt: string;
+  finishedAt: string | null;
+  durationMs: number | null;
+  error: string | null;
+  calcMode: string | null;
+  sheetCount: number | null;
+  summary: ExtractionSummary | null;
+  /** A extração corresponde à versão atual do arquivo vigente. */
+  isCurrent: boolean;
+}
+
+export interface ExtractionFinding {
+  kind: string;
+  sheet: string | null;
+  cell: string | null;
+  detail: string;
+  expected: string | null;
+  found: string | null;
+}
+
+/** GET /opportunities/:id/extraction?scope=. */
+export interface ExtractionReview {
+  scope: string;
+  selection: CostStudySelectionSummary | null;
+  extraction: ExtractionRecord | null;
+  task: { id: string; status: TaskStatus; attempts: number; error: string | null } | null;
+  findings: ExtractionFinding[];
+  initialLoad: { id: string; status: ExtractionStatus; fileName: string; baseCalcError: boolean | null; supersededAt: string | null }[];
+  history: {
+    id: string;
+    status: ExtractionStatus;
+    fileName: string;
+    fileModifiedAt: string | null;
+    mapVersion: string | null;
+    startedAt: string;
+    finishedAt: string | null;
+    error: string | null;
+  }[];
+}
+
+/** POST /opportunities/:id/extraction {scope?, force?}. */
+export interface RequestExtractionResult {
+  task: { id: string; status: TaskStatus };
+  created: boolean;
+}
+
+/* ---------- Controle de Ofertas ---------- */
+
+export type OfferResult = 'won' | 'lost' | 'closed' | 'in_progress';
+
+export interface OfferControlRecord {
+  id: string;
+  key: string;
+  year: number;
+  codeText: string | null;
+  codeNumber: number | null;
+  codeSuffix: string | null;
+  area: string | null;
+  client: string | null;
+  project: string | null;
+  deliveryDate: string | null;
+  deliveryDateText: string | null;
+  presentationYear: number | null;
+  estimatedValue: number | null;
+  valueText: string | null;
+  notes: string | null;
+  status: string | null;
+  currentFlag: number | null;
+  rowNumber: number;
+  source: string;
+  present: boolean;
+}
+
+/** GET /opportunities/:id/offer-control. */
+export interface OpportunityOfferControl {
+  opportunity: { id: string; folder: string; code: string | null; category: OpportunityCategory };
+  lastImport: { id: string; fileName: string; importedAt: string; records: number } | null;
+  scopes: {
+    scope: string;
+    codes: string[];
+    revisions: OfferControlRecord[];
+    current: OfferControlRecord | null;
+    result: OfferResult | null;
+    warning: string | null;
+    ambiguous: { codes: string[] } | null;
+    noRecord: boolean;
+  }[];
+}

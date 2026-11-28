@@ -1,0 +1,1895 @@
+{
+  "model": "Calculo LT",
+  "version": "2.0.0",
+  "description": "Mapa de extração da planilha de custo de linhas de transmissão. Rótulos e endereços conferidos nas planilhas-piloto Engie Asa Branca (R2.v04), Celeo Lote 4 (V08d CIERRE) e Axia Lote 02 (R2 COM REIDI). O endereço é só verificação: vale a posição do rótulo. Decisões do orçamentista de 28/11/2026: a extensão oficial de cada linha é a de R{n} (Datos fica como conferência); a aba Risk{n} é extraída.",
+  "series": [
+    "CR",
+    "S",
+    "H",
+    "Risk",
+    "R",
+    "D"
+  ],
+  "maxLines": 10,
+  "sheets": [
+    {
+      "sheet": "Info&Cond",
+      "category": "identification",
+      "description": "Identificação da oferta como consta na planilha. Usada só para conferência: a identidade vem da pasta e do Controle de Ofertas.",
+      "limits": {
+        "rows": 60,
+        "cols": 40
+      },
+      "fields": [
+        {
+          "key": "auction",
+          "label": "NOMBRE DEL LEIL",
+          "column": "E",
+          "address": "E6",
+          "type": "text"
+        },
+        {
+          "key": "project",
+          "label": "NOMBRE DEL PROYECTO",
+          "column": "E",
+          "address": "E8",
+          "type": "text"
+        },
+        {
+          "key": "client",
+          "label": "CLIENTE",
+          "column": "E",
+          "address": "E10",
+          "type": "text"
+        },
+        {
+          "key": "offer_date",
+          "label": "FECHA OFERTA",
+          "column": "E",
+          "address": "E12",
+          "type": "date"
+        },
+        {
+          "key": "auction_date",
+          "label": "FECHA DEL LEIL",
+          "column": "E",
+          "address": "E14",
+          "type": "date"
+        },
+        {
+          "key": "schedule_start_date",
+          "label": "FECHA PREVISTA INICIO",
+          "column": "E",
+          "address": "E16",
+          "type": "date"
+        },
+        {
+          "key": "operation_date",
+          "label": "FECHA INICIO EN OPERACI",
+          "column": "E",
+          "address": "E18",
+          "type": "date"
+        },
+        {
+          "key": "aneel_capex",
+          "label": "VALOR ESTIMADO ANEEL",
+          "column": "E",
+          "address": "E20",
+          "unit": "BRL"
+        },
+        {
+          "key": "max_annual_revenue",
+          "label": "RECETA MAXIMA ANUAL PERMITIDA",
+          "column": "E",
+          "address": "E22",
+          "unit": "BRL"
+        },
+        {
+          "key": "last_revision",
+          "label": "ULTIMA REVISON",
+          "column": "T",
+          "address": "T29"
+        },
+        {
+          "key": "declared_modified_date",
+          "label": "FECHA MODIFICACION ARCHIVO",
+          "column": "T",
+          "address": "T30",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "sheet": "Datos",
+      "category": "lines",
+      "description": "Linhas de transmissão ou trechos: número, tensão, nome, extensão e estados. A extensão oficial é a de R{n}; a de Datos (coluna ELEGIDA; na falta, RELATORIO e depois REFINADA) é a conferência e a alternativa quando R{n} não traz a extensão.",
+      "required": true,
+      "limits": {
+        "rows": 40,
+        "cols": 20
+      },
+      "lineTables": [
+        {
+          "key": "lines",
+          "header": {
+            "label": "ID",
+            "column": "B",
+            "exact": true,
+            "address": "B4"
+          },
+          "lineColumn": "B",
+          "columns": {
+            "voltage_kv": "C",
+            "name": "D",
+            "refined_length_km": "G",
+            "report_length_km": "H",
+            "chosen_length_km": "I",
+            "state_1": "J",
+            "state_1_share": "K",
+            "state_2": "M",
+            "state_2_share": "N"
+          },
+          "textFields": [
+            "name",
+            "state_1",
+            "state_2"
+          ]
+        }
+      ]
+    },
+    {
+      "sheet": "RT",
+      "category": "summary",
+      "description": "Resumo de custo e venda do projeto (todas as linhas): grupos de suprimentos e de serviços, subtotais e total EPC; dados básicos, índices por km e custos sobre a venda.",
+      "required": true,
+      "limits": {
+        "rows": 95,
+        "cols": 26
+      },
+      "fields": [
+        {
+          "key": "client",
+          "label": "Cliente",
+          "column": "C",
+          "exact": true,
+          "address": "C46",
+          "valueColumn": "D",
+          "type": "text"
+        },
+        {
+          "key": "length_km",
+          "label": "Longitud de la L",
+          "column": "C",
+          "address": "C47",
+          "valueColumn": "D",
+          "unit": "km"
+        },
+        {
+          "key": "supply_cost_per_km",
+          "label": "Suministro",
+          "column": "F",
+          "exact": true,
+          "address": "F47",
+          "valueColumn": "G",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "supply_sale_per_km",
+          "label": "Suministro",
+          "column": "F",
+          "exact": true,
+          "address": "F47",
+          "valueColumn": "H",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "services_cost_per_km",
+          "label": "Servicios",
+          "column": "F",
+          "exact": true,
+          "address": "F48",
+          "valueColumn": "G",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "services_sale_per_km",
+          "label": "Servicios",
+          "column": "F",
+          "exact": true,
+          "address": "F48",
+          "valueColumn": "H",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "total_cost_per_km",
+          "label": "TOTAL (incl. IMPUESTOS)",
+          "column": "F",
+          "address": "F50",
+          "valueColumn": "G",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "total_sale_per_km",
+          "label": "TOTAL (incl. IMPUESTOS)",
+          "column": "F",
+          "address": "F50",
+          "valueColumn": "H",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "guarantees_pct",
+          "label": "Garantías",
+          "column": "Q",
+          "exact": true,
+          "address": "Q46",
+          "valueColumn": "S"
+        },
+        {
+          "key": "insurance_pct",
+          "label": "Seguros (RC y RI)",
+          "column": "Q",
+          "address": "Q47",
+          "valueColumn": "S"
+        },
+        {
+          "key": "production_pct",
+          "label": "S/ Producción",
+          "column": "Q",
+          "address": "Q48",
+          "valueColumn": "S"
+        },
+        {
+          "key": "idde_pct",
+          "label": "IDDE / Energía",
+          "column": "Q",
+          "address": "Q49",
+          "valueColumn": "S"
+        },
+        {
+          "key": "country_risk_pct",
+          "label": "Riesgo País",
+          "column": "Q",
+          "address": "Q50",
+          "valueColumn": "S"
+        },
+        {
+          "key": "financial_pct",
+          "label": "Financieros",
+          "column": "Q",
+          "exact": true,
+          "address": "Q51",
+          "valueColumn": "S"
+        },
+        {
+          "key": "contingency_pct",
+          "label": "Contingencias",
+          "column": "Q",
+          "exact": true,
+          "address": "Q52",
+          "valueColumn": "S"
+        },
+        {
+          "key": "overhead_pct",
+          "label": "Estructuras",
+          "column": "Q",
+          "exact": true,
+          "address": "Q53",
+          "valueColumn": "S"
+        },
+        {
+          "key": "spain_margin_pct",
+          "label": "Margen España",
+          "column": "Q",
+          "exact": true,
+          "address": "Q54",
+          "valueColumn": "S"
+        },
+        {
+          "key": "taxes_pct",
+          "label": "Impuestos",
+          "column": "Q",
+          "exact": true,
+          "address": "Q55",
+          "valueColumn": "S"
+        },
+        {
+          "key": "total_on_sale_pct",
+          "label": "TOTAL",
+          "column": "Q",
+          "exact": true,
+          "address": "Q56",
+          "valueColumn": "S"
+        },
+        {
+          "key": "k_factor",
+          "label": "K =",
+          "column": "Q",
+          "address": "Q57",
+          "valueColumn": "S"
+        },
+        {
+          "key": "contract_sale",
+          "label": "TOTAL Contrato",
+          "column": "S",
+          "address": "S63",
+          "valueColumn": "T",
+          "unit": "BRL"
+        },
+        {
+          "key": "net_profit",
+          "label": "Beneficio Neto",
+          "column": "S",
+          "address": "S73",
+          "valueColumn": "T",
+          "unit": "BRL"
+        },
+        {
+          "key": "reidi",
+          "label": "Beneficio REIDI",
+          "column": "N",
+          "address": "N74",
+          "valueColumn": "O",
+          "type": "text"
+        }
+      ],
+      "tables": [
+        {
+          "key": "cost_groups",
+          "start": {
+            "label": "SUMINISTROS",
+            "column": "C",
+            "exact": true,
+            "address": "C8"
+          },
+          "end": {
+            "label": "TOTAL EPC",
+            "column": "C",
+            "exact": true,
+            "address": "C42"
+          },
+          "labelColumn": "C",
+          "columns": {
+            "net_cost": "D",
+            "tax_inclusive_cost": "L",
+            "direct_billing": "N",
+            "elecnor_cost": "O",
+            "spare_parts_cost": "Q",
+            "sale": "S",
+            "sale_without_insurance": "T"
+          },
+          "sections": {
+            "column": "C",
+            "labels": [
+              "SUMINISTROS",
+              "SERVICIOS",
+              "MEDIOAMBIENTE Y PERMISOS"
+            ]
+          },
+          "subtotals": [
+            "SUBTOTAL"
+          ],
+          "totals": [
+            "TOTAL EPC"
+          ]
+        }
+      ]
+    },
+    {
+      "sheet": "R{n}",
+      "category": "summary",
+      "description": "Resumo de custo e venda da linha n, com os mesmos grupos de RT, os dados básicos da linha e os índices (montagem por tonelada, lançamento por km, obra civil por torre).",
+      "limits": {
+        "rows": 95,
+        "cols": 26
+      },
+      "fields": [
+        {
+          "key": "length_km",
+          "label": "Longitud de la L",
+          "column": "C",
+          "address": "C48",
+          "valueColumn": "D",
+          "unit": "km",
+          "description": "Fonte oficial da extensão da linha (decisão de 28/11/2026); Datos fica como conferência"
+        },
+        {
+          "key": "voltage_kv",
+          "label": "Tensión",
+          "column": "C",
+          "exact": true,
+          "address": "C49",
+          "valueColumn": "D",
+          "unit": "kV"
+        },
+        {
+          "key": "circuits",
+          "label": "Nº de Circuitos",
+          "column": "C",
+          "address": "C50",
+          "valueColumn": "D"
+        },
+        {
+          "key": "conductors_per_phase",
+          "label": "Conductores / fase",
+          "column": "C",
+          "address": "C51",
+          "valueColumn": "D"
+        },
+        {
+          "key": "conductor_type",
+          "label": "Tipo de Conductor",
+          "column": "C",
+          "address": "C55",
+          "valueColumn": "D",
+          "type": "text"
+        },
+        {
+          "key": "towers",
+          "label": "Numero de torres",
+          "column": "C",
+          "address": "C70",
+          "valueColumn": "D"
+        },
+        {
+          "key": "guyed_pct",
+          "label": "% Atirantadas",
+          "column": "C",
+          "address": "C71",
+          "valueColumn": "D"
+        },
+        {
+          "key": "summary_tower_weight_t",
+          "label": "Peso total",
+          "column": "C",
+          "exact": true,
+          "address": "C72",
+          "valueColumn": "D",
+          "unit": "t",
+          "description": "Conferência; a fonte oficial do peso é a aba Torres"
+        },
+        {
+          "key": "average_span_m",
+          "label": "Vano medio",
+          "column": "C",
+          "address": "C73",
+          "valueColumn": "D",
+          "unit": "m"
+        },
+        {
+          "key": "total_cost_per_km",
+          "label": "TOTAL (incl. IMPUESTOS)",
+          "column": "F",
+          "address": "F51",
+          "valueColumn": "G",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "total_sale_per_km",
+          "label": "TOTAL (incl. IMPUESTOS)",
+          "column": "F",
+          "address": "F51",
+          "valueColumn": "H",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "allocated_civil_per_tower",
+          "label": "OBRA CIVIL",
+          "column": "F",
+          "exact": true,
+          "address": "F55",
+          "valueColumn": "H",
+          "unit": "BRL/torre"
+        },
+        {
+          "key": "allocated_erection_per_t",
+          "label": "MONTAJE",
+          "column": "F",
+          "exact": true,
+          "address": "F65",
+          "valueColumn": "H",
+          "unit": "BRL/t"
+        },
+        {
+          "key": "allocated_stringing_per_km",
+          "label": "TENDIDO",
+          "column": "F",
+          "exact": true,
+          "address": "F67",
+          "valueColumn": "H",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "civil_per_km",
+          "label": "Obra Civil/km",
+          "column": "K",
+          "address": "K81",
+          "valueColumn": "L",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "civil_per_tower",
+          "label": "Obra Civil/torre",
+          "column": "K",
+          "address": "K82",
+          "valueColumn": "L",
+          "unit": "BRL/torre",
+          "description": "Inclui acessos e limpeza; não é o indicador de fundações por torre"
+        },
+        {
+          "key": "erection_per_km",
+          "label": "Montaje/km",
+          "column": "K",
+          "address": "K84",
+          "valueColumn": "L",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "erection_per_t",
+          "label": "Montaje/ton",
+          "column": "K",
+          "address": "K85",
+          "valueColumn": "L",
+          "unit": "BRL/t"
+        },
+        {
+          "key": "stringing_per_km",
+          "label": "Tendido/km",
+          "column": "K",
+          "address": "K87",
+          "valueColumn": "L",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "access_clearing_per_km",
+          "label": "Accesos y limpieza de faja/km",
+          "column": "K",
+          "address": "K79",
+          "valueColumn": "L",
+          "unit": "BRL/km"
+        },
+        {
+          "key": "contract_sale",
+          "label": "TOTAL Contrato",
+          "column": "S",
+          "address": "S64",
+          "valueColumn": "T",
+          "unit": "BRL"
+        }
+      ],
+      "tables": [
+        {
+          "key": "cost_groups",
+          "start": {
+            "label": "SUMINISTROS",
+            "column": "C",
+            "exact": true,
+            "address": "C8"
+          },
+          "end": {
+            "label": "TOTAL EPC",
+            "column": "C",
+            "exact": true,
+            "address": "C42"
+          },
+          "labelColumn": "C",
+          "columns": {
+            "net_cost": "D",
+            "tax_inclusive_cost": "L",
+            "direct_billing": "N",
+            "elecnor_cost": "O",
+            "spare_parts_cost": "Q",
+            "sale": "S",
+            "sale_without_insurance": "T"
+          },
+          "sections": {
+            "column": "C",
+            "labels": [
+              "SUMINISTROS",
+              "SERVICIOS",
+              "MEDIOAMBIENTE Y PERMISOS"
+            ]
+          },
+          "subtotals": [
+            "SUBTOTAL"
+          ],
+          "totals": [
+            "TOTAL EPC"
+          ]
+        }
+      ]
+    },
+    {
+      "sheet": "S{n}",
+      "category": "services",
+      "description": "Serviços da linha n por atividade: unidade, quantidade, custo unitário e total (resultado final), índices por km e por torre, e o bloco normalizado à direita com a venda de cada atividade.",
+      "limits": {
+        "rows": 400,
+        "cols": 40
+      },
+      "tables": [
+        {
+          "key": "activities",
+          "start": {
+            "label": "ACTIVIDAD",
+            "column": "C",
+            "exact": true,
+            "address": "C7"
+          },
+          "labelColumn": "C",
+          "columns": {
+            "code": "B",
+            "unit": "D",
+            "quantity": "E",
+            "unit_cost": "P",
+            "total_cost": "Q",
+            "per_km": "S",
+            "per_tower": "T",
+            "normalized_name": "Z",
+            "normalized_unit": "AA",
+            "normalized_quantity": "AB",
+            "normalized_cost": "AC",
+            "sale": "AG"
+          },
+          "textFields": [
+            "code",
+            "unit",
+            "normalized_name",
+            "normalized_unit"
+          ],
+          "groups": {
+            "emptyColumn": "D",
+            "codeColumn": "B",
+            "topLevelCodes": [
+              "COD"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "sheet": "CR{n}",
+      "category": "schedule",
+      "description": "Cronograma de serviços da linha n: atividades com seção, grupo, unidade e quantidade; cada equipe alocada tem início, fim e duração na linha seguinte.",
+      "limits": {
+        "rows": 2500,
+        "cols": 16
+      },
+      "fields": [
+        {
+          "key": "scale",
+          "label": "Escala",
+          "column": "K",
+          "address": "K2",
+          "valueColumn": "L",
+          "type": "text"
+        },
+        {
+          "key": "days_per_unit",
+          "label": "Escala",
+          "column": "K",
+          "address": "K2",
+          "valueColumn": "M"
+        },
+        {
+          "key": "length_km",
+          "label": "Longitud de l",
+          "column": "C",
+          "valueColumn": "F",
+          "unit": "km"
+        },
+        {
+          "key": "towers",
+          "label": "Torres totales",
+          "column": "C",
+          "valueColumn": "F"
+        }
+      ],
+      "extractor": "schedule",
+      "params": {
+        "firstRow": 7,
+        "columns": {
+          "crew": "A",
+          "section": "B",
+          "name": "C",
+          "start": "F",
+          "end": "G",
+          "unit": "G",
+          "quantity": "J",
+          "duration": "L",
+          "unitCost": "N"
+        },
+        "unitCostPrefix": "BRL/",
+        "ignoredSections": [
+          "INSERTAR"
+        ]
+      }
+    },
+    {
+      "sheet": "HT",
+      "category": "histogram",
+      "description": "Histograma mensal do projeto, em quantidade de pessoas e de equipamentos (sem conversão para horas): pessoal direto por função, equipamentos por tipo, pessoal indireto por função e mão de obra por atividade. O total de mão de obra por mês é a soma do bloco de mão de obra por atividade. Bloco vazio é registrado como aviso; o de pessoal indireto é comparado com a aba Indirectos.",
+      "limits": {
+        "rows": 700,
+        "cols": 90
+      },
+      "monthlySeries": [
+        {
+          "key": "histogram",
+          "months": {
+            "numbers": {
+              "label": "HISTOGRAMA PERSONAL DIRECTO",
+              "column": "B",
+              "offset": -3,
+              "address": "B6"
+            },
+            "dates": {
+              "label": "HISTOGRAMA PERSONAL DIRECTO",
+              "column": "B",
+              "offset": -2,
+              "address": "B6"
+            },
+            "firstColumn": "D",
+            "maxMonths": 84
+          },
+          "titleColumn": "B",
+          "labelColumn": "C",
+          "codeColumn": "B",
+          "unit": "quantity",
+          "blocks": [
+            {
+              "key": "direct_staff",
+              "title": "HISTOGRAMA PERSONAL DIRECTO"
+            },
+            {
+              "key": "equipment",
+              "title": "HISTOGRAMA EQUIPOS POR TIPO"
+            },
+            {
+              "key": "indirect_staff",
+              "title": "HISTOGRAMA PERSONAL INDIRECTO"
+            },
+            {
+              "key": "labor_by_activity",
+              "title": "HISTOGRAMA MANO DE OBRA POR ACTIVIDAD"
+            }
+          ],
+          "total": {
+            "key": "total_labor",
+            "name": "Total de mão de obra",
+            "blocks": [
+              "labor_by_activity"
+            ],
+            "fallback": [
+              "direct_staff",
+              "indirect_staff"
+            ]
+          },
+          "warnEmptyBlocks": true,
+          "checkIndirectStaff": {
+            "sheet": "Indirectos",
+            "header": {
+              "label": "Cargo",
+              "column": "F",
+              "exact": true
+            },
+            "quantityColumn": "G",
+            "block": "indirect_staff"
+          }
+        }
+      ]
+    },
+    {
+      "sheet": "H{n}",
+      "category": "histogram",
+      "description": "Histograma mensal da linha n, com os mesmos blocos de HT. O total de pessoas da linha por mês é a soma do bloco de mão de obra por atividade.",
+      "limits": {
+        "rows": 700,
+        "cols": 90
+      },
+      "monthlySeries": [
+        {
+          "key": "histogram",
+          "months": {
+            "numbers": {
+              "label": "HISTOGRAMA PERSONAL DIRECTO",
+              "column": "B",
+              "offset": -3,
+              "address": "B6"
+            },
+            "dates": {
+              "label": "HISTOGRAMA PERSONAL DIRECTO",
+              "column": "B",
+              "offset": -2,
+              "address": "B6"
+            },
+            "firstColumn": "D",
+            "maxMonths": 84
+          },
+          "titleColumn": "B",
+          "labelColumn": "C",
+          "codeColumn": "B",
+          "unit": "quantity",
+          "blocks": [
+            {
+              "key": "direct_staff",
+              "title": "HISTOGRAMA PERSONAL DIRECTO"
+            },
+            {
+              "key": "equipment",
+              "title": "HISTOGRAMA EQUIPOS POR TIPO"
+            },
+            {
+              "key": "indirect_staff",
+              "title": "HISTOGRAMA PERSONAL INDIRECTO"
+            },
+            {
+              "key": "labor_by_activity",
+              "title": "HISTOGRAMA MANO DE OBRA POR ACTIVIDAD"
+            }
+          ],
+          "total": {
+            "key": "total_labor",
+            "name": "Total de mão de obra",
+            "blocks": [
+              "labor_by_activity"
+            ],
+            "fallback": [
+              "direct_staff",
+              "indirect_staff"
+            ]
+          },
+          "warnEmptyBlocks": true
+        }
+      ]
+    },
+    {
+      "sheet": "DT",
+      "category": "disbursement",
+      "description": "Cronograma de desembolsos do projeto: custo e venda totais por item e a fração desembolsada em cada mês (meses a partir da coluna M).",
+      "limits": {
+        "rows": 60,
+        "cols": 100
+      },
+      "tables": [
+        {
+          "key": "items",
+          "start": {
+            "label": "Item",
+            "column": "B",
+            "exact": true,
+            "address": "B9"
+          },
+          "end": {
+            "label": "TOTAL",
+            "column": "C",
+            "exact": true,
+            "address": "C43"
+          },
+          "labelColumn": [
+            "C",
+            "B"
+          ],
+          "columns": {
+            "net_cost": "D",
+            "difal_cost": "E",
+            "total_cost": "F",
+            "net_sale": "G",
+            "difal_sale": "H",
+            "iss_sale": "I",
+            "total_sale": "J"
+          },
+          "sections": {
+            "column": "B",
+            "labels": [
+              "SUMINISTROS",
+              "SERVICIOS"
+            ]
+          },
+          "totals": [
+            "TOTAL"
+          ],
+          "months": {
+            "numbers": {
+              "label": "Coste",
+              "column": "D",
+              "exact": true,
+              "address": "D8"
+            },
+            "dates": {
+              "label": "Coste",
+              "column": "D",
+              "exact": true,
+              "offset": -2,
+              "address": "D8"
+            },
+            "firstColumn": "M",
+            "maxMonths": 84
+          }
+        },
+        {
+          "key": "totals",
+          "start": {
+            "label": "COSTE",
+            "column": "H",
+            "exact": true,
+            "address": "H45"
+          },
+          "maxRows": 7,
+          "labelColumn": "I",
+          "columns": {
+            "total": "J"
+          },
+          "sections": {
+            "column": "H",
+            "labels": [
+              "COSTE",
+              "VENTA"
+            ]
+          },
+          "months": {
+            "numbers": {
+              "label": "Coste",
+              "column": "D",
+              "exact": true,
+              "address": "D8"
+            },
+            "dates": {
+              "label": "Coste",
+              "column": "D",
+              "exact": true,
+              "offset": -2,
+              "address": "D8"
+            },
+            "firstColumn": "M",
+            "maxMonths": 84
+          }
+        }
+      ]
+    },
+    {
+      "sheet": "D{n}",
+      "category": "disbursement",
+      "description": "Cronograma de desembolsos da linha n, no mesmo formato de DT.",
+      "limits": {
+        "rows": 60,
+        "cols": 100
+      },
+      "tables": [
+        {
+          "key": "items",
+          "start": {
+            "label": "Item",
+            "column": "B",
+            "exact": true,
+            "address": "B9"
+          },
+          "end": {
+            "label": "TOTAL",
+            "column": "C",
+            "exact": true
+          },
+          "labelColumn": [
+            "C",
+            "B"
+          ],
+          "columns": {
+            "net_cost": "D",
+            "difal_cost": "E",
+            "total_cost": "F",
+            "net_sale": "G",
+            "difal_sale": "H",
+            "iss_sale": "I",
+            "total_sale": "J"
+          },
+          "sections": {
+            "column": "B",
+            "labels": [
+              "SUMINISTROS",
+              "SERVICIOS"
+            ]
+          },
+          "totals": [
+            "TOTAL"
+          ],
+          "months": {
+            "numbers": {
+              "label": "Coste",
+              "column": "D",
+              "exact": true,
+              "address": "D8"
+            },
+            "dates": {
+              "label": "Coste",
+              "column": "D",
+              "exact": true,
+              "offset": -2,
+              "address": "D8"
+            },
+            "firstColumn": "M",
+            "maxMonths": 84
+          }
+        },
+        {
+          "key": "totals",
+          "start": {
+            "label": "COSTE",
+            "column": "H",
+            "exact": true
+          },
+          "maxRows": 7,
+          "labelColumn": "I",
+          "columns": {
+            "total": "J"
+          },
+          "sections": {
+            "column": "H",
+            "labels": [
+              "COSTE",
+              "VENTA"
+            ]
+          },
+          "months": {
+            "numbers": {
+              "label": "Coste",
+              "column": "D",
+              "exact": true,
+              "address": "D8"
+            },
+            "dates": {
+              "label": "Coste",
+              "column": "D",
+              "exact": true,
+              "offset": -2,
+              "address": "D8"
+            },
+            "firstColumn": "M",
+            "maxMonths": 84
+          }
+        }
+      ]
+    },
+    {
+      "sheet": "Risk{n}",
+      "category": "risks",
+      "description": "Análise de riscos da linha n: por categoria (FUNDIARIO, AMBIENTAL, SERVICIOS…), cada risco com a situação na proposta, os riscos perceptíveis, a consideração, o impacto sobre o custo total, a classe (Ninguno, Medio, Alto, Crítico), a ponderação, o impacto ponderado e o extra custo.",
+      "limits": {
+        "rows": 150,
+        "cols": 14
+      },
+      "fields": [
+        {
+          "key": "base_cost",
+          "label": "COSTE:",
+          "column": "J",
+          "address": "J5",
+          "valueColumn": "L",
+          "unit": "BRL",
+          "description": "Custo de construção usado como base dos impactos"
+        },
+        {
+          "key": "total_weighted_impact_pct",
+          "label": "Impacto ponderado",
+          "column": "J",
+          "offset": 2,
+          "address": "J7",
+          "valueColumn": "J"
+        },
+        {
+          "key": "total_extra_cost",
+          "label": "Extra coste",
+          "column": "L",
+          "offset": 2,
+          "address": "L7",
+          "valueColumn": "L",
+          "unit": "BRL"
+        }
+      ],
+      "tables": [
+        {
+          "key": "risks",
+          "start": {
+            "label": "Situación en propuesta",
+            "column": "D",
+            "address": "D7"
+          },
+          "labelColumn": "C",
+          "columns": {
+            "situation": "D",
+            "perceived_risks": "E",
+            "consideration": "F",
+            "cost_impact_pct": "G",
+            "rating": "H",
+            "weighting": "I",
+            "weighted_impact": "J",
+            "extra_cost": "L",
+            "extra_cost_pct": "M"
+          },
+          "textFields": [
+            "situation",
+            "perceived_risks",
+            "rating"
+          ],
+          "sections": {
+            "column": "B"
+          }
+        }
+      ]
+    },
+    {
+      "sheet": "BDI",
+      "category": "financial",
+      "description": "Venda do contrato, custos sobre a venda, margem bruta (a margem do dashboard), BAI e BDI de Brasil, Espanha e consolidado. Coluna E: percentual; coluna F: valor.",
+      "required": true,
+      "limits": {
+        "rows": 45,
+        "cols": 8
+      },
+      "fields": [
+        {
+          "key": "contract_sale",
+          "label": "Venta contrato",
+          "column": "B",
+          "address": "B2",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "edb_billing",
+          "label": "Facturación Elecnor do Brasil",
+          "column": "B",
+          "address": "B3",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "direct_billing_cost",
+          "label": "Coste Facturación Directa",
+          "column": "B",
+          "address": "B5",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "edb_cost",
+          "label": "Coste Elecnor do Brasil",
+          "column": "B",
+          "address": "B6",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "service_taxes",
+          "label": "Impuestos (ISS",
+          "column": "B",
+          "address": "B14",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "service_taxes_pct",
+          "label": "Impuestos (ISS",
+          "column": "B",
+          "address": "B14",
+          "valueColumn": "E"
+        },
+        {
+          "key": "cost_without_overhead",
+          "label": "Coste proyecto sin estructura",
+          "column": "B",
+          "address": "B18",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "gross_margin",
+          "label": "Margen y beneficio bruto",
+          "column": "B",
+          "address": "B19",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "gross_margin_pct",
+          "label": "Margen y beneficio bruto",
+          "column": "B",
+          "address": "B19",
+          "valueColumn": "E",
+          "description": "Margem bruta exibida no dashboard"
+        },
+        {
+          "key": "brazil_total_cost",
+          "label": "Coste Total Brasil",
+          "column": "B",
+          "address": "B20",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "brazil_ebt",
+          "label": "Margen y beneficio antes de impuestos",
+          "column": "B",
+          "address": "B21",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "brazil_ebt_pct",
+          "label": "Margen y beneficio antes de impuestos",
+          "column": "B",
+          "address": "B21",
+          "valueColumn": "E"
+        },
+        {
+          "key": "brazil_income_tax",
+          "label": "%IR Brasil",
+          "column": "B",
+          "address": "B22",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "brazil_net_profit",
+          "label": "Margen y beneficio después de impuestos",
+          "column": "B",
+          "address": "B23",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "brazil_net_profit_pct",
+          "label": "Margen y beneficio después de impuestos",
+          "column": "B",
+          "address": "B23",
+          "valueColumn": "E"
+        },
+        {
+          "key": "spain_total_cost",
+          "label": "Coste Total España",
+          "column": "B",
+          "address": "B32",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "project_total_cost",
+          "label": "Coste TOTAL PROYECTO",
+          "column": "B",
+          "address": "B37",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "ebt",
+          "label": "Beneficio antes de impuestos (BAI)",
+          "column": "B",
+          "after": {
+            "label": "CONSOLIDADO",
+            "column": "A"
+          },
+          "address": "B38",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "total_taxes",
+          "label": "Tipo medio e Impuestos totales",
+          "column": "B",
+          "address": "B39",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "total_taxes_pct",
+          "label": "Tipo medio e Impuestos totales",
+          "column": "B",
+          "address": "B39",
+          "valueColumn": "E"
+        },
+        {
+          "key": "final_bdi",
+          "label": "BDI Final",
+          "column": "B",
+          "address": "B40",
+          "valueColumn": "F",
+          "unit": "BRL"
+        },
+        {
+          "key": "final_bdi_pct",
+          "label": "BDI Final",
+          "column": "B",
+          "address": "B40",
+          "valueColumn": "E"
+        }
+      ]
+    },
+    {
+      "sheet": "K",
+      "category": "financial",
+      "description": "Coeficientes de venda: garantias, seguros, financeiros, contingências, estrutura, margem-alvo (MARGEN ESPAÑA) e coeficientes por linha (colunas E a N) e no resumo (coluna O). Na planilha Axia as linhas estão deslocadas: vale a posição do rótulo.",
+      "limits": {
+        "rows": 80,
+        "cols": 20
+      },
+      "matrices": [
+        {
+          "key": "coefficients",
+          "header": {
+            "label": "RESUMEN",
+            "column": "O",
+            "exact": true,
+            "address": "O4"
+          },
+          "columns": "lineNumber",
+          "fromColumn": "E",
+          "summaryColumn": "O",
+          "rows": [
+            {
+              "key": "guarantees",
+              "label": "GARANTÍAS",
+              "exact": true,
+              "address": "C7"
+            },
+            {
+              "key": "insurance",
+              "label": "SEGUROS",
+              "exact": true,
+              "address": "C21"
+            },
+            {
+              "key": "production",
+              "label": "S/ PRODUCCION",
+              "exact": true,
+              "address": "C25"
+            },
+            {
+              "key": "idde",
+              "label": "IDDE / ENERGIA",
+              "exact": true,
+              "address": "C28"
+            },
+            {
+              "key": "country_risk",
+              "label": "RIESGO PAIS",
+              "exact": true,
+              "address": "C31"
+            },
+            {
+              "key": "financial",
+              "label": "FINANCIEROS",
+              "exact": true,
+              "address": "C34"
+            },
+            {
+              "key": "contingency",
+              "label": "CONTINGENCIAS",
+              "exact": true,
+              "address": "C38"
+            },
+            {
+              "key": "overhead",
+              "label": "ESTRUCTURAS",
+              "exact": true,
+              "address": "C40"
+            },
+            {
+              "key": "target_margin",
+              "label": "MARGEN ESPAÑA",
+              "exact": true,
+              "address": "C45"
+            },
+            {
+              "key": "spain_net_margin",
+              "label": "Margen neto España",
+              "address": "C46"
+            },
+            {
+              "key": "invoice_taxes",
+              "label": "IMPUESTOS FACTURA",
+              "exact": true,
+              "address": "C48"
+            },
+            {
+              "key": "gross_margin_direct_billing",
+              "label": "Margen sobre facturación directa",
+              "address": "C55"
+            },
+            {
+              "key": "gross_margin_edb",
+              "label": "Margen sobre facturación EdoB",
+              "address": "C56"
+            },
+            {
+              "key": "sale_coefficient_direct_billing",
+              "label": "Coeficiente venta F.D.",
+              "address": "C57"
+            },
+            {
+              "key": "sale_coefficient_edb",
+              "label": "Coeficiente venta F.EdoB.",
+              "address": "C58"
+            }
+          ],
+          "labelColumn": "C"
+        }
+      ]
+    },
+    {
+      "sheet": "DesEquipos",
+      "category": "crews",
+      "description": "Composição de cada equipe, em blocos: mão de obra por cargo (quantidade e custos diários de salário, alimentação, alojamento, saúde e folgas), equipamentos e ferramentas (quantidade e custos diários de aluguel, combustível e manutenção) e custos fixos (mobilização, anual e desmobilização). A aba tem cerca de 7.700 linhas e é lida por fluxo.",
+      "limits": {
+        "rows": 20000,
+        "cols": 32
+      },
+      "read": "stream",
+      "extractor": "crews",
+      "params": {
+        "markerColumn": "B",
+        "markerValueColumn": "C",
+        "descriptionColumn": "D",
+        "crewMarker": "id",
+        "descriptionMarker": "Descripción",
+        "sections": {
+          "Mano de obra": "labor",
+          "Equipo y herramienta": "equipment",
+          "Costes fijos": "fixed_cost"
+        },
+        "columns": {
+          "labor": {
+            "code": "C",
+            "name": "D",
+            "quantity": "L",
+            "salary_per_day": "M",
+            "salary_total_per_day": "O",
+            "meals_per_day": "Q",
+            "meals_total_per_day": "S",
+            "lodging_per_day": "U",
+            "lodging_total_per_day": "W",
+            "health_per_day": "Y",
+            "health_total_per_day": "AA",
+            "days_off_per_day": "AC",
+            "days_off_total_per_day": "AE"
+          },
+          "equipment": {
+            "code": "C",
+            "name": "D",
+            "quantity": "L",
+            "rent_per_day": "M",
+            "rent_total_per_day": "O",
+            "fuel_per_day": "Q",
+            "fuel_total_per_day": "S",
+            "maintenance_per_day": "U",
+            "maintenance_total_per_day": "W"
+          },
+          "fixed_cost": {
+            "code": "C",
+            "name": "D",
+            "type": "N",
+            "unit_cost": "R",
+            "mobilization_qty": "T",
+            "mobilization_total": "U",
+            "annual_qty": "W",
+            "annual_total": "X",
+            "demobilization_qty": "Z",
+            "demobilization_total": "AA"
+          }
+        },
+        "textFields": [
+          "name",
+          "type"
+        ]
+      }
+    },
+    {
+      "sheet": "Condutores",
+      "aliases": [
+        "Conductores"
+      ],
+      "category": "engineering",
+      "description": "Cabos condutores por linha: toneladas por tipo de cabo, cabo principal, circuitos e cabos por fase.",
+      "limits": {
+        "rows": 30,
+        "cols": 30
+      },
+      "lineTables": [
+        {
+          "key": "conductors",
+          "header": {
+            "label": "LINEA",
+            "column": "B",
+            "exact": true,
+            "address": "B4"
+          },
+          "lineColumn": "B",
+          "columns": {
+            "name": "C",
+            "total_tons": "Y",
+            "main_conductor": "AA",
+            "circuits": "AB",
+            "cables_per_phase": "AC"
+          },
+          "textFields": [
+            "name",
+            "main_conductor"
+          ],
+          "namedColumns": [
+            {
+              "from": "E",
+              "to": "N",
+              "nameRow": 0,
+              "prefix": "tons",
+              "unit": "t"
+            },
+            {
+              "from": "O",
+              "to": "X",
+              "nameRow": 0,
+              "prefix": "spare_tons",
+              "unit": "t"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sheet": "CG",
+      "category": "engineering",
+      "description": "Cabos para-raios e OPGW por linha: quilômetros por tipo de cabo (aço, alumínio e OPGW).",
+      "limits": {
+        "rows": 30,
+        "cols": 45
+      },
+      "lineTables": [
+        {
+          "key": "shield_wires",
+          "header": {
+            "label": "LINEA",
+            "column": "B",
+            "exact": true,
+            "address": "B5"
+          },
+          "lineColumn": "B",
+          "columns": {
+            "name": "C"
+          },
+          "textFields": [
+            "name"
+          ],
+          "namedColumns": [
+            {
+              "from": "E",
+              "to": "R",
+              "nameRow": 0,
+              "groupRow": -1,
+              "prefix": "km",
+              "unit": "km"
+            },
+            {
+              "from": "S",
+              "to": "AF",
+              "nameRow": 0,
+              "groupRow": -1,
+              "prefix": "spare_km",
+              "unit": "km"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sheet": "Torres",
+      "category": "engineering",
+      "description": "Torres por linha: quantidades por tipo, peso (fonte oficial do peso das torres), extensão, vão médio e índices.",
+      "limits": {
+        "rows": 30,
+        "cols": 22
+      },
+      "lineTables": [
+        {
+          "key": "towers",
+          "header": {
+            "label": "LINEA",
+            "column": "B",
+            "exact": true,
+            "address": "B4"
+          },
+          "lineColumn": "B",
+          "columns": {
+            "name": "C",
+            "guyed": "F",
+            "self_supporting": "G",
+            "suspension": "H",
+            "dead_end": "I",
+            "total": "J",
+            "guyed_weight_t": "M",
+            "self_supporting_weight_t": "N",
+            "total_weight_t": "O",
+            "length_km": "P",
+            "average_span_m": "Q",
+            "tons_per_km": "R",
+            "towers_per_km": "S"
+          },
+          "textFields": [
+            "name"
+          ]
+        }
+      ]
+    },
+    {
+      "sheet": "Cadenas",
+      "category": "engineering",
+      "description": "Cadeias e isoladores por linha: tipos de cadeia do condutor (com condutor, número e tipo de isolador) e quantidade por torre de cada tipo de estrutura.",
+      "limits": {
+        "rows": 700,
+        "cols": 32
+      },
+      "extractor": "insulator_strings",
+      "params": {
+        "lineColumn": "B",
+        "nameColumn": "C",
+        "headerLabel": "Cadena",
+        "headerColumn": "D",
+        "conductorColumns": {
+          "from": "E",
+          "to": "O"
+        },
+        "descriptors": {
+          "conductor": "Conductor",
+          "conductor_count": "Nº conductores",
+          "insulator_count": "Nº aisladores",
+          "insulator_type": "Tipo aislador"
+        },
+        "towerColumn": "B",
+        "towerTypeColumn": "C",
+        "towerCountColumn": "D"
+      }
+    },
+    {
+      "sheet": "Suelos",
+      "category": "engineering",
+      "description": "Solos por linha: torres por combinação de solo, tipo de fundação e estrutura.",
+      "limits": {
+        "rows": 900,
+        "cols": 8
+      },
+      "extractor": "soils",
+      "params": {
+        "anchorLabel": "Numero total de torres",
+        "anchorColumn": "D",
+        "totalColumn": "F",
+        "lineColumn": "C",
+        "headerLabel": "Suelo",
+        "columns": {
+          "soil": "C",
+          "foundation": "D",
+          "structure": "E",
+          "share": "F",
+          "towers": "G"
+        }
+      }
+    },
+    {
+      "sheet": "Fundaciones",
+      "category": "engineering",
+      "description": "Volumes de fundação por linha (escavação, concreto, aço e demais itens), com sobrescavação e incremento.",
+      "limits": {
+        "rows": 20,
+        "cols": 40
+      },
+      "lineTables": [
+        {
+          "key": "foundations",
+          "header": {
+            "label": "Linea",
+            "column": "B",
+            "exact": true,
+            "address": "B4"
+          },
+          "lineColumn": "B",
+          "columns": {
+            "name": "C"
+          },
+          "textFields": [
+            "name"
+          ],
+          "namedColumns": [
+            {
+              "from": "J",
+              "to": "AN",
+              "nameRow": 0,
+              "prefix": "volume"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sheet": "Accesos",
+      "category": "engineering",
+      "description": "Acessos por linha, em km por classe de dificuldade.",
+      "limits": {
+        "rows": 20,
+        "cols": 16
+      },
+      "lineTables": [
+        {
+          "key": "access",
+          "header": {
+            "label": "LINEA",
+            "column": "B",
+            "exact": true,
+            "address": "B5"
+          },
+          "lineColumn": "B",
+          "columns": {
+            "name": "C",
+            "total_km": "N"
+          },
+          "textFields": [
+            "name"
+          ],
+          "namedColumns": [
+            {
+              "from": "I",
+              "to": "M",
+              "nameRow": 1,
+              "prefix": "km",
+              "unit": "km"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sheet": "Limpieza",
+      "category": "engineering",
+      "description": "Limpeza da faixa de servidão por linha, em hectares e em km por classe.",
+      "limits": {
+        "rows": 20,
+        "cols": 16
+      },
+      "lineTables": [
+        {
+          "key": "clearing",
+          "header": {
+            "label": "LINEA",
+            "column": "B",
+            "exact": true,
+            "address": "B5"
+          },
+          "lineColumn": "B",
+          "columns": {
+            "name": "C"
+          },
+          "textFields": [
+            "name"
+          ],
+          "namedColumns": [
+            {
+              "from": "F",
+              "to": "J",
+              "nameRow": 1,
+              "prefix": "ha",
+              "unit": "ha"
+            },
+            {
+              "from": "K",
+              "to": "O",
+              "nameRow": 1,
+              "prefix": "km",
+              "unit": "km"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sheet": "Travessias",
+      "aliases": [
+        "Travesias"
+      ],
+      "category": "engineering",
+      "description": "Travessias por linha: quilômetro e tipo (rodovias, linhas de transmissão…). Duas colunas por linha a partir da coluna E.",
+      "limits": {
+        "rows": 300,
+        "cols": 26
+      },
+      "fields": [
+        {
+          "key": "cost_per_crossing",
+          "label": "COSTE POR TRAVES",
+          "column": "B",
+          "address": "B4",
+          "valueColumn": "D",
+          "unit": "BRL"
+        }
+      ],
+      "matrices": [
+        {
+          "key": "crossings",
+          "header": {
+            "label": "COSTE POR TRAVES",
+            "column": "B",
+            "address": "B4"
+          },
+          "columns": "lineNumber",
+          "fromColumn": "E",
+          "subColumns": {
+            "km": 0,
+            "type": 1
+          },
+          "list": {
+            "offset": 4,
+            "indexColumn": "D"
+          }
+        }
+      ]
+    },
+    {
+      "sheet": "Canteiros",
+      "category": "engineering",
+      "description": "Canteiro principal e avançados: tipo, quantidade, mobilização, custo mensal e desmobilização. Dados do projeto, não por linha.",
+      "limits": {
+        "rows": 10,
+        "cols": 40
+      },
+      "matrices": [
+        {
+          "key": "site_camps",
+          "header": {
+            "label": "LOCALIZA",
+            "column": "D",
+            "address": "D4"
+          },
+          "columns": "text",
+          "fromColumn": "E",
+          "subColumns": {
+            "quantity": 0,
+            "mobilization": 1,
+            "monthly_cost": 2,
+            "demobilization": 3
+          },
+          "fixedRows": [
+            {
+              "key": "type",
+              "offset": 1
+            },
+            {
+              "key": "total",
+              "offset": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sheet": "Precip",
+      "category": "engineering",
+      "description": "Classe de chuva por mês e por linha (colunas D a M). Descargas atmosféricas ficam fora do escopo.",
+      "limits": {
+        "rows": 20,
+        "cols": 14
+      },
+      "matrices": [
+        {
+          "key": "rainfall",
+          "header": {
+            "label": "Enero",
+            "column": "C",
+            "exact": true,
+            "offset": -2,
+            "address": "C7"
+          },
+          "columns": "lineNumber",
+          "fromColumn": "D",
+          "list": {
+            "offset": 2,
+            "indexColumn": "B",
+            "labelColumn": "C"
+          },
+          "type": "text"
+        }
+      ]
+    }
+  ]
+}

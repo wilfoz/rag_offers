@@ -1,6 +1,6 @@
 # Extração da planilha de custo
 
-**Data:** 28/11/2026 · **Mudança:** `add-cost-workbook-extraction` · **Mapa:** `packages/planilhas/mapas/calculo-lt.json`, versão 1.1.0 (revisada com o orçamentista em 28/11/2026).
+**Data:** 28/11/2026 · **Mudança:** `add-cost-workbook-extraction` · **Mapa:** `packages/spreadsheets/maps/calculo-lt.json`, versão 2.0.0 (chaves em inglês desde 28/11/2026; a 1.1.0 trouxe a revisão com o orçamentista).
 
 Este documento descreve como a planilha "Calculo LT" vigente é lida e gravada, registra as medições e a comparação com a carga inicial e lista o que falta o orçamentista confirmar.
 
@@ -11,7 +11,7 @@ Este documento descreve como a planilha "Calculo LT" vigente é lida e gravada, 
 3. As linhas (LT ou trecho) vêm da aba `Datos`. As séries `CR{n}`, `S{n}`, `H{n}`, `Risk{n}`, `R{n}` e `D{n}` só são lidas para as linhas que existem em `Datos`. A extensão oficial de cada linha é a de `R{n}` ("Longitud de la Línea"); a de `Datos` fica para conferência e vale só quando `R{n}` não traz a extensão.
 4. Cada valor é procurado pelo rótulo, na coluna indicada no mapa. O endereço do mapa é só verificação: se o rótulo estiver em outra linha, o valor é lido pela posição do rótulo e a diferença fica registrada (caso da aba `K` da Axia).
 5. Erro de fórmula (`#REF!`, `#N/A`…) é gravado como valor indisponível, com o tipo do erro; nunca como zero. Aba ausente é registrada e as demais são extraídas.
-6. O resultado vai para as tabelas `extracao_*` (migração `0004_extracao_planilha.sql`). Todo valor leva a origem no formato do Excel (`RT!S42`); séries mensais levam o intervalo (`HT!D7:BK7`).
+6. O resultado vai para as tabelas `extraction_*` (migrações `0004_cost_extraction.sql` e `0005_extraction_risks_length.sql`). Todo valor leva a origem no formato do Excel (`RT!S42`); séries mensais levam o intervalo (`HT!D7:BK7`).
 7. A extração é versionada por arquivo, data de modificação, tamanho e versão do mapa. Extrair de novo a mesma versão não duplica (a tarefa devolve a extração existente); "Extrair novamente" na tela força uma nova leitura e a anterior fica como substituída. Uma versão nova do arquivo gera outra extração e as anteriores ficam no histórico.
 8. A extração da planilha vigente substitui a carga inicial (`base.json`) da mesma oportunidade e escopo.
 
@@ -78,17 +78,17 @@ Explicação das diferenças:
 A carga inicial roda uma única vez, fora do contêiner (a pasta `BASE` não entra na imagem):
 
 ```
-npm run build -w @rag-ofertas/planilhas && npm run build -w backend
-DATABASE_URL=postgres://<usuário>:<senha>@localhost:5433/rag_ofertas npm run carga-base -w backend -- ../BASE/base.json
+npm run build -w @rag-ofertas/spreadsheets && npm run build -w backend
+DATABASE_URL=postgres://<usuário>:<senha>@localhost:5433/rag_ofertas npm run load-initial-base -w backend -- ../BASE/base.json
 ```
 
-O comando aplica as migrações, grava as 78 ofertas como extrações de origem `base.json`, com os registros dos cinco blocos em `carga_inicial_registro` (o `fin` de `producao` é descartado), e mostra as contagens. Uma segunda execução é recusada. A contagem com o `base.json` de 10/11/2026 foi conferida num banco de teste: 78 ofertas, 133 linhas, 78 histogramas, 124 registros de produção, 95 de solos e 10 ofertas marcadas com erro de cálculo (teste `backend/test/carga-base-real.test.ts`).
+O comando aplica as migrações, grava as 78 ofertas como extrações de origem `base_json`, com os registros dos cinco blocos em `initial_load_record` (o `fin` de `producao` é descartado), e mostra as contagens. Uma segunda execução é recusada. A contagem com o `base.json` de 10/11/2026 foi conferida num banco de teste: 78 ofertas, 133 linhas, 78 histogramas, 124 registros de produção, 95 de solos e 10 ofertas marcadas com erro de cálculo (teste `backend/test/modules/cost-extraction/initial-load-real.test.ts`).
 
 Depois da carga e da conferência das contagens:
 
 1. O sistema não lê mais o `base.json`: a carga é recusada se repetida, e nenhum outro módulo abre o arquivo.
 2. A pasta `BASE/` pode ser arquivada fora do projeto pelo responsável. Não é apagada pelo sistema (a regra do projeto é não alterá-la). O teste de conferência da carga é pulado quando o arquivo não existe.
-3. Cada registro carregado continua marcado com a origem `base.json` e o arquivo de planilha informado pela base. Quando a planilha vigente da oferta é extraída, a extração fica como `substituida` e passa a apontar a extração que a substituiu.
+3. Cada registro carregado continua marcado com a origem `base.json` e o arquivo de planilha informado pela base. Quando a planilha vigente da oferta é extraída, a extração da carga inicial fica como `superseded` e passa a apontar a extração que a substituiu.
 
 ## 5. Revisão com o orçamentista (tarefa 1.7, 28/11/2026)
 
@@ -103,7 +103,7 @@ Depois da carga e da conferência das contagens:
 | 7 | "LEILÃO 002-2026" na Axia é herança? | Herança de outro estudo, erro de lançamento | Nada: a conferência continua mostrando a divergência e vale a identidade da pasta |
 | 8 | Qual cópia do Lote 4 CIERRE é a vigente? | A da pasta `cierre enviado a celeo 29.10.2026 FINAL` | Indicada no ambiente de desenvolvimento; o teste de controle usa essa cópia |
 | 9 | Margem-alvo: "MARGEN ESPAÑA" do resumo de `K`, 16% sem ela? | Confirmado: 16% quando a planilha não indica | — |
-| 10 | `Risk{n}` entra? | Entra | Riscos por categoria com situação, riscos perceptíveis, consideração, impacto, classe, ponderação, impacto ponderado e extra custo (tabela `extracao_risco`) |
+| 10 | `Risk{n}` entra? | Entra | Riscos por categoria com situação, riscos perceptíveis, consideração, impacto, classe, ponderação, impacto ponderado e extra custo (tabela `extraction_risk`) |
 | 11 | Valor contratado da 2026-050: R$ 348,5 mi × R$ 510,0 mi | O Controle de Ofertas provavelmente considera outra revisão do estudo; a vigente tem três trechos que somam R$ 510,0 mi | Fica para a importação do Controle de Ofertas (`add-offer-control-import`) |
 
 O mapa passou à versão 1.1.0. Como a versão do mapa faz parte da versão da extração, a próxima extração de cada planilha gera um registro novo e a anterior fica no histórico.

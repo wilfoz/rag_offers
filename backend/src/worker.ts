@@ -1,34 +1,27 @@
 import 'reflect-metadata';
-import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { DbModule } from './db/db.module.js';
-import { Db } from './db/db.js';
-import { migrar } from './db/migrar.js';
-import { ExtracaoModule } from './extracao/extracao.module.js';
-import { ExtracaoService } from './extracao/extracao.service.js';
-import { TAREFA_EXTRACAO, type CargaExtracao } from './extracao/tipos-tarefa.js';
-import { FilaModule } from './fila/fila.module.js';
-import { Trabalhador } from './fila/trabalhador.js';
-import { InventarioModule } from './inventario/inventario.module.js';
-import { InventarioService } from './inventario/inventario.service.js';
-import { TAREFA_INVENTARIO } from './inventario/tipos-tarefa.js';
-
-@Module({ imports: [DbModule, FilaModule, InventarioModule, ExtracaoModule] })
-class WorkerModule {}
+import { RunExtraction } from './modules/cost-extraction/application/run-extraction.use-case.js';
+import { EXTRACTION_TASK, type ExtractionPayload } from './modules/cost-extraction/application/task-types.js';
+import { RunInventory } from './modules/inventory/application/run-inventory.use-case.js';
+import { INVENTORY_TASK } from './modules/inventory/application/task-types.js';
+import { Database } from './shared/database/database.js';
+import { migrate } from './shared/database/migrate.js';
+import { TaskWorker } from './shared/queue/infrastructure/task-worker.js';
+import { WorkerModule } from './worker.module.js';
 
 /** Processo trabalhador: executa as tarefas longas da fila, fora da API. */
-async function iniciar() {
+async function bootstrap() {
   const ctx = await NestFactory.createApplicationContext(WorkerModule);
-  await migrar(ctx.get(Db).pool);
-  const trabalhador = ctx.get(Trabalhador);
-  const inventario = ctx.get(InventarioService);
-  trabalhador.registrar(TAREFA_INVENTARIO, (t) => inventario.executar(String(t.carga.pastaRaizId), t.id));
-  const extracao = ctx.get(ExtracaoService);
-  trabalhador.registrar(TAREFA_EXTRACAO, (t) => extracao.executar(t.carga as unknown as CargaExtracao, t.id));
-  const parar = () => { void trabalhador.parar().then(() => ctx.close()); };
-  process.once('SIGTERM', parar);
-  process.once('SIGINT', parar);
-  await trabalhador.iniciar();
+  await migrate(ctx.get(Database).pool);
+  const worker = ctx.get(TaskWorker);
+  const inventory = ctx.get(RunInventory);
+  const extraction = ctx.get(RunExtraction);
+  worker.register(INVENTORY_TASK, (t) => inventory.execute(String(t.payload.rootFolderId), t.id));
+  worker.register(EXTRACTION_TASK, (t) => extraction.execute(t.payload as unknown as ExtractionPayload, t.id));
+  const stop = () => { void worker.stop().then(() => ctx.close()); };
+  process.once('SIGTERM', stop);
+  process.once('SIGINT', stop);
+  await worker.start();
 }
 
-void iniciar();
+void bootstrap();

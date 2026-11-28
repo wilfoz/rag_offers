@@ -10,15 +10,15 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "start": "node dist/main.js",
     "worker": "node dist/worker.js",
-    "migrate": "node dist/db/migrar.js",
-    "carga-base": "node dist/extracao/carga-base.js",
+    "migrate": "node dist/shared/database/migrate.js",
+    "load-initial-base": "node dist/modules/cost-extraction/infrastructure/cli/load-initial-base.js",
     "test": "vitest run"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
-    "@rag-ofertas/planilhas": "0.1.0",
+    "@rag-ofertas/spreadsheets": "0.1.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "pg": "^8.23.1",

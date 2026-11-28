@@ -1,10 +1,13 @@
 import { Module } from '@nestjs/common';
-import { ControleModule } from './controle/controle.module.js';
-import { DbModule } from './db/db.module.js';
-import { ExtracaoModule } from './extracao/extracao.module.js';
-import { FilaModule } from './fila/fila.module.js';
-import { InventarioModule } from './inventario/inventario.module.js';
-import { SaudeController } from './saude.controller.js';
+import { HealthController } from './health/health.controller.js';
+import { CostExtractionModule } from './modules/cost-extraction/cost-extraction.module.js';
+import { InventoryModule } from './modules/inventory/inventory.module.js';
+import { OfferControlModule } from './modules/offer-control/offer-control.module.js';
+import { DatabaseModule } from './shared/database/database.module.js';
+import { QueueModule } from './shared/queue/queue.module.js';
 
-@Module({ imports: [DbModule, FilaModule, InventarioModule, ExtracaoModule, ControleModule], controllers: [SaudeController] })
+@Module({
+  imports: [DatabaseModule, QueueModule, InventoryModule, CostExtractionModule, OfferControlModule],
+  controllers: [HealthController],
+})
 export class AppModule {}

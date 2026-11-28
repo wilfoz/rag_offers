@@ -1,0 +1,129 @@
+@if (opportunity(); as o) {
+<main class="pagina">
+  <div class="head">
+    <div>
+      <div class="kicker">{{ o.code ?? o.folder }}@if (scope()) { · {{ scope() }} } · Estudo de custo</div>
+      <h1 class="titulo">Planilha de custo vigente</h1>
+      <p class="lead">A pasta tem várias versões do "Calculo LT". Indique qual é a oficial; o sistema não escolhe por conta própria. Se houver versão com e sem REIDI, indique as duas.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-secondary" [routerLink]="['/opportunities', o.id]"><i class="ph-duotone ph-arrow-left"></i>Oportunidade</a>
+      <button class="btn btn-primary" type="button" (click)="confirm()" [disabled]="saving() || !activeScope() || !changed()">
+        <i class="ph-duotone ph-check"></i>Confirmar e extrair
+      </button>
+    </div>
+  </div>
+
+  @if (costStudy(); as d) {
+    @if (d.scopes.length > 1) {
+      <div class="seg" role="radiogroup" aria-label="Lote">
+        @for (s of d.scopes; track s.scope) {
+          <label class="seg-opt"><input type="radio" name="scope" [value]="s.scope" [checked]="s.scope === scope()"
+            (change)="selectScope(s.scope)"><span>{{ f.scopeLabel(s.scope) }} · {{ s.versions.length }}</span></label>
+        }
+      </div>
+    }
+
+    @if (activeScope(); as a) {
+      <section class="sec">
+        <div class="side"><h3>Versões na pasta</h3><div>{{ a.versions.length }} {{ a.versions.length === 1 ? 'arquivo' : 'arquivos' }} · ordenadas pela modificação</div></div>
+        <div class="body">
+          @for (v of a.versions; track v.id) {
+            <label class="pick" [class.cur]="choice().current === v.id">
+              <input type="radio" name="current" [value]="v.id" [checked]="choice().current === v.id" (change)="change('current', v.id)">
+              <div>
+                <div class="nm">{{ v.name }}</div>
+                <div class="meta"><button class="src" [appSource]="versionSource(v)">Modificada em {{ f.formatDateTime(v.modifiedAt) }} · {{ f.formatSize(v.size) }} ·
+                  {{ v.revision ?? 'revisão não identificada no nome' }}<i class="ph-duotone ph-file-magnifying-glass"></i></button></div>
+                <div class="meta">{{ v.folder }}</div>
+              </div>
+              <div class="tags">
+                @if (versionTag(v); as t) { <span class="tag tag-accent">{{ t }}</span> }
+                @if (v.superseded) { <span class="tag tag-neutral">Obsoleta ou stand-by</span> }
+                @if (v.reference) { <span class="tag tag-neutral">Referência</span> }
+              </div>
+            </label>
+          }
+          <div class="grid2" style="margin-top: var(--space-6)">
+            <div class="field"><label for="with-reidi">Versão com REIDI</label>
+              <select class="input" id="with-reidi" [ngModel]="choice().withReidi ?? ''" (ngModelChange)="change('withReidi', $event)">
+                <option value="">Não indicada</option>
+                @for (v of a.versions; track v.id) { <option [value]="v.id">{{ v.name }}</option> }
+              </select></div>
+            <div class="field"><label for="without-reidi">Versão sem REIDI</label>
+              <select class="input" id="without-reidi" [ngModel]="choice().withoutReidi ?? ''" (ngModelChange)="change('withoutReidi', $event)">
+                <option value="">Não há nesta pasta</option>
+                @for (v of a.versions; track v.id) { <option [value]="v.id">{{ v.name }}</option> }
+              </select></div>
+          </div>
+          @if (!choice().withoutReidi) { <p class="note" style="margin-top: var(--space-3)">Sem a versão sem REIDI, a coluna correspondente da Proposta Comercial fica pendente.</p> }
+          @if (error(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+          @if (notice(); as m) { <p class="note" role="status">{{ m }}</p> }
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="side">
+          <h3>Conferência da extração</h3>
+          @if (review()?.extraction?.finishedAt; as when) { <div>Última extração: {{ f.formatDateTime(when) }}</div> }
+          <div>{{ state().text }}</div>
+        </div>
+        <div class="body" aria-live="polite">
+          @if (state().error; as e) { <p class="erro" role="alert">{{ e }}</p> }
+          @if (review()?.extraction; as e) {
+            @if (e.status === 'completed' && !e.isCurrent) {
+              <p class="note">A planilha vigente foi modificada depois da extração de {{ f.formatDateTime(e.finishedAt) }}; os valores mostrados são da versão anterior.</p>
+            }
+          }
+          @for (r of rows(); track r.label) {
+            <div class="row">
+              <div class="k">{{ r.label }}</div>
+              <div class="v">
+                @if (r.source; as s) {
+                  <button class="src" type="button" [appSource]="s">{{ r.text }}<i class="ph-duotone ph-file-magnifying-glass"></i></button>
+                } @else if (r.text) {
+                  <span [class.pend]="r.pending">{{ r.text }}</span>
+                }
+                @if (r.tag; as t) { <span class="tag {{ t.cssClass }}">{{ t.text }}</span> }
+                @for (n of r.notes; track $index) { <div class="note">{{ n }}</div> }
+              </div>
+            </div>
+          } @empty {
+            @if (!state().inProgress && review()?.selection) {
+              <p class="pend">Sem extração concluída da planilha vigente. Valores só aparecem depois da extração.</p>
+            }
+          }
+          @if (initialLoadNote(); as n) { <p class="note" style="margin-top: var(--space-3)">{{ n }}</p> }
+          @if (review()?.findings?.length) {
+            <details style="margin-top: var(--space-3)">
+              <summary class="note">Ocorrências da extração ({{ review()!.findings.length }})</summary>
+              <table class="table">
+                <thead><tr><th>Tipo</th><th>Aba</th><th>Célula</th><th>Detalhe</th></tr></thead>
+                <tbody>
+                  @for (x of review()!.findings; track $index) {
+                    <tr><td>{{ f.findingKindLabel(x.kind) }}</td><td>{{ x.sheet }}</td><td>{{ x.cell }}</td><td>{{ x.detail }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </details>
+          }
+          @if (review()?.selection && !state().inProgress && !changed()) {
+            <div style="margin-top: var(--space-4)">
+              <button class="btn btn-secondary" type="button" (click)="extract(!!review()?.extraction?.isCurrent)">
+                <i class="ph-duotone ph-arrows-clockwise"></i>{{ review()?.extraction ? 'Extrair novamente' : 'Extrair a planilha vigente' }}
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    } @else {
+      <p class="pend">Nenhuma planilha de custo encontrada na seção de estudo de custo desta oportunidade.</p>
+      @if (error(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+    }
+  } @else if (error(); as e) {
+    <p class="erro" role="alert">{{ e }}</p>
+  } @else {
+    <p class="pend">Carregando…</p>
+  }
+</main>
+}

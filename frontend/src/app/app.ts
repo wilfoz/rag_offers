@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Cabecalho } from './layout/cabecalho';
-import { PainelOrigem } from './origem/painel-origem';
+import { Header } from './core/layout/header';
+import { SourcePanel } from './core/source-panel/source-panel';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Cabecalho, PainelOrigem],
+  imports: [RouterOutlet, Header, SourcePanel],
   template: `
-    <app-cabecalho />
+    <app-header />
     <router-outlet />
-    <app-painel-origem />
+    <app-source-panel />
   `,
 })
 export class App {}
