@@ -19,9 +19,9 @@ Agente especialista em ofertas e orçamentos de construção de linhas de transm
 | `.claude/skills/` | Skills de fontes oficiais; origem em `.claude/skills/FONTES.md` |
 | `templates/` | Templates de proposta (`20XX-XXX-LT-CLIENTE-PROJETO-PT-R0.docx`, `...-PC-R0.docx`) e Controle de Ofertas (`FI.BRA.GER-06.01B - CONTROLE DE OFERTAS - *.xlsx`) |
 | `Prototipagem/` | Protótipo das telas e sistema de design Broadsheet; referência visual da aplicação, não alterar |
-| `backend/` | API NestJS (ESM) e processo trabalhador; migrações SQL em `backend/migrations/` |
-| `frontend/` | Aplicação Angular; `src/styles/broadsheet.css` é cópia gerada da folha do protótipo |
-| `packages/planilhas/` | Biblioteca de planilhas: `src/lib` copiada do `lt-ofertas-dashboard`, sem edição (origem em `ORIGEM.md`); `src/extracao` é a extração nova, pelo mapa `mapas/calculo-lt.json` |
+| `backend/` | API NestJS (ESM) e processo trabalhador, em camadas por módulo (`src/modules/<módulo>/{domain,application,infrastructure,presentation}`); migrações SQL em `backend/migrations/` |
+| `frontend/` | Aplicação Angular (`src/app/{core,features,shared}`); `src/styles/broadsheet.css` é cópia gerada da folha do protótipo |
+| `packages/spreadsheets/` | Biblioteca de planilhas: `src/lib` copiada do `lt-ofertas-dashboard`, sem edição (origem em `ORIGEM.md`); `src/extraction` é a extração nova, pelo mapa `maps/calculo-lt.json` |
 | `data/` | Cópia local das propostas (`data/propostas`, montada somente leitura) e arquivos gerados; fora do git |
 
 Propostas (somente leitura): `G:\.shortcut-targets-by-id\1ChVJIaInitLfD6fJfUcG-UM2FMiCySeO\BRA-2026`.
@@ -51,6 +51,12 @@ Comandos: `/opsx:propose`, `/opsx:apply`, `/opsx:archive`, disponíveis depois d
 - **Arquivos gerados** vão para a pasta de destino escolhida pelo usuário, sem sobrescrever.
 - **DWG** fora da análise. Descargas atmosféricas fora do escopo climático.
 - **Idioma:** responder em português; oferecer tradução para o espanhol quando pedido. As planilhas e as fichas FI.ELN.GEN estão em espanhol.
+
+## Código
+
+- **Código em inglês**, no padrão de mercado: identificadores, nomes de arquivo e de pasta, tabelas e colunas do banco, rotas e JSON da API (camelCase), chaves do mapa de extração e valores enumerados. Comentários, especificações, mudanças OpenSpec, documentação, mensagens de erro e textos da interface ficam em português. Dados não se traduzem: rótulos da planilha (espanhol), situações do Controle de Ofertas, nomes de abas da lista oficial, campos do `base.json` e nomes das pastas de propostas.
+- **Clean architecture no backend:** `domain` (entidades e regras puras, sem NestJS, `pg` ou sistema de arquivos), `application` (casos de uso e portas), `infrastructure` (repositórios PostgreSQL, leitor de planilha, sistema de arquivos) e `presentation` (controllers e DTOs). Casos de uso dependem de portas; a ligação fica no `*.module.ts`. Regras de domínio têm testes sem banco.
+- Convenções e glossário em `openspec/changes/archive/*-refactor-english-clean-architecture/design.md`.
 
 ## Stack
 

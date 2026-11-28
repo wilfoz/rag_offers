@@ -4,13 +4,13 @@
   "private": true,
   "description": "Agente de apoio a ofertas e orçamentos de construção de linhas de transmissão",
   "workspaces": [
-    "packages/planilhas",
+    "packages/spreadsheets",
     "backend",
     "frontend"
   ],
   "scripts": {
-    "build": "npm run build -w @rag-ofertas/planilhas && npm run build -w backend && npm run build -w frontend",
-    "test": "npm test -w @rag-ofertas/planilhas && npm test -w backend && npm test -w frontend",
+    "build": "npm run build -w @rag-ofertas/spreadsheets && npm run build -w backend && npm run build -w frontend",
+    "test": "npm test -w @rag-ofertas/spreadsheets && npm test -w backend && npm test -w frontend",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "spec:validate": "openspec validate --all"
   },

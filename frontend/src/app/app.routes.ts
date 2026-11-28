@@ -1,29 +1,30 @@
 import { inject } from '@angular/core';
 import { type CanActivateFn, Router, type Routes } from '@angular/router';
-import { PAGINAS } from './layout/paginas';
-import { OportunidadePage } from './paginas/oportunidade';
-import { OportunidadesPage } from './paginas/oportunidades';
-import { PlanilhaVigentePage } from './paginas/planilha-vigente';
-import { VisaoGeral } from './paginas/visao-geral';
+import { PAGES } from './core/layout/pages';
+import { CostWorkbookPage } from './features/cost-workbook/cost-workbook-page';
+import { OpportunitiesPage } from './features/opportunities/opportunities-page';
+import { OpportunityPage } from './features/opportunity/opportunity-page';
+import { Overview } from './features/opportunity/overview';
 
 /** Página ainda não disponível: volta para a oportunidade. */
-const paginaDisponivel: CanActivateFn = (rota) => {
-  const id = rota.paramMap.get('pagina');
-  const ok = inject(PAGINAS).some((p) => p.id === id && p.disponivel);
-  return ok || inject(Router).createUrlTree(['/oportunidades', rota.parent?.paramMap.get('id')]);
+const pageAvailable: CanActivateFn = (route) => {
+  const id = route.paramMap.get('page');
+  const ok = inject(PAGES).some((p) => p.id === id && p.available);
+  return ok || inject(Router).createUrlTree(['/opportunities', route.parent?.paramMap.get('id')]);
 };
 
 export const routes: Routes = [
-  { path: '', component: OportunidadesPage, title: 'Oportunidades · RAG-Ofertas' },
+  { path: '', pathMatch: 'full', redirectTo: 'opportunities' },
+  { path: 'opportunities', component: OpportunitiesPage, title: 'Oportunidades · RAG-Ofertas' },
   {
-    path: 'oportunidades/:id',
-    component: OportunidadePage,
+    path: 'opportunities/:id',
+    component: OpportunityPage,
     children: [
-      { path: '', component: VisaoGeral, title: 'Oportunidade · RAG-Ofertas' },
-      { path: 'planilha-vigente', component: PlanilhaVigentePage, title: 'Planilha vigente · RAG-Ofertas' },
+      { path: '', component: Overview, title: 'Oportunidade · RAG-Ofertas' },
+      { path: 'cost-workbook', component: CostWorkbookPage, title: 'Planilha vigente · RAG-Ofertas' },
       // Projeto, Dashboard, Cotações e Consulta: cada mudança registra o seu componente aqui.
-      { path: ':pagina', canActivate: [paginaDisponivel], children: [] },
+      { path: ':page', canActivate: [pageAvailable], children: [] },
     ],
   },
-  { path: '**', redirectTo: '' },
+  { path: '**', redirectTo: 'opportunities' },
 ];

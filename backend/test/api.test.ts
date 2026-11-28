@@ -1,92 +1,89 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { configurarApp } from '../src/app.js';
-import { AppModule } from '../src/app.module.js';
-import { CONFIG, lerConfig } from '../src/config.js';
-import type { Db } from '../src/db/db.js';
-import { bancoLimpo, semBanco, URL_TESTE } from './banco.js';
+import { configureHttpApp } from '../src/http-app.js';
+import { RunInventory } from '../src/modules/inventory/application/run-inventory.use-case.js';
+import { createTestModule, noDatabase, resetTestDatabase } from './support/test-app.js';
 
-describe.skipIf(semBanco)('rotas da API', () => {
+describe.skipIf(noDatabase)('rotas da API', () => {
   let app: INestApplication;
-  let db: Db;
-  let raiz: string;
+  let root: string;
 
   beforeAll(async () => {
-    db = await bancoLimpo();
-    await db.onModuleDestroy();
-    const mod = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(CONFIG).useValue(lerConfig({ DATABASE_URL: URL_TESTE }))
-      .compile();
-    app = configurarApp(mod.createNestApplication());
+    await resetTestDatabase();
+    const { module } = await createTestModule();
+    app = configureHttpApp(module.createNestApplication());
     await app.init();
-    raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'rag-api-'));
-    fs.mkdirSync(path.join(raiz, '2026-050 - LT - ENGIE - Asa Branca', '1- Documentos do Cliente'), { recursive: true });
-    fs.writeFileSync(path.join(raiz, '2026-050 - LT - ENGIE - Asa Branca', '1- Documentos do Cliente', 'ET.pdf'), 'pdf');
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'rag-api-'));
+    fs.mkdirSync(path.join(root, '2026-050 - LT - ENGIE - Asa Branca', '1- Documentos do Cliente'), { recursive: true });
+    fs.writeFileSync(path.join(root, '2026-050 - LT - ENGIE - Asa Branca', '1- Documentos do Cliente', 'ET.pdf'), 'pdf');
   });
 
   afterAll(async () => {
     await app?.close();
-    if (raiz) fs.rmSync(raiz, { recursive: true, force: true });
+    if (root) fs.rmSync(root, { recursive: true, force: true });
   });
 
-  it('POST /api/pastas recusa caminho inexistente com o motivo', async () => {
-    const r = await request(app.getHttpServer()).post('/api/pastas').send({ caminho: path.join(raiz, 'nada') });
+  it('GET /api/health', async () => {
+    expect((await request(app.getHttpServer()).get('/api/health')).body).toEqual({ ok: true });
+  });
+
+  it('POST /api/root-folders recusa caminho inexistente com o motivo', async () => {
+    const r = await request(app.getHttpServer()).post('/api/root-folders').send({ path: path.join(root, 'nada') });
     expect(r.status).toBe(400);
     expect(r.body.message).toMatch(/não existe/);
   });
 
-  it('POST /api/pastas valida o corpo', async () => {
-    const r = await request(app.getHttpServer()).post('/api/pastas').send({});
-    expect(r.status).toBe(400);
+  it('POST /api/root-folders valida o corpo', async () => {
+    expect((await request(app.getHttpServer()).post('/api/root-folders').send({})).status).toBe(400);
   });
 
   it('registra, inventaria e lista; abre o arquivo original', async () => {
     const srv = app.getHttpServer();
-    const reg = await request(srv).post('/api/pastas').send({ caminho: raiz });
+    const reg = await request(srv).post('/api/root-folders').send({ path: root });
     expect(reg.status).toBe(201);
-    expect(reg.body.tarefa.tipo).toBe('inventariar_pasta');
+    expect(reg.body.task.type).toBe('inventory_root_folder');
     // Executa o inventário como o trabalhador faria.
-    const { InventarioService } = await import('../src/inventario/inventario.service.js');
-    await app.get(InventarioService).executar(reg.body.pasta.id, reg.body.tarefa.id);
+    await app.get(RunInventory).execute(reg.body.rootFolder.id, reg.body.task.id);
 
-    const ops = await request(srv).get('/api/oportunidades');
+    const ops = await request(srv).get('/api/opportunities');
     expect(ops.status).toBe(200);
     expect(ops.body).toHaveLength(1);
-    expect(ops.body[0]).toMatchObject({ codigo: '2026-050', cliente: 'ENGIE', arquivos: 1 });
+    expect(ops.body[0]).toMatchObject({ code: '2026-050', client: 'ENGIE', files: 1, analysisStatus: 'not_analyzed' });
 
-    const arqs = await request(srv).get(`/api/oportunidades/${ops.body[0].id}/arquivos`);
-    expect(arqs.body[0]).toMatchObject({ nome: 'ET.pdf', secao: 'Documentos do Cliente', estado: 'novo' });
+    const files = await request(srv).get(`/api/opportunities/${ops.body[0].id}/files`);
+    expect(files.body[0]).toMatchObject({ name: 'ET.pdf', section: 'Documentos do Cliente', state: 'new', analysisStatus: 'pending' });
 
-    const conteudo = await request(srv).get(`/api/arquivos/${arqs.body[0].id}/conteudo`);
-    expect(conteudo.status).toBe(200);
-    expect(conteudo.headers['content-type']).toBe('application/pdf');
-    expect(conteudo.body.toString()).toBe('pdf');
+    const content = await request(srv).get(`/api/files/${files.body[0].id}/content`);
+    expect(content.status).toBe(200);
+    expect(content.headers['content-type']).toBe('application/pdf');
+    expect(content.body.toString()).toBe('pdf');
 
-    const pastas = await request(srv).get('/api/pastas');
-    expect(pastas.body[0]).toMatchObject({ caminho: raiz, oportunidades: 1 });
-    expect(pastas.body[0].ultimo_inventario).toMatchObject({ novos: 1, encaminhados: 1 });
+    const folders = await request(srv).get('/api/root-folders');
+    expect(folders.body[0]).toMatchObject({ path: root, opportunities: 1, lastTask: { type: 'inventory_root_folder' } });
+    expect(folders.body[0].lastInventory).toMatchObject({ added: 1, queued: 1 });
+    expect((await request(srv).get(`/api/tasks/${reg.body.task.id}`)).body).toMatchObject({ type: 'inventory_root_folder' });
   });
 
-  it('PUT vigente valida o corpo e o arquivo', async () => {
+  it('PUT cost-study/selection valida o corpo e o arquivo', async () => {
     const srv = app.getHttpServer();
-    const op = (await request(srv).get('/api/oportunidades')).body[0];
-    const arq = (await request(srv).get(`/api/oportunidades/${op.id}/arquivos`)).body[0];
-    const invalido = await request(srv).put(`/api/oportunidades/${op.id}/estudo-custo/vigente`).send({ escopo: '', vigente: { arquivoId: 'x' } });
-    expect(invalido.status).toBe(400);
-    const naoCusto = await request(srv).put(`/api/oportunidades/${op.id}/estudo-custo/vigente`).send({ escopo: '', vigente: { arquivoId: arq.id, reidi: null } });
-    expect(naoCusto.status).toBe(400);
-    expect(naoCusto.body.message).toMatch(/não é uma planilha de custo/);
+    const op = (await request(srv).get('/api/opportunities')).body[0];
+    const f = (await request(srv).get(`/api/opportunities/${op.id}/files`)).body[0];
+    const invalid = await request(srv).put(`/api/opportunities/${op.id}/cost-study/selection`).send({ scope: '', current: { fileId: 'x' } });
+    expect(invalid.status).toBe(400);
+    const notCost = await request(srv).put(`/api/opportunities/${op.id}/cost-study/selection`).send({ scope: '', current: { fileId: f.id, reidi: null } });
+    expect(notCost.status).toBe(400);
+    expect(notCost.body.message).toMatch(/não é uma planilha de custo/);
   });
 
   it('rotas com identificador inexistente devolvem 404', async () => {
     const srv = app.getHttpServer();
-    expect((await request(srv).get('/api/oportunidades/999999')).status).toBe(404);
-    expect((await request(srv).get('/api/arquivos/abc/conteudo')).status).toBe(404);
-    expect((await request(srv).post('/api/pastas/999999/inventarios')).status).toBe(404);
+    expect((await request(srv).get('/api/opportunities/999999')).status).toBe(404);
+    expect((await request(srv).get('/api/files/abc/content')).status).toBe(404);
+    expect((await request(srv).post('/api/root-folders/999999/inventories')).status).toBe(404);
+    expect((await request(srv).get('/api/tasks/999999')).status).toBe(404);
   });
 });

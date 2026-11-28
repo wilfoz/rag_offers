@@ -4,8 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "broadsheet:conferir": "node tools/broadsheet.mjs --conferir",
-    "build": "node tools/broadsheet.mjs --conferir && ng build",
+    "broadsheet:check": "node tools/broadsheet.mjs --check",
+    "build": "node tools/broadsheet.mjs --check && ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"

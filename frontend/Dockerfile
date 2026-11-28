@@ -1,7 +1,7 @@
 FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-COPY packages/planilhas/package.json packages/planilhas/
+COPY packages/spreadsheets/package.json packages/spreadsheets/
 COPY backend/package.json backend/
 COPY frontend/package.json frontend/
 RUN npm ci --workspace frontend --include-workspace-root=false
