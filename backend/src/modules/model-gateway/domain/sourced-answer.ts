@@ -19,6 +19,12 @@ export interface VerifiedAnswer {
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[“”"'‘’«»]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 
+/** O texto citado está no trecho (sem diferença de acento, caixa, aspas e espaços), com pelo menos 3 caracteres. */
+export function quoteMatches(passageText: string, quote: string): boolean {
+  const q = normalize(quote ?? '');
+  return q.length >= 3 && normalize(passageText).includes(q);
+}
+
 /**
  * Confere as citações do modelo contra os trechos. Resposta sem nenhuma citação válida é tratada como
  * informação não encontrada: o sistema nunca entrega resposta sem fonte.

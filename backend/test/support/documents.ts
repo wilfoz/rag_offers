@@ -68,13 +68,17 @@ export function bagOfWords(text: string, dimension = 1536): number[] {
  * Camada de modelos falsa: embeddings por saco de palavras e respostas roteirizadas — `answer` recebe a pergunta e
  * os trechos e devolve a resposta "do modelo", que passa pela mesma conferência de citações da camada real.
  */
-export function fakeGateway(answer: (question: string, passages: Passage[]) => { found: boolean; answer: string; citations: { passage: number; quote: string }[] }) {
+export function fakeGateway(
+  answer: (question: string, passages: Passage[]) => { found: boolean; answer: string; citations: { passage: number; quote: string }[] },
+  tasks: Record<string, (input: { system: string; prompt: string }) => unknown> = {},
+) {
   const calls = { embed: 0, answer: 0, classify: 0 };
   let model = 'fake-embedding';
   const gateway: ModelGateway & { calls: typeof calls; setModel(m: string): void } = {
     calls,
     setModel(m) { model = m; },
-    async structured<T>(task: string) {
+    async structured<T>(task: string, input: { system: string; prompt: string }) {
+      if (tasks[task]) return tasks[task](input) as T;
       calls.classify++;
       if (task === 'classify_document') return { kind: 'internal', subtype: null, reason: 'teste' } as T;
       throw new Error(`tarefa ${task} não roteirizada`);

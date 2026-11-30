@@ -43,7 +43,7 @@ const SUBTYPE_RULES: [RegExp, DocumentSubtype][] = [
   [/termo de referencia|terminos de referencia|(^|[^a-z])tdr([^a-z]|$)/, 'terms_of_reference'],
   [/matriz de riscos?|matriz de responsabilidade/, 'risk_matrix'],
   [/minuta( de)? contrato|minuta|draft contract/, 'draft_contract'],
-  [/especificac(ao|oes) tecnicas?|especificacion(es)? tecnicas?|(^|[^a-z])et[-_ ]/, 'technical_specification'],
+  [/especificac(ao|oes) tecnicas?|especificacion(es)? tecnicas?|(^|[\s(])et[\s._]|^et$/, 'technical_specification'],
   [/proposta tecnica|propuesta tecnica|[-_ ]pt[-_ ]r?\d|[-_]pt[-_. ]/, 'technical_proposal'],
   [/proposta comercial|propuesta comercial|[-_ ]pc[-_ ]r?\d|[-_]pc[-_. ]/, 'commercial_proposal'],
   [/cotac|orcamento|cotizacion|quotation|presupuesto/, 'quotation'],
@@ -51,7 +51,7 @@ const SUBTYPE_RULES: [RegExp, DocumentSubtype][] = [
   [/lista de materia|bill of materials|(^|[^a-z])lm[-_ ]/, 'bill_of_materials'],
   [/edital|aviso de licitac/, 'tender_notice'],
   [/memorial descritivo|memoria descriptiva/, 'descriptive_memorial'],
-  [/kmz|kml|tracado|diretriz/, 'route'],
+  [/kmz|kml|tracado|diretriz (da|do) (lt|linha|tracado)/, 'route'],
   [/planta|perfil|desenho|croqui|plano/, 'drawing'],
   [/ficha (de )?projeto|ficha projeto/, 'project_sheet'],
   [/(^|[^a-z])ata( de reuniao)?([^a-z]|$)|minuta de reuniao/, 'meeting_minutes'],
@@ -61,9 +61,10 @@ const SUBTYPE_RULES: [RegExp, DocumentSubtype][] = [
   [/topograf|sondage|geotec/, 'survey'],
 ];
 
-/** Subtipo pelo nome do arquivo e, na falta, pelo título (início do texto). */
-export function subtypeOf(name: string, title = ''): DocumentSubtype | null {
-  for (const text of [fold(name), fold(title).slice(0, 400)]) {
+/** Subtipo pelo nome do arquivo e, na falta, pelo título (início do texto) e pelas pastas, da mais interna para a externa. */
+export function subtypeOf(name: string, title = '', folders: string[] = []): DocumentSubtype | null {
+  const stripped = [...folders].reverse().map((f) => fold(f).replace(/^\s*\d+(?:\.\d+)*\s*(?:-\s*)?/, '').trim());
+  for (const text of [fold(name), fold(title).slice(0, 400), ...stripped]) {
     if (!text) continue;
     const hit = SUBTYPE_RULES.find(([re]) => re.test(text));
     if (hit) return hit[1];
@@ -74,8 +75,8 @@ export function subtypeOf(name: string, title = ''): DocumentSubtype | null {
 export interface RuleClassification { kind: DocumentKind | null; subtype: DocumentSubtype | null }
 
 /** Classificação pela regra: seção e nome. `kind` nulo quando a seção não decide (o modelo decide pelo conteúdo). */
-export function classifyByRule(input: { section: string | null; name: string; title?: string }): RuleClassification {
-  const subtype = subtypeOf(input.name, input.title);
+export function classifyByRule(input: { section: string | null; name: string; title?: string; folders?: string[] }): RuleClassification {
+  const subtype = subtypeOf(input.name, input.title, input.folders);
   let kind = kindFromSection(input.section);
   // Sem seção conhecida, alguns subtipos bastam para o tipo.
   if (!kind && subtype) {

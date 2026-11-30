@@ -25,6 +25,7 @@ interface SectionRow { section: string; total: number; added: number; changed: n
             <p class="lead">A página do projeto ainda não está disponível nesta versão. Abaixo, o que o inventário encontrou na pasta da oportunidade.</p>
           </div>
           <div class="actions">
+            <a class="btn btn-secondary" [routerLink]="['rfp']"><i class="ph-duotone ph-list-checks"></i>Análise do RFP</a>
             <a class="btn btn-primary" [routerLink]="['cost-workbook']"><i class="ph-duotone ph-file-xls"></i>Planilha vigente</a>
           </div>
         </div>

@@ -16,6 +16,54 @@ const decodeEntities = (s: string) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g
   .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
 const stripTags = (html: string) => decodeEntities(html.replace(/<br\s*\/?>/g, '\n').replace(/<\/(p|li|tr|h\d)>/g, '\n').replace(/<\/t[dh]>/g, ' | ').replace(/<[^>]+>/g, ''));
 
+const HEADING_MARK = '\u0001';
+const CLAUSE_WORD = /^cl[aá]usula\s+(\d+(?:\.\d+)*|[ivxlc]+)\b/i;
+const CLAUSE_NUMBER = /^(\d{1,2}(?:\.\d{1,3}){1,5})\.?\s*[-–—)]?\s+\S/;
+const CLAUSE_TITLE = /^(\d{1,2})\s*[.)\-–—]\s+[A-ZÀ-Ú]{3,}/;
+/** Linha do sumário: rótulo da cláusula com o número da página no fim. */
+const TOC_LINE = /\s\.*\s*\d{1,3}$/;
+
+/** Número da cláusula no início da linha ("CLÁUSULA 3 – PRAZO", "15.1.4.1. A compensação…", "5. PRAZO"); null fora de cláusula. */
+export function clauseAt(line: string): string | null {
+  const m = CLAUSE_WORD.exec(line) ?? CLAUSE_NUMBER.exec(line) ?? CLAUSE_TITLE.exec(line);
+  return m ? m[1] : null;
+}
+
+/**
+ * Seções de um DOCX: cada título (estilo de título do Word) ou cada cláusula numerada abre uma seção, para a
+ * fonte apontar a cláusula. Linhas do sumário não abrem seção. O texto antes da primeira seção é o início do documento.
+ */
+export function docxUnits(html: string): TextUnit[] {
+  const marked = html.replace(/<h[1-6][^>]*>/g, `$&${HEADING_MARK}`);
+  const lines = stripTags(marked).split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim());
+  const units: TextUnit[] = [];
+  let cur: { section: string | null; locator: string; lines: string[] } = { section: null, locator: 'início do documento', lines: [] };
+  const flush = () => {
+    const text = cur.lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (text) units.push({ text, section: cur.section, locator: cur.locator });
+  };
+  for (const raw of lines) {
+    const heading = raw.startsWith(HEADING_MARK);
+    const line = raw.replace(HEADING_MARK, '').trim();
+    if (!line) { cur.lines.push(''); continue; }
+    // Seção nova até o segundo nível ("15.1"); subcláusulas mais fundas (15.1.4.1) ficam dentro dela.
+    const found = heading ? null : clauseAt(line);
+    const clause = found && found.split('.').length <= 2 ? found : null;
+    if (heading) {
+      flush();
+      cur = { section: line, locator: `seção "${line.slice(0, 120)}"`, lines: [line] };
+    } else if (clause && !TOC_LINE.test(line)) {
+      flush();
+      const label = /^cl[aá]usula/i.test(line) ? line.slice(0, 120) : `cláusula ${clause}`;
+      cur = { section: line.slice(0, 120), locator: label, lines: [line] };
+    } else {
+      cur.lines.push(line);
+    }
+  }
+  flush();
+  return units;
+}
+
 export interface ExtractorLimits { ocrMaxPages: number; ocrBudgetMs: number; sheetMaxRows: number }
 
 @Injectable()
@@ -82,16 +130,7 @@ export class DefaultTextExtractor implements TextExtractor {
 
   private async docx(bytes: Uint8Array): Promise<ExtractedContent> {
     const { value: html } = await mammoth.convertToHtml({ buffer: Buffer.from(bytes) });
-    const units: TextUnit[] = [];
-    // Cada título abre uma seção; o texto antes do primeiro título fica como "início do documento".
-    const parts = html.split(/(?=<h[1-6][^>]*>)/);
-    for (const part of parts) {
-      const heading = /^<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/.exec(part);
-      const section = heading ? stripTags(heading[1]).replace(/\s+/g, ' ').trim() : null;
-      const text = stripTags(part).replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim();
-      if (!text) continue;
-      units.push({ text, section, locator: section ? `seção "${section.slice(0, 120)}"` : 'início do documento' });
-    }
+    const units = docxUnits(html);
     return { units, pages: null, textStatus: units.length ? 'text' : 'no_text', detail: units.length ? null : 'documento sem texto', title: units[0]?.text.slice(0, 400) ?? '', route: null };
   }
 
