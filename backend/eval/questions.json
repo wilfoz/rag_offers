@@ -1,0 +1,21 @@
+{
+  "description": "Conjunto de perguntas da tarefa answer_with_sources para as oportunidades-piloto (add-document-ingestion, tarefa 5.1). Rascunho: a equipe preenche expectedTerms e expectedDocument com a resposta conhecida e marca validated = true. Só as validadas entram no acerto; a presença de citação é medida em todas.",
+  "fields": {
+    "expectedTerms": "termos que a resposta certa contém, por exemplo [\"18 meses\"]",
+    "expectedDocument": "nome do arquivo que deve ser citado, ou null",
+    "expectNotFound": "true quando a resposta certa é 'informação não encontrada'",
+    "validated": "true depois de conferida pela equipe"
+  },
+  "questions": [
+    { "id": "engie-01", "opportunity": "2026-050 - LT - ENGIE - Asa Branca", "question": "Qual o prazo de execução das obras exigido pelo cliente?", "expectedTerms": [], "expectedDocument": null, "expectNotFound": false, "validated": false },
+    { "id": "engie-02", "opportunity": "2026-050 - LT - ENGIE - Asa Branca", "question": "Quais são os trechos da LT e as extensões informadas pelo cliente?", "expectedTerms": [], "expectedDocument": null, "expectNotFound": false, "validated": false },
+    { "id": "engie-03", "opportunity": "2026-050 - LT - ENGIE - Asa Branca", "question": "Como as cotações devem ser respondidas no portal do cliente?", "expectedTerms": [], "expectedDocument": null, "expectNotFound": false, "validated": false },
+    { "id": "engie-04", "opportunity": "2026-050 - LT - ENGIE - Asa Branca", "question": "Quais canteiros estão licenciados pelo IBAMA?", "expectedTerms": [], "expectedDocument": null, "expectNotFound": false, "validated": false },
+    { "id": "engie-05", "opportunity": "2026-050 - LT - ENGIE - Asa Branca", "question": "Qual a multa por atraso prevista na minuta de contrato?", "expectedTerms": [], "expectedDocument": null, "expectNotFound": false, "validated": false },
+    { "id": "engie-06", "opportunity": "2026-050 - LT - ENGIE - Asa Branca", "question": "Qual o preço global da proposta comercial entregue?", "expectedTerms": [], "expectedDocument": null, "expectNotFound": false, "validated": false },
+    { "id": "lote04-01", "opportunity": "004-2026", "question": "No Lote 04, quais são as linhas de 500 kV e os seus circuitos?", "expectedTerms": [], "expectedDocument": null, "expectNotFound": false, "validated": false },
+    { "id": "lote04-02", "opportunity": "004-2026", "question": "Qual o tipo de torre previsto na proposta técnica do Lote 04?", "expectedTerms": [], "expectedDocument": null, "expectNotFound": false, "validated": false },
+    { "id": "lote02-01", "opportunity": "004-2026", "question": "No Lote 02 (Axia), quais são as tensões das linhas e os seus circuitos?", "expectedTerms": [], "expectedDocument": null, "expectNotFound": false, "validated": false },
+    { "id": "lote02-02", "opportunity": "004-2026", "question": "Qual a extensão do traçado da LT 230 kV Rio das Éguas - Iaciara 2?", "expectedTerms": [], "expectedDocument": null, "expectNotFound": false, "validated": false }
+  ]
+}

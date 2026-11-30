@@ -12,18 +12,27 @@
     "worker": "node dist/worker.js",
     "migrate": "node dist/shared/database/migrate.js",
     "load-initial-base": "node dist/modules/cost-extraction/infrastructure/cli/load-initial-base.js",
+    "compare-providers": "node dist/modules/knowledge-search/infrastructure/cli/compare-providers.js",
     "test": "vitest run"
   },
   "dependencies": {
+    "@langchain/anthropic": "^1.6.6",
+    "@langchain/core": "^1.5.1",
+    "@langchain/google-genai": "^2.3.7",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
     "@rag-ofertas/spreadsheets": "0.1.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "fflate": "^0.8.3",
+    "mammoth": "^1.13.0",
+    "pdfjs-dist": "^6.5.438",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "yauzl": "^3.4.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@nestjs/testing": "^12.6.3",
@@ -32,6 +41,7 @@
     "@types/node": "^24.19.4",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^6.0.3",
+    "@types/yauzl": "^3.4.0",
     "supertest": "^7.3.2",
     "typescript": "~6.0.3",
     "unplugin-swc": "^2.0.0",

@@ -29,16 +29,19 @@ describe('Header', () => {
     expect(f.nativeElement.querySelectorAll('[data-page]').length).toBe(0);
   });
 
-  it('com oportunidade aberta, identifica-a e mostra as páginas ainda não disponíveis desabilitadas', async () => {
+  it('com oportunidade aberta, identifica-a, mostra as páginas ainda não disponíveis desabilitadas e a Consulta disponível', async () => {
     configure();
     TestBed.inject(CurrentOpportunity).value.set(OPPORTUNITY);
     const f = TestBed.createComponent(Header);
     await f.whenStable();
     const el = f.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid=identification]')!.textContent).toBe('2026-050 · LT · ENGIE · Asa Branca');
-    const items = [...el.querySelectorAll<HTMLButtonElement>('[data-page]')];
+    const items = [...el.querySelectorAll<HTMLElement>('[data-page]')];
     expect(items.map((i) => i.textContent!.trim())).toEqual(['Projeto', 'Dashboard', 'Cotações', 'Consulta']);
-    expect(items.every((i) => i.disabled)).toBe(true);
+    expect(items.slice(0, 3).every((i) => (i as HTMLButtonElement).disabled)).toBe(true);
+    // Consulta chegou com add-document-ingestion: é um link para a página da oportunidade.
+    expect(items[3].tagName).toBe('A');
+    expect(items[3].getAttribute('href')).toBe('/opportunities/5/query');
   });
 
   it('troca de página: abre a página da mesma oportunidade, destaca o item e lembra a escolha', async () => {

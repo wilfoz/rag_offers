@@ -11,7 +11,6 @@ Os documentos do cliente, de engenharia, de fornecedores e da ANEEL estão em PD
 - Eliminação da duplicidade entre `Documentos da Proposta` e `Proposta Entregue`.
 - Busca com citação de fonte, em português e espanhol.
 - Camada de modelos com LangChain: Anthropic, Gemini e um terceiro provedor, escolhidos por tarefa; embeddings do Gemini; registro local das chamadas.
-- Matriz de exigências e de riscos do RFP e comparação entre remessas.
 
 ## Capabilities
 
@@ -29,4 +28,4 @@ Nenhuma.
 
 - Depende de `add-foundation-and-inventory`.
 - Usa modelos de linguagem em nuvem (Anthropic, Gemini e um terceiro a definir), liberados para o desenvolvimento; não usa serviço de rastreamento em nuvem.
-- Alimenta a página do projeto, a montagem da proposta e o ranking de cotações.
+- Alimenta a página do projeto, a análise do RFP (`add-rfp-analysis`, separada desta mudança em 28/11/2026), a montagem da proposta e o ranking de cotações.

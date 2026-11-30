@@ -30,7 +30,7 @@ Requisitos: Docker Desktop e, para desenvolvimento e testes fora do Docker, Node
 5. Na oportunidade, abrir **Planilha vigente**, indicar a versão e usar **Confirmar e extrair**. A conferência da extração aparece na mesma tela.
 6. Carga inicial do `BASE/base.json`, uma única vez: ver `docs/extracao-planilha-custo.md`, seção 4.
 
-Rotas principais da API (em http://localhost:3000/api ou pelo frontend em /api): `GET|POST /root-folders`, `POST /root-folders/:id/inventories`, `GET /opportunities`, `GET /opportunities/:id/cost-study`, `PUT /opportunities/:id/cost-study/selection`, `GET|POST /opportunities/:id/extraction`, `POST /offer-control/imports` (sem corpo, importa o Controle de Ofertas mais recente de `templates/`), `GET /opportunities/:id/offer-control`, `GET /offer-control/unmatched`, `GET /files/:id/content`, `GET /tasks/:id`, `GET /health`.
+Rotas principais da API (em http://localhost:3000/api ou pelo frontend em /api): `GET|POST /root-folders`, `POST /root-folders/:id/inventories`, `GET /opportunities`, `GET /opportunities/:id/cost-study`, `PUT /opportunities/:id/cost-study/selection`, `GET|POST /opportunities/:id/extraction`, `POST /offer-control/imports` (sem corpo, importa o Controle de Ofertas mais recente de `templates/`), `GET /opportunities/:id/offer-control`, `GET /offer-control/unmatched`, `GET /files/:id/content`, `GET /opportunities/:id/documents`, `POST /knowledge/queries`, `GET /knowledge/filters`, `GET /model-gateway/tasks`, `GET /model-calls`, `POST /embedding-index/reindex`, `GET /tasks/:id`, `GET /health`.
 
 ## Desenvolvimento
 
