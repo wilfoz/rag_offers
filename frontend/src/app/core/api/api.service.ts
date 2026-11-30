@@ -6,6 +6,9 @@ import type {
   CostStudySelectionInput,
   EnqueueResult,
   ExtractionReview,
+  KnowledgeFilterOptions,
+  KnowledgeFilters,
+  KnowledgeQuery,
   Opportunity,
   OpportunityFile,
   OpportunityOfferControl,
@@ -13,6 +16,7 @@ import type {
   RequestExtractionResult,
   RootFolder,
   Task,
+  Translation,
 } from './api.types';
 
 /** Mensagem de erro da API para mostrar ao usuário. */
@@ -87,5 +91,20 @@ export class ApiService {
   /** Endereço do arquivo original, servido só para leitura. */
   fileContentUrl(fileId: string): string {
     return `/api/files/${fileId}/content`;
+  }
+
+  /** Opções dos filtros da Consulta: oportunidades com documentos, clientes, tipos e tensões. */
+  knowledgeFilters() {
+    return firstValueFrom(this.http.get<KnowledgeFilterOptions>('/api/knowledge/filters'));
+  }
+
+  /** Pergunta à base: resposta só com fonte; sem fonte, "informação não encontrada". */
+  ask(question: string, filters: KnowledgeFilters) {
+    return firstValueFrom(this.http.post<KnowledgeQuery>('/api/knowledge/queries', { question, filters }));
+  }
+
+  /** Tradução da resposta (os trechos citados ficam no idioma original). */
+  translateAnswer(id: string, target: 'es' | 'pt' = 'es') {
+    return firstValueFrom(this.http.post<Translation>(`/api/knowledge/queries/${id}/translation`, { target }));
   }
 }

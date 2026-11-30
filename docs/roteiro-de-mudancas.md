@@ -12,3 +12,5 @@ Ordem sugerida de implementação. Cada mudança está em `openspec/changes/<id>
 | 6 | `add-proposal-dashboard` | `proposal-dashboard` | 8 | 9 |
 | 7 | `add-proposal-assembly` | `proposal-assembly`, `opportunity-forms` | 12 | 19 |
 | 8 | `add-supplier-quote-ranking` | `supplier-quotes` | 7 | 10 |
+
+Em 28/11/2026 a análise do RFP saiu de `add-document-ingestion` para `add-rfp-analysis`, e o código das mudanças 1 a 3 passou para o inglês e para clean architecture (`refactor-english-clean-architecture`, arquivada).

@@ -1,6 +1,6 @@
 /** Banco de teste recriado do zero (esquema public) e migrado, e a aplicação montada sobre ele. Requer TEST_DATABASE_URL. */
 import pg from 'pg';
-import { Test, type TestingModule } from '@nestjs/testing';
+import { Test, type TestingModule, type TestingModuleBuilder } from '@nestjs/testing';
 import { AppModule } from '../../src/app.module.js';
 import { APP_CONFIG, readConfig } from '../../src/config/app-config.js';
 import { Database } from '../../src/shared/database/database.js';
@@ -32,10 +32,13 @@ export async function resetTestDatabase(): Promise<void> {
   }
 }
 
-/** Módulo da aplicação sobre o banco de teste; `env` completa as variáveis (por exemplo TEMPLATES_DIR). */
-export async function createTestModule(env: NodeJS.ProcessEnv = {}): Promise<{ module: TestingModule; db: Database }> {
-  const module = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(APP_CONFIG).useValue(readConfig({ DATABASE_URL: TEST_DATABASE_URL, ...env }))
+/**
+ * Módulo da aplicação sobre o banco de teste; `env` completa as variáveis (por exemplo TEMPLATES_DIR) e `override`
+ * troca provedores (por exemplo a camada de modelos por uma falsa).
+ */
+export async function createTestModule(env: NodeJS.ProcessEnv = {}, override: (b: TestingModuleBuilder) => TestingModuleBuilder = (b) => b): Promise<{ module: TestingModule; db: Database }> {
+  const module = await override(Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(APP_CONFIG).useValue(readConfig({ DATABASE_URL: TEST_DATABASE_URL, ...env })))
     .compile();
   await module.init();
   return { module, db: module.get(Database) };

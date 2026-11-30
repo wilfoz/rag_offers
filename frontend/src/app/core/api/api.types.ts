@@ -267,3 +267,61 @@ export interface OpportunityOfferControl {
     noRecord: boolean;
   }[];
 }
+
+// Consulta (add-document-ingestion)
+
+export type DocumentKind = 'client' | 'engineering' | 'supplier' | 'aneel' | 'proposal' | 'cost' | 'contract' | 'internal';
+
+export interface KnowledgeFilterOptions {
+  opportunities: { id: string; folder: string; client: string | null; code: string | null }[];
+  clients: string[];
+  kinds: { kind: DocumentKind; documents: number }[];
+  voltagesKv: number[];
+}
+
+export interface KnowledgeFilters {
+  opportunityIds?: string[];
+  clients?: string[];
+  kinds?: DocumentKind[];
+  voltagesKv?: number[];
+  from?: string | null;
+  to?: string | null;
+  currentOnly?: boolean;
+}
+
+export interface Citation {
+  number: number;
+  quote: string;
+  chunkId: string;
+  documentId: string;
+  documentName: string;
+  memberPath: string;
+  fileId: string;
+  filePath: string;
+  locator: string;
+  page: number | null;
+  section: string | null;
+  revision: string | null;
+  deliveryDate: string | null;
+  kind: DocumentKind;
+  opportunityId: string;
+  opportunityFolder: string;
+  client: string | null;
+  language: string | null;
+  isCurrent: boolean;
+}
+
+export interface KnowledgeQuery {
+  id: string;
+  question: string;
+  found: boolean;
+  answer: string;
+  citations: Citation[];
+  rejected: number;
+  passages: number;
+  translation: string | null;
+  message: string | null;
+  createdAt: string;
+}
+
+export interface Translation { id: string; target: 'es' | 'pt'; text: string }

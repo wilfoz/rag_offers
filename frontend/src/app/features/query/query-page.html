@@ -1,0 +1,77 @@
+<main class="pagina">
+  <div class="consulta">
+    <aside class="filtros" aria-label="Filtros da consulta">
+      <div>
+        <h1 class="titulo">Consulta</h1>
+        <p class="lead">Respostas sempre com arquivo, seção e revisão. Sem fonte, a resposta diz que não encontrou.</p>
+      </div>
+      @if (options(); as o) {
+        <div class="field"><label for="q-opportunity">Oportunidade</label>
+          <select class="input" id="q-opportunity" [ngModel]="form().opportunityId" (ngModelChange)="setFilter('opportunityId', $event)">
+            <option value="">Todas</option>
+            @for (x of o.opportunities; track x.id) { <option [value]="x.id">{{ x.folder }}</option> }
+          </select></div>
+        <div class="field"><label for="q-client">Cliente</label>
+          <select class="input" id="q-client" [ngModel]="form().client" (ngModelChange)="setFilter('client', $event)">
+            <option value="">Todos</option>
+            @for (c of o.clients; track c) { <option [value]="c">{{ c }}</option> }
+          </select></div>
+        <div class="field"><label for="q-kind">Tipo de documento</label>
+          <select class="input" id="q-kind" [ngModel]="form().kind" (ngModelChange)="setFilter('kind', $event)">
+            <option value="">Todos</option>
+            @for (k of o.kinds; track k.kind) { <option [value]="k.kind">{{ kindLabel[k.kind] }} ({{ k.documents }})</option> }
+          </select></div>
+        <div class="field"><label for="q-voltage">Tensão</label>
+          <select class="input" id="q-voltage" [ngModel]="form().voltageKv" (ngModelChange)="setFilter('voltageKv', $event)">
+            <option value="">Todas</option>
+            @for (v of o.voltagesKv; track v) { <option [value]="v">{{ v }} kV</option> }
+          </select></div>
+        <div class="field"><label for="q-period">Período</label>
+          <select class="input" id="q-period" [ngModel]="form().period" (ngModelChange)="setFilter('period', $event)">
+            @for (p of periods; track p[0]) { <option [value]="p[0]">{{ p[1] }}</option> }
+          </select></div>
+      }
+      <label class="check"><input type="checkbox" [ngModel]="form().currentOnly" (ngModelChange)="setFilter('currentOnly', $event)">Só revisões vigentes</label>
+    </aside>
+
+    <section class="conversa" aria-live="polite">
+      <div class="idioma">
+        <button class="btn btn-secondary" type="button" (click)="toggleLanguage()"><i class="ph-duotone ph-translate"></i>{{ languageLabel() }}</button>
+      </div>
+      @if (!messages().length) {
+        <p class="note">Pergunte sobre os documentos das oportunidades: prazos, exigências, especificações, cláusulas. A busca encontra também os documentos em espanhol.</p>
+      }
+      @for (m of messages(); track m.query.id) {
+        <article class="msg">
+          <div class="pergunta">{{ m.query.question }}</div>
+          @if (!m.query.found) {
+            <div class="tag tag-accent-2 nf"><i class="ph-duotone ph-question"></i>{{ language() === 'es' ? 'Información no encontrada en la base' : 'Informação não encontrada na base' }}</div>
+          } @else {
+            <p class="resposta">
+              @for (part of f.answerParts(answerOf(m)); track $index) {
+                @if (part.ref !== null && citation(m, part.ref); as c) {
+                  <button class="ref" type="button" [appSource]="f.citationSource(c)" [attr.aria-label]="'Origem ' + part.text">{{ part.text }}</button>
+                } @else { {{ part.text }} }
+              }
+            </p>
+            @if (m.translating) { <p class="note">Traduzindo…</p> }
+            @if (m.error; as e) { <p class="erro" role="alert">{{ e }}</p> }
+            @for (c of m.query.citations; track c.number) {
+              <blockquote class="trecho">“{{ c.quote }}”</blockquote>
+            }
+            <div class="cites">
+              @for (c of m.query.citations; track c.number) {
+                <button class="cite" type="button" [appSource]="f.citationSource(c)"><span class="n">[{{ c.number }}]</span><span>{{ f.citationLabel(c) }}</span></button>
+              }
+            </div>
+          }
+        </article>
+      }
+      @if (error(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+      <div class="envio">
+        <textarea class="input" aria-label="Pergunta" placeholder="Pergunte sobre documentos e propostas…" [ngModel]="draft()" (ngModelChange)="draft.set($event)" (keydown)="onKey($event)"></textarea>
+        <button class="btn btn-primary" type="button" (click)="send()" [disabled]="sending() || !draft().trim()"><i class="ph-duotone ph-paper-plane-tilt"></i>{{ sending() ? 'Buscando…' : 'Enviar' }}</button>
+      </div>
+    </section>
+  </div>
+</main>

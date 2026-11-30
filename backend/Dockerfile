@@ -13,6 +13,8 @@ RUN npm run build -w @rag-ofertas/spreadsheets && npm run build -w backend
 FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
+# Reconhecimento de texto dos PDFs digitalizados (add-document-ingestion): Poppler e Tesseract, português e espanhol.
+RUN apk add --no-cache poppler-utils tesseract-ocr tesseract-ocr-data-por tesseract-ocr-data-spa
 COPY package.json package-lock.json ./
 COPY packages/spreadsheets/package.json packages/spreadsheets/
 COPY backend/package.json backend/
