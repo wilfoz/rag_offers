@@ -325,3 +325,54 @@ export interface KnowledgeQuery {
 }
 
 export interface Translation { id: string; target: 'es' | 'pt'; text: string }
+
+// Análise do RFP (add-rfp-analysis)
+
+export type RequirementCategory = 'technical' | 'commercial' | 'contractual' | 'hse';
+export type Compliance = 'complies' | 'deviation' | 'to_clarify';
+export type RiskResponsible = 'contractor' | 'client' | 'shared' | 'not_defined';
+
+export interface RfpCandidate {
+  id: string; fileId: string; memberPath: string; name: string; path: string; folders: string[]; subtype: string | null; extension: string;
+  revision: string | null; deliveryDate: string | null; pages: number | null; chunkCount: number; language: string | null; defaultSelected: boolean;
+}
+
+export interface WorkbookFact { id: string; label: string; value: string; sheet: string; cell: string | null }
+
+interface RfpSource {
+  id: string; position: number; documentId: string | null; fileId: string | null; memberPath: string; documentName: string; chunkId: string | null;
+  locator: string; quote: string; filePath: string | null; revision: string | null; deliveryDate: string | null;
+}
+
+export interface RfpRequirement extends RfpSource {
+  category: RequirementCategory; text: string; compliance: Compliance; complianceOrigin: 'suggested' | 'confirmed';
+  suggestedCompliance: Compliance | null; justification: string | null; workbookFacts: WorkbookFact[]; confirmedAt: string | null; note: string | null;
+}
+
+export interface RfpRisk extends RfpSource { text: string; responsible: RiskResponsible; limit: string | null }
+
+export interface RfpAnalysis {
+  id: string; opportunityId: string; scope: string; documentIds: string[]; costExtractionId: string | null; taskId: string | null;
+  status: 'pending' | 'running' | 'completed' | 'failed'; requirements: number; risks: number; discarded: number;
+  progress: { step?: string; document?: number; documents?: number; name?: string; assessed?: number; requirements?: number; errors?: string[] };
+  createdAt: string; startedAt: string | null; finishedAt: string | null; error: string | null;
+}
+
+export interface RfpAnalysisView {
+  analysis: RfpAnalysis | null;
+  costWorkbook: { fileId: string | null; fileName: string; path: string | null; revision: string | null } | null;
+  requirements: RfpRequirement[]; risks: RfpRisk[]; questions: RfpRequirement[];
+  summary: { byCategory: Record<RequirementCategory, number>; byCompliance: Record<Compliance, number>; pendingConfirmation: number; unboundedContractorRisks: number } | null;
+}
+
+export interface DeliveryDocumentRef {
+  id: string; familyKey: string; name: string; deliveryDate: string | null; revision: string | null; hash: string | null; removed: boolean;
+  fileId: string; path: string; memberPath: string;
+}
+
+export interface ChangedPassage { key: string; locator: string; before: string; after: string; effect: string | null }
+
+export interface DeliveryComparisonView {
+  from: string; to: string; added: DeliveryDocumentRef[]; removed: DeliveryDocumentRef[];
+  changed: { before: DeliveryDocumentRef; after: DeliveryDocumentRef; passages: ChangedPassage[]; truncated: boolean; note: string | null }[];
+}

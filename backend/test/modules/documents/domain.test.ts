@@ -35,6 +35,18 @@ describe('classificação', () => {
     expect(subtypeOf('2026-050-LT-ENGIE-ASABRANCA-PC-R0.docx')).toBe('commercial_proposal');
   });
 
+  it('códigos de desenho com -ET- não são especificação técnica; a pasta "ET" é', () => {
+    expect(subtypeOf('ABLT-GELT-ET-M-ESDE-0139-00.PDF')).toBeNull();
+    expect(subtypeOf('ET Construção de LT.pdf')).toBe('technical_specification');
+    expect(subtypeOf('Anexo_2-05_Lote_05.pdf', '', ['02 - 06.04.2026', '1 - ET'])).toBe('technical_specification');
+    expect(subtypeOf('ABLT-0005-01.pdf', '', ['11 - Situação', '5. PLANTA E PERFIL'])).toBe('drawing');
+  });
+
+  it('"Diretrizes" de requisitos não são traçado; a diretriz da LT é', () => {
+    expect(subtypeOf('Capítulo I - Diretrizes de Planejamento e Controle.pdf')).toBeNull();
+    expect(subtypeOf('Diretriz da LT 500 kV.kmz')).toBe('route');
+  });
+
   it('sem seção conhecida, alguns subtipos bastam para o tipo', () => {
     expect(classifyByRule({ section: null, name: 'Minuta de Contrato.pdf' }).kind).toBe('contract');
     expect(classifyByRule({ section: null, name: 'arquivo.pdf' }).kind).toBeNull();
@@ -44,10 +56,10 @@ describe('classificação', () => {
 describe('caminho efetivo', () => {
   it('estudo de leilão: a seção é a de dentro do lote', () => {
     expect(effectivePath('4 - Estudo de Custo/Lote 04/4 - Documentos da Proposta/4.1 - 18.09.2026 R0/x.pdf', 'auction_study'))
-      .toEqual({ section: 'Documentos da Proposta', lot: 'Lote 04' });
+      .toEqual({ section: 'Documentos da Proposta', lot: 'Lote 04', folders: ['4.1 - 18.09.2026 R0'] });
   });
   it('proposta comum: primeira pasta sem numeração', () => {
-    expect(effectivePath('1- Documentos do Cliente/02 - 06.04.2026/x.pdf', 'proposal')).toEqual({ section: 'Documentos do Cliente', lot: null });
+    expect(effectivePath('1- Documentos do Cliente/02 - 06.04.2026/x.pdf', 'proposal')).toEqual({ section: 'Documentos do Cliente', lot: null, folders: ['02 - 06.04.2026'] });
   });
 });
 

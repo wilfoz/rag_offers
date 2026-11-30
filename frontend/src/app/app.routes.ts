@@ -6,6 +6,7 @@ import { OpportunitiesPage } from './features/opportunities/opportunities-page';
 import { OpportunityPage } from './features/opportunity/opportunity-page';
 import { Overview } from './features/opportunity/overview';
 import { QueryPage } from './features/query/query-page';
+import { RfpPage } from './features/rfp/rfp-page';
 
 /** Página ainda não disponível: volta para a oportunidade. */
 const pageAvailable: CanActivateFn = (route) => {
@@ -24,6 +25,7 @@ export const routes: Routes = [
       { path: '', component: Overview, title: 'Oportunidade · RAG-Ofertas' },
       { path: 'cost-workbook', component: CostWorkbookPage, title: 'Planilha vigente · RAG-Ofertas' },
       { path: 'query', component: QueryPage, title: 'Consulta · RAG-Ofertas' },
+      { path: 'rfp', component: RfpPage, title: 'Análise do RFP · RAG-Ofertas' },
       // Projeto, Dashboard, Cotações e Consulta: cada mudança registra o seu componente aqui.
       { path: ':page', canActivate: [pageAvailable], children: [] },
     ],

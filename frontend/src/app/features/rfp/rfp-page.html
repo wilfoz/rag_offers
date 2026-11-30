@@ -1,0 +1,186 @@
+@if (opportunity(); as o) {
+<main class="pagina">
+  <div class="head">
+    <div>
+      <div class="kicker">{{ o.code ?? o.folder }}@if (o.client) { · {{ o.client }} }@if (scope()) { · {{ scope() }} } · Documentos do Cliente · {{ deliveryDates().length }} {{ deliveryDates().length === 1 ? 'remessa' : 'remessas' }}</div>
+      <h1 class="titulo">Análise do RFP</h1>
+      <p class="lead">O que o cliente exige, quais riscos os documentos trazem e o que mudou entre as remessas. Cada item aponta para o documento e a cláusula. O atendimento é sugerido pelo modelo e só vale depois de confirmado.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-secondary" [routerLink]="['/opportunities', o.id]"><i class="ph-duotone ph-arrow-left"></i>Oportunidade</a>
+      <button class="btn btn-secondary" type="button" (click)="choosing.set(!choosing())" [disabled]="running()"><i class="ph-duotone ph-files"></i>Documentos</button>
+    </div>
+  </div>
+
+  @if (scopes().length > 1) {
+    <div class="seg" role="radiogroup" aria-label="Lote">
+      @for (s of scopes(); track s.scope) {
+        <label class="seg-opt"><input type="radio" name="scope" [checked]="s.scope === scope()" (change)="selectScope(s.scope)"><span>{{ s.scope || 'Oportunidade' }} · {{ s.documents }}</span></label>
+      }
+    </div>
+  }
+
+  @if (error(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+  @if (notice(); as n) { <p class="note" role="status">{{ n }}</p> }
+
+  @if (choosing()) {
+    <section class="sec">
+      <div class="side"><h3>Documentos da análise</h3>
+        <div>{{ selection().documents }} de {{ candidates().length }} documentos · {{ selection().chunks }} trechos</div>
+        <p class="note">Marcados por padrão: termo de referência, especificações, edital, minuta e anexos do contrato, matrizes de riscos e responsabilidades, multas, seguros e diretrizes. Cada geração é cobrada pelo provedor do modelo.</p>
+      </div>
+      <div class="body">
+        @for (d of candidates(); track d.id) {
+          <label class="pick-doc">
+            <input type="checkbox" [checked]="selected().has(d.id)" (change)="toggle(d.id, $any($event.target).checked)">
+            <span class="nm">{{ d.name }}</span>
+            <span class="meta">{{ d.path }}@if (d.memberPath) { › {{ d.memberPath }} } · @if (d.pages) { {{ d.pages }} pág. · } {{ d.chunkCount }} trechos@if (d.revision) { · {{ d.revision }} }</span>
+          </label>
+        }
+        <div class="actions" style="margin-top: var(--space-4)">
+          <button class="btn btn-primary" type="button" (click)="generate()" [disabled]="busy() || !selected().size"><i class="ph-duotone ph-sparkle"></i>Gerar análise</button>
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (analysis(); as a) {
+    @if (running()) {
+      <p class="note" role="status">Gerando a análise ·
+        @if (a.progress.step === 'extraction') { lendo o documento {{ a.progress.document }} de {{ a.progress.documents }} ({{ a.progress.name }}) }
+        @else if (a.progress.step === 'compliance') { sugerindo o atendimento de {{ a.progress.requirements }} exigências }
+        @else { na fila }</p>
+    } @else if (a.status === 'failed') {
+      <p class="erro" role="alert">A geração falhou: {{ a.error }}</p>
+    }
+
+    @if (view()?.summary; as s) {
+      <div class="seg" role="radiogroup" aria-label="Aba">
+        <label class="seg-opt"><input type="radio" name="tab" [checked]="tab() === 'requirements'" (change)="tab.set('requirements')"><span>Exigências · {{ view()!.requirements.length }}</span></label>
+        <label class="seg-opt"><input type="radio" name="tab" [checked]="tab() === 'risks'" (change)="tab.set('risks')"><span>Riscos · {{ view()!.risks.length }}</span></label>
+        <label class="seg-opt"><input type="radio" name="tab" [checked]="tab() === 'deliveries'" (change)="tab.set('deliveries')"><span>Remessas</span></label>
+      </div>
+
+      @if (tab() === 'requirements') {
+        <section class="sec">
+          <div class="side"><h3>Matriz de exigências</h3>
+            <div>Técnicas {{ s.byCategory.technical }} · comerciais {{ s.byCategory.commercial }} · contratuais {{ s.byCategory.contractual }} · SMS {{ s.byCategory.hse }}</div>
+            <div>{{ s.pendingConfirmation }} sugestões a confirmar@if (a.discarded) { · {{ a.discarded }} itens descartados sem trecho que os comprove }</div>
+            <div class="field" style="margin-top: var(--space-4)"><label for="f-cat">Categoria</label>
+              <select class="input" id="f-cat" [ngModel]="filter().category" (ngModelChange)="setFilter('category', $event)">
+                <option value="">Todas</option>
+                @for (c of categories; track c[0]) { <option [value]="c[0]">{{ c[1] }}</option> }
+              </select></div>
+            <div class="field" style="margin-top: var(--space-3)"><label for="f-comp">Atendimento</label>
+              <select class="input" id="f-comp" [ngModel]="filter().compliance" (ngModelChange)="setFilter('compliance', $event)">
+                <option value="">Todos</option>
+                @for (c of complianceOptions; track c[0]) { <option [value]="c[0]">{{ c[1] }}</option> }
+              </select></div>
+            <div class="meta">Gerada em {{ f.formatDateTime(a.finishedAt ?? a.createdAt) }}@if (view()?.costWorkbook; as w) { · planilha {{ w.fileName }} } @else { · sem planilha de custo vigente extraída }</div>
+          </div>
+          <div class="body">
+            <table class="table">
+              <thead><tr><th>Exigência</th><th>Categoria</th><th>Fonte</th><th>Atendimento</th></tr></thead>
+              <tbody>
+                @for (r of requirements(); track r.id) {
+                  <tr>
+                    <td>{{ r.text }}</td>
+                    <td>{{ labels.category[r.category] }}</td>
+                    <td><button class="src" [appSource]="f.itemSource(r, 'Exigência · ' + labels.category[r.category])">{{ f.sourceShort(r) }}</button></td>
+                    <td>
+                      <span class="tag" [class]="'tag ' + labels.tag[r.compliance]">{{ labels.compliance[r.compliance] }}</span>
+                      @if (r.complianceOrigin === 'suggested') { <span class="tag tag-outline">sugerido</span> }
+                      @if (r.justification) { <small>{{ r.justification }}</small> }
+                      @for (fact of r.workbookFacts; track fact.id) {
+                        <small><button class="src" [appSource]="f.factSource(fact, view()!.costWorkbook)">{{ fact.sheet }}@if (fact.cell) {!{{ fact.cell }}} · {{ fact.value }}</button></small>
+                      }
+                      <select class="input input-sm" [attr.aria-label]="'Confirmar atendimento da exigência ' + r.position" [ngModel]="r.complianceOrigin === 'confirmed' ? r.compliance : ''" (ngModelChange)="confirm(r, $event)">
+                        <option value="" disabled>Confirmar…</option>
+                        @for (c of complianceOptions; track c[0]) { <option [value]="c[0]">{{ c[1] }}</option> }
+                      </select>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <div class="actions" style="margin-top: var(--space-4)">
+              <button class="btn btn-secondary" type="button" (click)="setFilter('compliance', 'to_clarify')"><i class="ph-duotone ph-question"></i>Lista de questionamentos ao cliente · {{ s.byCompliance.to_clarify }}</button>
+              <button class="btn btn-secondary" type="button" (click)="export()" [disabled]="a.status !== 'completed'"><i class="ph-duotone ph-export"></i>Exportar matriz</button>
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (tab() === 'risks') {
+        <section class="sec">
+          <div class="side"><h3>Riscos</h3><div>{{ view()!.risks.length }} riscos · {{ s.unboundedContractorRisks }} com a contratada, sem limite</div></div>
+          <div class="body">
+            <table class="table">
+              <thead><tr><th>Risco</th><th>Responsável</th><th>Limite</th><th>Fonte</th></tr></thead>
+              <tbody>
+                @for (r of view()!.risks; track r.id) {
+                  <tr>
+                    <td>{{ r.text }}</td>
+                    <td>{{ labels.responsible[r.responsible] }}</td>
+                    <td>@if (f.unbounded(r)) { <span class="tag tag-accent-2">{{ r.limit }}</span> } @else if (r.limit) { {{ r.limit }} } @else { <span class="pend">Não informado</span> }</td>
+                    <td><button class="src" [appSource]="f.itemSource(r, 'Risco')">{{ f.sourceShort(r) }}</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <p class="note" style="margin-top: var(--space-3)">A mitigação é preenchida pela equipe na montagem da proposta.</p>
+          </div>
+        </section>
+      }
+    }
+  }
+
+  @if (tab() === 'deliveries' || !view()?.summary) {
+    <section class="sec">
+      <div class="side"><h3>O que mudou</h3>
+        @if (deliveryDates().length < 2) { <div>Só uma remessa de documentos do cliente: nada a comparar.</div> }
+        @else {
+          <div class="field" style="margin-top: var(--space-3)"><label for="d-from">De</label>
+            <select class="input" id="d-from" [ngModel]="from()" (ngModelChange)="from.set($event)">
+              @for (d of deliveryDates(); track d.date) { <option [value]="d.date">Remessa {{ $index + 1 }} ({{ br(d.date) }})</option> }
+            </select></div>
+          <div class="field" style="margin-top: var(--space-3)"><label for="d-to">Para</label>
+            <select class="input" id="d-to" [ngModel]="to()" (ngModelChange)="to.set($event)">
+              @for (d of deliveryDates(); track d.date) { <option [value]="d.date">Remessa {{ $index + 1 }} ({{ br(d.date) }})</option> }
+            </select></div>
+          <div class="actions" style="margin-top: var(--space-4)"><button class="btn btn-primary" type="button" (click)="compare()" [disabled]="busy() || from() >= to()">Comparar</button></div>
+        }
+      </div>
+      <div class="body">
+        @if (comparison(); as c) {
+          <div class="row"><div class="k">Documentos novos</div><div class="v">@if (c.added.length) { {{ c.added.length }} · @for (d of c.added; track d.id) { {{ d.name }}@if (!$last) {, } } } @else { Nenhum }</div></div>
+          <div class="row"><div class="k">Documentos removidos</div><div class="v">@if (c.removed.length) { {{ c.removed.length }} · @for (d of c.removed; track d.id) { {{ d.name }}@if (!$last) {, } } } @else { Nenhum }</div></div>
+          <div class="row"><div class="k">Documentos alterados</div><div class="v">@if (c.changed.length) { {{ c.changed.length }} · {{ passagesCount() }} trechos } @else { Nenhum }</div></div>
+          @for (ch of c.changed; track ch.after.id) {
+            <div class="label" style="margin-top: var(--space-6)">Trechos alterados · {{ ch.after.name }} ({{ ch.before.revision ?? ch.before.name }} → {{ ch.after.revision ?? 'nova versão' }})</div>
+            @if (ch.note) { <p class="note">{{ ch.note }}</p> }
+            <table class="table">
+              <thead><tr><th>Local</th><th>Alteração</th><th>Efeito sugerido</th></tr></thead>
+              <tbody>
+                @for (p of ch.passages; track p.key) {
+                  <tr>
+                    <td>{{ p.locator }}</td>
+                    <td><div class="diff">@for (part of f.wordDiff(p.before, p.after); track $index) {
+                      @if (part.kind === 'del') { <del>{{ part.text }}</del> } @else if (part.kind === 'ins') { <ins>{{ part.text }}</ins> } @else { {{ part.text }} } }</div></td>
+                    <td>@if (p.effect) { {{ p.effect }} <span class="tag tag-outline">sugestão</span> } @else { <span class="pend">Sem sugestão</span> }</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          @if (passagesCount()) {
+            <div class="actions" style="margin-top: var(--space-4)"><button class="btn btn-secondary" type="button" (click)="suggestEffects()"><i class="ph-duotone ph-sparkle"></i>Sugerir efeitos</button></div>
+          }
+        } @else if (deliveryDates().length >= 2) {
+          <p class="note">Escolha as remessas e compare. A comparação é cumulativa: cada remessa conta com os documentos entregues até ela.</p>
+        }
+      </div>
+    </section>
+  }
+</main>
+}

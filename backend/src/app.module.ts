@@ -6,11 +6,12 @@ import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { KnowledgeSearchModule } from './modules/knowledge-search/knowledge-search.module.js';
 import { ModelGatewayModule } from './modules/model-gateway/model-gateway.module.js';
 import { OfferControlModule } from './modules/offer-control/offer-control.module.js';
+import { RfpAnalysisModule } from './modules/rfp-analysis/rfp-analysis.module.js';
 import { DatabaseModule } from './shared/database/database.module.js';
 import { QueueModule } from './shared/queue/queue.module.js';
 
 @Module({
-  imports: [DatabaseModule, QueueModule, InventoryModule, CostExtractionModule, OfferControlModule, ModelGatewayModule, DocumentsModule, KnowledgeSearchModule],
+  imports: [DatabaseModule, QueueModule, InventoryModule, CostExtractionModule, OfferControlModule, ModelGatewayModule, DocumentsModule, KnowledgeSearchModule, RfpAnalysisModule],
   controllers: [HealthController],
 })
 export class AppModule {}

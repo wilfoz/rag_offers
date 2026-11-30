@@ -33,7 +33,7 @@ Escolha o tipo e, se houver, o subtipo; justifique em uma frase. Use só o camin
 
 export interface AnalysisOutcome { fileId: string; documents: number; chunks: number; skipped: string | null; embedded: number; pendingVectors: number; vectorsBlocked: string | null }
 
-interface BuildContext { file: AnalysisFile; lot: string | null; section: string | null; depth: number; docs: NewDocument[] }
+interface BuildContext { file: AnalysisFile; lot: string | null; section: string | null; folders: string[]; depth: number; docs: NewDocument[] }
 
 /** Executor da tarefa analyze_file: extrai, classifica, versiona, elimina duplicidade, divide em trechos e indexa. */
 @Injectable()
@@ -57,7 +57,7 @@ export class AnalyzeFile {
     const file = await this.files.get(fileId);
     if (!file || file.state === 'removed') return { fileId, documents: 0, chunks: 0, skipped: 'arquivo removido do inventário', embedded: 0, pendingVectors: 0, vectorsBlocked: null };
     const eff = effectivePath(file.path, file.category);
-    const ctx: BuildContext = { file, lot: eff.lot, section: eff.section, depth: 0, docs: [] };
+    const ctx: BuildContext = { file, lot: eff.lot, section: eff.section, folders: eff.folders, depth: 0, docs: [] };
     const scope = analysisScope(file, this.limits);
     let bytes: Uint8Array | null = null;
     let hash = file.hash;
@@ -102,7 +102,7 @@ export class AnalyzeFile {
 
   private pushSkipped(ctx: BuildContext, parentIndex: number | null, memberPath: string, name: string, extension: string, hash: string | null, reason: string, forcedKind?: DocumentKind) {
     const b = this.base(ctx, parentIndex, memberPath, name, extension, hash);
-    const rule = classifyByRule({ section: ctx.section, name });
+    const rule = classifyByRule({ section: ctx.section, name, folders: ctx.folders });
     const kind = forcedKind ?? rule.kind ?? 'internal';
     ctx.docs.push({
       ...b, kind, subtype: rule.subtype, classifiedBy: forcedKind || rule.kind ? 'rule' : 'default', familyKey: familyKey(kind, ctx.lot, name),
@@ -146,7 +146,7 @@ export class AnalyzeFile {
     // Conteúdo idêntico já indexado na oportunidade: não extrai de novo; a conciliação decide o oficial.
     const existing = hash ? await this.documents.indexedWithHash(ctx.file.opportunityId, hash, ctx.file.id) : null;
     if (existing) {
-      const rule = classifyByRule({ section: ctx.section, name });
+      const rule = classifyByRule({ section: ctx.section, name, folders: ctx.folders });
       const kind = rule.kind ?? 'internal';
       ctx.docs.push({ ...b, kind, subtype: rule.subtype, classifiedBy: rule.kind ? 'rule' : 'default', familyKey: familyKey(kind, ctx.lot, name), textStatus: 'skipped', statusDetail: `mesmo conteúdo do documento ${existing}`, language: null, pages: null, route: null, chunks: [] });
       return;
@@ -171,7 +171,7 @@ export class AnalyzeFile {
   }
 
   private async classify(ctx: BuildContext, memberPath: string, name: string, title: string, sample: string) {
-    const rule = classifyByRule({ section: ctx.section, name, title });
+    const rule = classifyByRule({ section: ctx.section, name, title, folders: ctx.folders });
     if (rule.kind) return { kind: rule.kind, subtype: rule.subtype, classifiedBy: 'rule' as const, note: null };
     if (!sample.trim()) return { kind: 'internal' as const, subtype: rule.subtype, classifiedBy: 'default' as const, note: 'sem seção conhecida nem texto: classificado como gestão interna' };
     try {

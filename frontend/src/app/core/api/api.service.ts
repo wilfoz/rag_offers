@@ -5,6 +5,7 @@ import type {
   CostStudy,
   CostStudySelectionInput,
   EnqueueResult,
+  DeliveryComparisonView,
   ExtractionReview,
   KnowledgeFilterOptions,
   KnowledgeFilters,
@@ -14,6 +15,10 @@ import type {
   OpportunityOfferControl,
   RegisterRootFolderResult,
   RequestExtractionResult,
+  RfpAnalysisView,
+  RfpCandidate,
+  RfpRequirement,
+  Compliance,
   RootFolder,
   Task,
   Translation,
@@ -106,5 +111,44 @@ export class ApiService {
   /** Tradução da resposta (os trechos citados ficam no idioma original). */
   translateAnswer(id: string, target: 'es' | 'pt' = 'es') {
     return firstValueFrom(this.http.post<Translation>(`/api/knowledge/queries/${id}/translation`, { target }));
+  }
+
+  /** Escopos com documentos do cliente (os lotes, nos estudos de leilão). */
+  rfpScopes(id: string) {
+    return firstValueFrom(this.http.get<{ scope: string; documents: number }[]>(`/api/opportunities/${id}/rfp-analysis/scopes`));
+  }
+
+  rfpDocuments(id: string, scope: string) {
+    return firstValueFrom(this.http.get<RfpCandidate[]>(`/api/opportunities/${id}/rfp-analysis/documents`, { params: { scope } }));
+  }
+
+  /** Põe na fila a geração da matriz com os documentos escolhidos. */
+  requestRfpAnalysis(id: string, scope: string, documentIds: string[]) {
+    return firstValueFrom(this.http.post<{ analysisId: string; taskId: string; created: boolean }>(`/api/opportunities/${id}/rfp-analysis`, { scope, documentIds }));
+  }
+
+  rfpAnalysis(id: string, scope: string) {
+    return firstValueFrom(this.http.get<RfpAnalysisView>(`/api/opportunities/${id}/rfp-analysis`, { params: { scope } }));
+  }
+
+  /** Confirmação do atendimento pelo orçamentista. */
+  confirmCompliance(requirementId: string, compliance: Compliance, note: string | null) {
+    return firstValueFrom(this.http.put<RfpRequirement>(`/api/rfp-requirements/${requirementId}/compliance`, { compliance, note }));
+  }
+
+  exportRfpAnalysis(analysisId: string) {
+    return firstValueFrom(this.http.post<{ path: string; requirements: number; risks: number; questions: number }>(`/api/rfp-analyses/${analysisId}/export`, {}));
+  }
+
+  deliveries(id: string, scope: string) {
+    return firstValueFrom(this.http.get<{ date: string; documents: number }[]>(`/api/opportunities/${id}/deliveries`, { params: { scope } }));
+  }
+
+  deliveryComparison(id: string, scope: string, from: string, to: string) {
+    return firstValueFrom(this.http.get<DeliveryComparisonView>(`/api/opportunities/${id}/delivery-comparison`, { params: { scope, from, to } }));
+  }
+
+  requestChangeEffects(id: string, scope: string, from: string, to: string) {
+    return firstValueFrom(this.http.post<{ taskId: string; created: boolean }>(`/api/opportunities/${id}/delivery-comparison/effects`, { scope, from, to }));
   }
 }
