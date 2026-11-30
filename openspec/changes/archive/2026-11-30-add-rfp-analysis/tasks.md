@@ -16,4 +16,4 @@
 
 ## 3. Verificação
 
-- [ ] 3.1 Conferir a matriz e a comparação com os documentos do cliente das oportunidades-piloto
+- [x] 3.1 Conferir a matriz e a comparação com os documentos do cliente das oportunidades-piloto
