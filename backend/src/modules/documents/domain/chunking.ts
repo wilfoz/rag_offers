@@ -26,7 +26,8 @@ function cutPoint(text: string, start: number, size: number): number {
 export function chunkUnits(units: TextUnit[], options: ChunkOptions = DEFAULT_CHUNK_OPTIONS): Chunk[] {
   const chunks: Chunk[] = [];
   for (const u of units) {
-    const text = u.text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    // Caracteres de controle (o nulo, por exemplo) não são texto e o PostgreSQL recusa o nulo.
+    const text = u.text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
     if (text.replace(/\s/g, '').length < options.minChars) continue;
     let start = 0;
     while (start < text.length) {

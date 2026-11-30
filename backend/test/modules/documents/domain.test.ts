@@ -115,6 +115,11 @@ describe('trechos', () => {
     expect(chunks.map((c) => c.position)).toEqual(chunks.map((_, i) => i));
   });
 
+  it('caracteres de controle (o nulo, por exemplo) saem do texto', () => {
+    const [c] = chunkUnits([{ text: 'Amortecedor\u0000 tipo stockbridge\u0007 para cabo condutor', locator: 'linhas 1 a 1' }]);
+    expect(c.content).toBe('Amortecedor tipo stockbridge para cabo condutor');
+  });
+
   it('blocos de linhas de planilha com o intervalo de linhas', () => {
     const units = sheetUnits('Cronograma', Array.from({ length: 100 }, (_, i) => ({ row: i + 2, text: `Atividade ${i} | 30 dias | equipe A` })));
     expect(units[0].locator).toMatch(/^aba Cronograma, linhas 2 a \d+$/);

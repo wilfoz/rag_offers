@@ -35,4 +35,4 @@
 
 - [ ] 5.1 Montar com a equipe um conjunto de perguntas com resposta conhecida das três oportunidades-piloto
 - [ ] 5.2 Medir acerto e presença de citação nas respostas, por provedor
-- [ ] 5.3 Conferir que nenhum arquivo original foi alterado após a ingestão
+- [x] 5.3 Conferir que nenhum arquivo original foi alterado após a ingestão
