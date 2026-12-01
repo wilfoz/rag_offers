@@ -1,0 +1,50 @@
+/* Dashboard da proposta: estilos do protótipo (seção 4), pelas variáveis do sistema de design. */
+.back { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-md); color: var(--color-accent-700); text-decoration: none; margin-bottom: var(--space-3); }
+.view-name { margin: calc(-1 * var(--space-6)) 0 var(--space-6); }
+.block { margin-bottom: var(--secao-espaco); }
+.block h3 { font-size: var(--text-3xl); margin: 0 0 var(--space-4); }
+.block.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--largura-valor), 1fr)); gap: var(--space-8); }
+.block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--text-sm); color: var(--color-neutral-700); align-items: center; }
+.legend span, .legend .src { display: inline-flex; align-items: center; gap: var(--space-1); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: var(--radius-sm); }
+.sw.cost, .bar.cost { background: var(--color-neutral-500); }
+.sw.sale, .bar.sale { background: var(--color-accent); }
+.scroll { overflow-x: auto; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-3); }
+.cards.small { grid-template-columns: 1fr; }
+.card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); padding: var(--space-4); margin: 0; border: var(--borda-fina) solid var(--color-divider); border-radius: var(--radius-md); text-align: left; background: transparent; }
+.card-l { font-size: var(--text-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-neutral-700); }
+.card-v { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: var(--text-2xl); line-height: 1.1; white-space: nowrap; }
+.card-n { font-size: var(--text-sm); color: var(--color-neutral-700); }
+.card.off .card-v { color: var(--color-neutral-500); }
+
+.cash { min-width: calc(var(--n) * 56px); }
+.cash-bars { display: flex; align-items: flex-end; gap: var(--space-1); height: 180px; border-bottom: var(--borda-fina) solid var(--color-divider); }
+.cash-col { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 100%; }
+.cash-col .bar { width: 40%; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.cash-row { display: flex; gap: var(--space-1); margin-top: var(--space-1); }
+.cash-row span { flex: 1; text-align: center; font-size: var(--text-2xs); color: var(--color-neutral-700); white-space: nowrap; }
+.cash-row.balance span { font-size: var(--text-xs); color: var(--color-text); font-variant-numeric: tabular-nums; }
+.cash-row.balance span.neg { color: var(--color-accent-2-700); font-weight: 600; }
+
+small.inline { display: inline; color: var(--color-neutral-700); font-size: var(--text-sm); }
+.table td small { display: block; }
+.kpis tr.group td { padding-top: var(--space-4); font-size: var(--text-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-accent-700); }
+.kpis td, .equip td { font-variant-numeric: tabular-nums; }
+.equip th, .equip td { white-space: nowrap; font-size: var(--text-sm); }
+
+.hist { display: flex; gap: var(--space-2); min-width: 640px; }
+.axis { display: flex; flex-direction: column; justify-content: space-between; height: 200px; font-size: var(--text-2xs); color: var(--color-neutral-700); text-align: right; }
+.hist-body { flex: 1; }
+.hist-cols { display: flex; align-items: flex-end; gap: var(--space-1); height: 200px; border-bottom: var(--borda-fina) solid var(--color-divider); }
+.hist-col { flex: 1; display: flex; flex-direction: column-reverse; height: 100%; }
+.seg-bar { display: block; width: 100%; }
+.ph0 { background: var(--color-neutral-400); }
+.ph1 { background: var(--color-accent-300); }
+.ph2 { background: var(--color-accent-500); }
+.ph3 { background: var(--color-accent-700); }
+.ph4 { background: var(--color-accent-2-400); }
+.ph5 { background: var(--color-accent-2-700); }
+.ph6 { background: var(--color-process-yellow); }

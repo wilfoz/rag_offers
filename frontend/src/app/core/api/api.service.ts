@@ -19,6 +19,7 @@ import type {
   RfpCandidate,
   RfpRequirement,
   ClimateView,
+  DashboardView,
   Compliance,
   ProjectPageView,
   RootFolder,
@@ -178,5 +179,11 @@ export class ApiService {
 
   refreshClimate(id: string, scope: string) {
     return firstValueFrom(this.http.post<ClimateView>(`/api/opportunities/${id}/climate`, { scope }));
+  }
+
+  // Dashboard da proposta (add-proposal-dashboard).
+
+  dashboard(id: string, scope: string) {
+    return firstValueFrom(this.http.get<DashboardView>(`/api/opportunities/${id}/dashboard`, { params: { scope } }));
   }
 }

@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { type CanActivateFn, Router, type Routes } from '@angular/router';
 import { PAGES } from './core/layout/pages';
 import { CostWorkbookPage } from './features/cost-workbook/cost-workbook-page';
+import { DashboardPage } from './features/dashboard/dashboard-page';
 import { OpportunitiesPage } from './features/opportunities/opportunities-page';
 import { OpportunityPage } from './features/opportunity/opportunity-page';
 import { Overview } from './features/opportunity/overview';
@@ -25,6 +26,7 @@ export const routes: Routes = [
     children: [
       { path: '', component: Overview, title: 'Oportunidade · RAG-Ofertas' },
       { path: 'project', component: ProjectPage, title: 'Projeto · RAG-Ofertas' },
+      { path: 'dashboard', component: DashboardPage, title: 'Dashboard · RAG-Ofertas' },
       { path: 'cost-workbook', component: CostWorkbookPage, title: 'Planilha vigente · RAG-Ofertas' },
       { path: 'query', component: QueryPage, title: 'Consulta · RAG-Ofertas' },
       { path: 'rfp', component: RfpPage, title: 'Análise do RFP · RAG-Ofertas' },

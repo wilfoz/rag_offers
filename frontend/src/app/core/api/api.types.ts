@@ -453,3 +453,35 @@ export interface ClimateView {
   callsToday: number;
   dailyLimit: number;
 }
+
+/* ---------- Dashboard da proposta (add-proposal-dashboard) ---------- */
+
+export interface DashboardIndicator {
+  key: string; label: string; value: number | null; display: string; status: 'ok' | 'unavailable'; reason: string | null; source: Source | null; note?: string | null;
+}
+
+export interface DashboardKpi {
+  line: number; family: 'foundations' | 'erection' | 'stringing' | 'clamping'; name: string; unit: string; quantity: number; crews: number;
+  startMonth: number | null; endMonth: number | null; months: number | null; matched: string | null;
+  production: DashboardIndicator; unitCost: DashboardIndicator; unitSale: DashboardIndicator;
+}
+
+export interface DashboardSeries { name: string; values: number[]; source: Source }
+
+export interface DashboardViewData {
+  key: string; line: number | null; label: string; name: string | null;
+  financial: DashboardIndicator[];
+  cashFlow: { status: 'ok' | 'unavailable'; reason: string | null; months: { number: number; date: string | null; cost: number; sale: number; balance: number }[]; source: Source | null };
+  unit: { key: string; label: string; unit: string; cost: DashboardIndicator; sale: DashboardIndicator }[];
+  siteCamps: DashboardIndicator[];
+  kpis: DashboardKpi[];
+  histogram: { status: 'ok' | 'unavailable'; reason: string | null; unit: string; months: { number: number; date: string | null }[]; phases: DashboardSeries[]; total: DashboardSeries | null; equipment: DashboardSeries[] };
+}
+
+/** GET /opportunities/:id/dashboard. */
+export interface DashboardView {
+  scope: string; scopes: string[]; workbook: WorkbookRef | null; pending: string | null;
+  reidi: { value: string; source: string } | null; fileModifiedAt: string | null;
+  lines: { number: number; name: string }[];
+  views: DashboardViewData[];
+}
