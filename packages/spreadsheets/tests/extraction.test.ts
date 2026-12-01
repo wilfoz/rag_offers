@@ -193,6 +193,38 @@ describe('extração', () => {
     expect(y.findings.some((o) => o.kind === 'identification_mismatch')).toBe(false);
   });
 
+  it('lê a matriz de condições da Info&Cond por rótulo, com a célula de cada valor', () => {
+    const info: SheetFixture = {
+      E6: 'NOMBRE DEL LEILÃO :', U6: 'LEILAO-004-2025', E10: 'CLIENTE :', U10: 'CELEO',
+      D49: 'CONDICIONES', P51: 'RESPONSABLE', U51: 'CLIENTE ACEPTA FACTURACIÓN DIRECTA', Z51: 'RIESGO DÓLAR',
+      E55: 'INGENIERIA', F57: 'Proyecto básico', Q57: 'CLIENTE',
+      E69: 'SUMINISTROS', F71: 'Cables de aluminio', Q71: 'CLIENTE', V71: 'SI', AA71: 'ELECNOR', F77: 'Estructura metálica', Q77: 'CLIENTE', V77: 'SI',
+      E85: 'CONSTRUCCIÓN', F93: 'Tendido', Q93: 'ELECNOR',
+      E108: 'IMPUESTOS', F110: '¿El cliente prevé la obtención del beneficio REIDI?', AA110: 'SI',
+    };
+    const x = extractCostWorkbook(baseWorkbook({ 'Info&Cond': info }));
+    const c = Object.fromEntries(x.technicalData.filter((d) => d.group === 'conditions').map((d) => [d.key, [d.value, d.source]]));
+    expect(c['item 1|group']).toEqual(['engineering', 'Info&Cond!E55']);
+    expect(c['item 1|name']).toEqual(['Proyecto básico', 'Info&Cond!F57']);
+    expect(c['item 1|responsible']).toEqual(['CLIENTE', 'Info&Cond!Q57']);
+    expect(c['item 3|name']).toEqual(['Estructura metálica', 'Info&Cond!F77']);
+    expect(c['item 3|group']).toEqual(['supply', 'Info&Cond!E69']);
+    expect(c['item 3|direct_billing']).toEqual(['SI', 'Info&Cond!V77']);
+    expect(c['item 2|currency_risk']).toEqual(['ELECNOR', 'Info&Cond!AA71']);
+    expect(c['item 4|responsible']).toEqual(['ELECNOR', 'Info&Cond!Q93']);
+    expect(c['item 5|group'][0]).toBe('taxes');
+    expect(c['item 5|answer']).toEqual(['SI', 'Info&Cond!AA110']);
+    expect(c['item 5|currency_risk']).toBeUndefined();
+    expect(x.findings.some((f) => /Matriz de condições/.test(f.detail))).toBe(false);
+  });
+
+  it('sem a matriz de condições, registra a ausência e segue', () => {
+    const x = extractCostWorkbook(baseWorkbook());
+    expect(x.findings).toContainEqual(expect.objectContaining({ kind: 'missing_label', sheet: 'Info&Cond', detail: expect.stringContaining('Matriz de condições') }));
+    expect(x.technicalData.some((d) => d.group === 'conditions')).toBe(false);
+    expect(x.rows.some((i) => i.sheet === 'RT')).toBe(true);
+  });
+
   it('lê o cronograma: atividade com equipe tem meses; sem equipe, não', () => {
     const cr: SheetFixture = {
       K2: 'Escala :', L2: 'Mes', M2: 22, C4: 'L.T. 500 kV teste',

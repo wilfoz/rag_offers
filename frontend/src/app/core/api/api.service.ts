@@ -18,7 +18,9 @@ import type {
   RfpAnalysisView,
   RfpCandidate,
   RfpRequirement,
+  ClimateView,
   Compliance,
+  ProjectPageView,
   RootFolder,
   Task,
   Translation,
@@ -150,5 +152,31 @@ export class ApiService {
 
   requestChangeEffects(id: string, scope: string, from: string, to: string) {
     return firstValueFrom(this.http.post<{ taskId: string; created: boolean }>(`/api/opportunities/${id}/delivery-comparison/effects`, { scope, from, to }));
+  }
+
+  // Página do projeto e clima (add-project-page).
+
+  projectPage(id: string, scope: string) {
+    return firstValueFrom(this.http.get<ProjectPageView>(`/api/opportunities/${id}/project`, { params: { scope } }));
+  }
+
+  fillProjectFields(id: string, scope: string) {
+    return firstValueFrom(this.http.post<{ runId: string | null; taskId: string; created: boolean }>(`/api/opportunities/${id}/project/fields`, { scope }));
+  }
+
+  startAnalysis(id: string) {
+    return firstValueFrom(this.http.post<{ pending: number; queued: number }>(`/api/opportunities/${id}/project/analysis`, {}));
+  }
+
+  climate(id: string, scope: string) {
+    return firstValueFrom(this.http.get<ClimateView>(`/api/opportunities/${id}/climate`, { params: { scope } }));
+  }
+
+  setClimateRoutes(id: string, scope: string, documentIds: string[]) {
+    return firstValueFrom(this.http.put<ClimateView>(`/api/opportunities/${id}/climate/routes`, { scope, documentIds }));
+  }
+
+  refreshClimate(id: string, scope: string) {
+    return firstValueFrom(this.http.post<ClimateView>(`/api/opportunities/${id}/climate`, { scope }));
   }
 }

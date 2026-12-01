@@ -19,7 +19,7 @@ O workflow (passo 4) pede uma página exclusiva por proposta que reúna as infor
 
 ### Modified Capabilities
 
-Nenhuma.
+- `cost-workbook-extraction`: passa a ler a matriz de condições da aba Info&Cond (responsável por item, faturamento direto e risco de câmbio), usada no escopo dos serviços.
 
 ## Impact
 
@@ -27,3 +27,4 @@ Nenhuma.
 - O link para o dashboard é feito em `add-proposal-dashboard`, que vem depois.
 - Novas telas no frontend Angular criado na mudança 1.
 - Acesso a API externa de clima.
+- Nova tarefa da camada de modelos para preencher campos da página a partir dos documentos do cliente, com citação conferida.

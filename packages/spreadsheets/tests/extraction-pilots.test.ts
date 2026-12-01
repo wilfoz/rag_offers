@@ -79,6 +79,11 @@ describe.each(Object.keys(PILOTS) as (keyof typeof PILOTS)[])('planilha-piloto %
       // H{n} sem quantidades (linha 2 da Axia) não tem total; as demais têm.
       if (h.length) expect(h.some((s) => s.block === 'total_labor')).toBe(true);
     }
+    // Matriz de condições da Info&Cond: 23 itens em seis grupos, cada um com o responsável ou a resposta.
+    const cond = x.technicalData.filter((d) => d.group === 'conditions');
+    expect(cond.filter((d) => d.key.endsWith('|name'))).toHaveLength(23);
+    expect(new Set(cond.filter((d) => d.key.endsWith('|group')).map((d) => d.value))).toEqual(new Set(['engineering', 'supply', 'construction', 'environment', 'easements', 'taxes']));
+    expect(x.findings.some((f) => /Matriz de condições/.test(f.detail))).toBe(false);
   }, 60000);
 });
 
@@ -92,6 +97,11 @@ describe('casos das planilhas-piloto', () => {
     // Margem-alvo da aba K (resumo) e venda do contrato de BDI.
     expect(field(x, 'K', 'target_margin')?.source).toBe('K!O45');
     expect(field(x, 'BDI', 'contract_sale')?.value).toBe(510000000);
+    // Estrutura metálica fornecida pelo cliente (Info&Cond!Q77), com faturamento direto aceito.
+    const cond = Object.fromEntries(x.technicalData.filter((d) => d.group === 'conditions').map((d) => [d.key, d]));
+    const steel = Object.keys(cond).find((k) => k.endsWith('|name') && cond[k].value === 'Estructura metálica')!.split('|')[0];
+    expect([cond[`${steel}|group`].value, cond[`${steel}|responsible`].value, cond[`${steel}|responsible`].source, cond[`${steel}|direct_billing`].value])
+      .toEqual(['supply', 'CLIENTE', 'Info&Cond!Q77', 'SI']);
   }, 60000);
 
   it.skipIf(!exists('axia'))('Axia: aba K com linhas deslocadas lida pelo rótulo, com a diferença registrada', () => {

@@ -1,0 +1,42 @@
+/* Página do projeto: estilos do protótipo (seção 3), pelas variáveis do sistema de design. */
+.meta-line { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; font-size: var(--text-base); color: var(--color-neutral-700); }
+.banner { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-6); border: var(--borda-fina) solid var(--color-divider); background: var(--color-accent-2-100); color: var(--color-accent-2-800); font-size: var(--text-base); }
+.fill-bar { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: center; justify-content: space-between; margin-bottom: var(--cabecalho-espaco); }
+.fill-bar .note { flex: 1 1 var(--largura-corpo); }
+.side .meta { font-size: var(--text-sm); color: var(--color-neutral-700); margin-top: var(--space-3); }
+.side-src { font-size: var(--text-md); color: var(--color-accent-700); }
+.input-sm { margin-top: var(--space-3); min-height: 30px; padding: 2px var(--space-2); font-size: var(--text-md); width: auto; max-width: 100%; }
+
+.scope-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--largura-lateral), 1fr)); gap: var(--space-6); }
+.col-title { font-size: var(--text-xs); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-neutral-700);
+  padding-bottom: var(--space-2); border-bottom: var(--borda-fina) solid var(--color-divider); margin-bottom: var(--space-1); }
+.scope-item { display: flex; width: 100%; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-1); margin: 0; font-size: var(--text-base); }
+.scope-item small { display: block; font-size: var(--text-sm); color: var(--color-neutral-700); }
+
+.point { margin-bottom: var(--space-6); }
+.point-head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: baseline; margin-bottom: var(--space-3); }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-8); }
+.chart-head { display: flex; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
+.chart-head .label { margin: 0; }
+.crit { font-size: var(--text-sm); color: var(--color-accent-2-700); }
+.chart { display: flex; align-items: flex-end; gap: var(--space-1); height: 150px; width: 100%; margin: 0; padding: 0; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: var(--space-1); }
+.bar-v { font-size: var(--text-2xs); color: var(--color-neutral-700); }
+.bar { width: 100%; background: var(--color-neutral-400); border-radius: var(--radius-sm); }
+.bar.critical { background: var(--color-accent-2); }
+.months { display: flex; gap: var(--space-1); margin-top: var(--space-1); }
+.months span { flex: 1; text-align: center; font-size: var(--text-xs); color: var(--color-neutral-700); }
+.comment { margin: var(--space-6) 0 0; font-size: var(--text-base); max-width: 68ch; color: var(--color-neutral-800); text-wrap: pretty; }
+.precip td.differs { background: color-mix(in srgb, var(--color-accent-2) 8%, transparent); }
+.precip .tag { margin-left: var(--space-1); }
+
+.figures { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-8); margin-bottom: var(--space-8); }
+.figure { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: var(--text-display-sm); line-height: 1.1; }
+.figure small { font-size: var(--text-body); font-weight: 400; font-style: italic; color: var(--color-accent-2-700); }
+.rev { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding: var(--space-3) 0; border-bottom: var(--borda-fina) solid var(--linha-suave); align-items: baseline; }
+.rev-date { flex: 0 0 110px; color: var(--color-neutral-700); }
+.rev-desc { flex: 1 1 300px; white-space: pre-line; }
+.rev-desc small { display: block; font-size: var(--text-sm); color: var(--color-neutral-700); }
+a.file { color: inherit; text-decoration: none; }
+a.file:hover { text-decoration: underline; }

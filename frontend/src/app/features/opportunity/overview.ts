@@ -100,7 +100,12 @@ export class Overview implements OnInit {
     let lastPage: string | null = null;
     try { lastPage = localStorage.getItem(LAST_PAGE_KEY); } catch { /* sem armazenamento */ }
     if (lastPage && this.pages.some((p) => p.id === lastPage && p.available)) {
-      void this.router.navigate(['/opportunities', o.id, lastPage]);
+      void this.router.navigate(['/opportunities', o.id, lastPage], { replaceUrl: true });
+      return;
+    }
+    // Abrir a oportunidade abre a página do projeto, quando disponível (app-shell, "Abrir oportunidade").
+    if (this.pages.some((p) => p.id === 'project' && p.available)) {
+      void this.router.navigate(['/opportunities', o.id, 'project'], { replaceUrl: true });
       return;
     }
     this.api.files(o.id).then((f) => this.files.set(f), (e) => this.error.set(errorMessage(e)));

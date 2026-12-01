@@ -17,5 +17,6 @@ import { OfferControlController, OpportunityOfferControlController } from './pre
     { provide: OFFER_CONTROL_FILES, useClass: FsOfferControlFiles },
     ImportOfferControl, OfferControlQueries,
   ],
+  exports: [OfferControlQueries],
 })
 export class OfferControlModule {}

@@ -64,10 +64,31 @@ export function parseKml(xml: string): RouteSummary {
   for (const f of xml.matchAll(/<Folder\b[^>]*>\s*<name>([\s\S]*?)<\/name>([\s\S]*?)<\/Folder>/g)) {
     if (/munic/i.test(decode(f[1]))) for (const n of f[2].matchAll(/<Placemark\b[^>]*>[\s\S]*?<name>([\s\S]*?)<\/name>/g)) { const v = decode(n[1]); if (v) municipalities.add(v); }
   }
-  const named = lines.filter((l) => AXIS_NAME.test(l.name)).sort((a, b) => b.lengthKm - a.lengthKm)[0];
-  const longest = [...lines].sort((a, b) => b.lengthKm - a.lengthKm)[0];
-  const axis = named ? { name: named.name, lengthKm: named.lengthKm, rule: 'name' as const } : longest ? { name: longest.name, lengthKm: longest.lengthKm, rule: 'longest' as const } : null;
+  const chosen = pickAxis(lines);
+  const axis = chosen ? { name: chosen.line.name, lengthKm: chosen.line.lengthKm, rule: chosen.rule } : null;
   return { name, lines, axis, placemarks: placemarks.slice(0, 500), municipalities: [...municipalities].sort() };
+}
+
+/** Eixo do traçado: a linha mais longa com nome de eixo (centerline, LT, traçado…) ou, sem ela, a mais longa. */
+function pickAxis<T extends RouteLine>(lines: T[]): { line: T; rule: 'name' | 'longest' } | null {
+  const named = lines.filter((l) => AXIS_NAME.test(l.name)).sort((a, b) => b.lengthKm - a.lengthKm)[0];
+  if (named) return { line: named, rule: 'name' };
+  const longest = [...lines].sort((a, b) => b.lengthKm - a.lengthKm)[0];
+  return longest ? { line: longest, rule: 'longest' } : null;
+}
+
+/** Coordenadas ([longitude, latitude]) do eixo do traçado, pela mesma regra do resumo; null sem linhas. */
+export function axisCoordinates(xml: string): { name: string; coordinates: [number, number][] } | null {
+  const lines: (RouteLine & { coordinates: [number, number][] })[] = [];
+  for (const m of xml.matchAll(/<Placemark\b[^>]*>([\s\S]*?)<\/Placemark>/g)) {
+    const pname = tag(m[1], 'name') ?? '';
+    for (const ls of m[1].matchAll(/<LineString\b[^>]*>[\s\S]*?<coordinates>([\s\S]*?)<\/coordinates>/g)) {
+      const coordinates = parseCoordinates(ls[1]);
+      if (coordinates.length >= 2) lines.push({ name: pname || `Linha ${lines.length + 1}`, points: coordinates.length, lengthKm: lineLengthKm(coordinates), coordinates });
+    }
+  }
+  const chosen = pickAxis(lines);
+  return chosen ? { name: chosen.line.name, coordinates: chosen.line.coordinates } : null;
 }
 
 /** Texto do traçado para a busca: nome, eixo, extensão, linhas, municípios e marcadores. */

@@ -130,7 +130,7 @@ export interface MonthlySeriesDefinition {
   checkIndirectStaff?: { sheet: string; header: Anchor; quantityColumn: string; block: string };
 }
 
-export type ExtractorName = 'schedule' | 'crews' | 'soils' | 'insulator_strings';
+export type ExtractorName = 'schedule' | 'crews' | 'soils' | 'insulator_strings' | 'conditions';
 
 export interface SheetDefinition {
   /** Nome da lista oficial; `{n}` nas séries por linha (CR{n}, S{n}…). */
