@@ -1,0 +1,280 @@
+@if (opportunity(); as o) {
+<main class="pagina">
+  <div class="head">
+    <div>
+      <div class="kicker">Oportunidade {{ o.code ?? o.folder }} · {{ o.category === 'auction_study' ? 'Estudo de leilão' : (o.projectType === 'LT' ? 'Linha de transmissão' : o.projectType ?? 'Oportunidade') }}@if (scope()) { · {{ scope() }} }</div>
+      <h1 class="titulo">{{ title() }}</h1>
+      <div class="meta-line">
+        @if (o.client) { <span>{{ o.client }}</span><span>·</span> }
+        @if (o.lastAnalysisAt) { <span>Analisada em {{ f.formatPlainDate(o.lastAnalysisAt) }}</span> } @else { <span>{{ labels.analysis[o.analysisStatus] }}</span> }
+        @if (view()?.offerControl?.result; as r) { <span>·</span><span class="tag tag-accent-2">{{ labels.result[r] }}</span> }
+        @if (view(); as v) { <span class="tag tag-neutral">{{ f.plural(v.pendingList.length, 'pendência', 'pendências') }}</span> }
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary" type="button" disabled title="Arquivos enviados pelo orçamentista: em uma mudança futura"><i class="ph-duotone ph-folder-plus"></i>Arquivos complementares</button>
+      <button class="btn btn-primary" type="button" disabled title="Disponível com o dashboard (add-proposal-dashboard)"><i class="ph-duotone ph-chart-bar"></i>Abrir dashboard</button>
+    </div>
+  </div>
+
+  @if (view(); as v) {
+    @if (v.scopes.length > 1) {
+      <div class="seg" role="radiogroup" aria-label="Lote">
+        @for (s of v.scopes; track s) {
+          <label class="seg-opt"><input type="radio" name="scope" [checked]="s === scope()" (change)="selectScope(s)"><span>{{ s || 'Oportunidade' }}</span></label>
+        }
+      </div>
+    }
+  }
+
+  @if (unanalyzed()) {
+    <div class="banner" role="status">
+      <span>Oportunidade ainda não analisada · {{ f.plural(o.pending, 'arquivo a analisar', 'arquivos a analisar') }}. Os campos dos documentos e o clima dependem da análise.</span>
+      <button class="btn btn-primary" type="button" (click)="startAnalysis()" [disabled]="busy()"><i class="ph-duotone ph-play"></i>Iniciar análise</button>
+    </div>
+  } @else if (o.analysisStatus === 'analyzing') {
+    <p class="note" role="status">Análise em andamento · {{ f.plural(o.pending, 'arquivo a analisar', 'arquivos a analisar') }}.</p>
+  }
+
+  @if (error(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+  @if (notice(); as n) { <p class="note" role="status">{{ n }}</p> }
+
+  @if (view(); as v) {
+    <div class="fill-bar">
+      <div class="note">
+        @if (v.workbook; as wb) { Planilha vigente: {{ wb.fileName }}@if (wb.revision) { · {{ wb.revision }} } · extraída em {{ f.formatDateTime(wb.extractedAt) }} }
+        @else { Sem planilha de custo vigente extraída: os campos da planilha ficam pendentes. }
+        <br>
+        @if (v.fieldRun; as r) {
+          @if (running()) { Preenchendo os campos pelos documentos do cliente… }
+          @else if (r.status === 'failed') { <span class="erro">O preenchimento pelos documentos falhou: {{ r.error }}</span> }
+          @else { Campos dos documentos preenchidos em {{ f.formatDateTime(r.finishedAt) }}: {{ r.found }} de {{ r.fields }} encontrados com trecho conferido@if (r.rejected) { · {{ f.plural(r.rejected, 'citação descartada', 'citações descartadas') }} }. }
+        } @else { Os campos que só estão nos documentos do cliente ainda não foram preenchidos. }
+      </div>
+      <div class="actions">
+        <a class="btn btn-secondary" [routerLink]="['/opportunities', o.id, 'rfp']"><i class="ph-duotone ph-list-checks"></i>Análise do RFP</a>
+        <a class="btn btn-secondary" [routerLink]="['/opportunities', o.id, 'cost-workbook']"><i class="ph-duotone ph-file-xls"></i>Planilha vigente</a>
+        <button class="btn btn-primary" type="button" (click)="fill()" [disabled]="busy() || running()"><i class="ph-duotone ph-sparkle"></i>Preencher pelos documentos</button>
+      </div>
+    </div>
+
+    @for (id of fieldSections; track id) {
+      <section class="sec">
+        <div class="side"><h3>{{ labels.section[id] }}</h3><div>{{ f.plural(sectionOf(id).fields, 'campo', 'campos') }} · {{ f.plural(sectionOf(id).pending, 'pendente', 'pendentes') }}</div></div>
+        <div class="body">
+          @for (x of fieldsOf(id); track x.key) {
+            <div class="row"><div class="k">{{ x.label }}</div><div class="v">
+              @if (x.status === 'filled' && x.source) { <button class="src" [appSource]="x.source"><span>{{ x.value }}</span><i class="ph-duotone ph-file-magnifying-glass"></i></button> }
+              @else { <span class="tag tag-accent-2">Pendente</span> <span class="pend">{{ x.reason }}</span> }
+            </div></div>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="sec">
+      <div class="side"><h3>{{ labels.section.scope }}</h3><div>Matriz de responsabilidades da Info&amp;Cond e documentos do cliente · {{ f.plural(sectionOf('scope').pending, 'pendente', 'pendentes') }}</div></div>
+      <div class="body">
+        @if (scopeMatrixPending(); as m) { <p><span class="tag tag-accent-2">Pendente</span> <span class="pend">{{ m.reason }}</span></p> }
+        <div class="scope-grid">
+          @for (c of columns(); track c.id) {
+            <div>
+              <div class="col-title">{{ c.title }}</div>
+              @for (x of c.items; track x.key) {
+                @if (x.status === 'filled' && x.source) {
+                  <button class="src scope-item" [appSource]="x.source"><span>{{ x.label }}@if (x.value && x.column !== 'contractor') { <small>{{ x.value }}</small> }</span><i class="ph-duotone ph-file-magnifying-glass"></i></button>
+                } @else {
+                  <div class="scope-item"><span>{{ x.label }} <small class="pend">Pendente · {{ x.reason }}</small></span></div>
+                }
+              } @empty { <div class="pend">Nenhum item.</div> }
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="side"><h3>{{ labels.section.commercial }}</h3><div>{{ f.plural(sectionOf('commercial').fields, 'campo', 'campos') }} · {{ f.plural(sectionOf('commercial').pending, 'pendente', 'pendentes') }}</div></div>
+      <div class="body">
+        @for (x of fieldsOf('commercial'); track x.key) {
+          <div class="row"><div class="k">{{ x.label }}</div><div class="v">
+            @if (x.status === 'filled' && x.source) { <button class="src" [appSource]="x.source"><span>{{ x.value }}</span><i class="ph-duotone ph-file-magnifying-glass"></i></button> }
+            @else { <span class="tag tag-accent-2">Pendente</span> <span class="pend">{{ x.reason }}</span> }
+          </div></div>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="sec">
+    <div class="side"><h3>Histórico climático</h3>
+      @if (climate(); as c) {
+        @if (c.points.length && c.points[0].history) {
+          <button class="src side-src" [appSource]="f.climateSource(c, c.points[0])">{{ pointTitle(c.points[0]) }} <i class="ph-duotone ph-file-magnifying-glass"></i></button>
+        } @else {
+          <div>{{ c.provider.label }} · {{ c.period.start.slice(0, 4) }}–{{ c.period.end.slice(0, 4) }}</div>
+        }
+        <div class="meta">Chamadas hoje: {{ c.callsToday }} de {{ f.formatNumber(c.dailyLimit) }}</div>
+      }
+    </div>
+    <div class="body">
+      @if (climateError(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+      @if (climate(); as c) {
+        @if (c.pending) { <p><span class="tag tag-accent-2">Pendente</span> <span class="pend">{{ c.pending }}</span></p> }
+
+        @if (choosingRoutes()) {
+          <div class="label">Traçados para o ponto consultado · sugeridos pelo sistema; confirme ou troque</div>
+          @for (r of c.candidates; track r.documentId) {
+            <label class="pick">
+              <input type="checkbox" [checked]="routes().has(r.documentId)" (change)="toggleRoute(r.documentId, $any($event.target).checked)">
+              <span><span class="nm">{{ r.name }}</span><br>
+                <span class="meta">{{ r.path }} · eixo "{{ r.axisName }}" · {{ f.formatNumber(r.axisLengthKm ?? 0) }} km@if (r.section) { · {{ r.section }} }</span></span>
+              @if (r.suggested) { <span class="tags"><span class="tag tag-accent">Sugerido</span></span> }
+            </label>
+          }
+          <div class="actions" style="margin-top: var(--space-4)">
+            <button class="btn btn-primary" type="button" (click)="confirmRoutes()" [disabled]="climateBusy() || !routes().size"><i class="ph-duotone ph-cloud-arrow-down"></i>Confirmar e consultar</button>
+            @if (c.selection) { <button class="btn btn-secondary" type="button" (click)="choosingRoutes.set(false)">Cancelar</button> }
+          </div>
+        } @else {
+          @for (p of c.points; track p.id) {
+            <div class="point">
+              <div class="point-head">
+                <span class="label">{{ p.origin === 'route' ? 'Traçado' : 'Municípios' }} · {{ p.label }}</span>
+                @if (p.error) { <span class="erro">{{ p.error }}@if (p.attemptedAt) { · tentativa em {{ f.formatDateTime(p.attemptedAt) }} }@if (p.history) { · mostrado o dado gravado em {{ f.formatDateTime(p.history.fetchedAt) }} }</span> }
+              </div>
+              @if (p.history && p.critical; as crit) {
+                <div class="charts">
+                  @for (chart of [{ key: 'rainMm', title: 'Chuva média mensal · mm', crit: crit.rain }, { key: 'gustMs', title: 'Rajada máxima média · m/s', crit: crit.gust }]; track chart.key) {
+                    <div>
+                      <div class="chart-head"><span class="label">{{ chart.title }}</span>
+                        <span class="crit">@if (chart.crit.length) { Críticos: {{ f.monthNames(chart.crit) }} } @else { Sem mês crítico }</span></div>
+                      <button class="chart src" [appSource]="f.climateSource(c, p)" [attr.aria-label]="chart.title">
+                        @for (b of f.bars(p.history.monthly, $any(chart.key), chart.crit); track b.month) {
+                          <span class="bar-col"><span class="bar-v">{{ b.text }}</span><span class="bar" [class.critical]="b.critical" [style.height.%]="b.height"></span></span>
+                        }
+                      </button>
+                      <div class="months">@for (m of labels.months; track m) { <span>{{ m }}</span> }</div>
+                    </div>
+                  }
+                </div>
+                @if (p.comment) {
+                  <p class="comment"><button class="src" [appSource]="f.commentSource(c, p)"><span>{{ p.comment.text }}</span><i class="ph-duotone ph-file-magnifying-glass"></i></button></p>
+                } @else if (c.commentUnavailable) {
+                  <p><span class="tag tag-accent-2">Pendente</span> <span class="pend">Comentário com o cronograma: {{ c.commentUnavailable }}</span></p>
+                }
+                @if (p.comparison.length && p.comparison[0].lines.length && c.workbook; as wb) {
+                  <div class="label" style="margin-top: var(--space-4)">Premissa de chuva da planilha (aba Precip) × histórico</div>
+                  <table class="table precip">
+                    <thead><tr><th>Mês</th><th class="num">Histórico (mm)</th>@for (l of p.comparison[0].lines; track l.line) { <th>Linha {{ l.line }}</th> }</tr></thead>
+                    <tbody>
+                      @for (row of p.comparison; track row.month) {
+                        <tr>
+                          <td>{{ labels.months[row.month - 1] }}</td>
+                          <td class="num"><button class="src" [appSource]="f.climateSource(c, p)">{{ row.rainMm === null ? '—' : f.formatNumber(row.rainMm) }}</button></td>
+                          @for (l of row.lines; track l.line) {
+                            <td [class.differs]="l.differs"><button class="src" [appSource]="f.workbookCell(wb, 'Classe de chuva · linha ' + l.line, l.text, l.source)">{{ l.text }}</button>
+                              @if (l.differs) { <span class="tag tag-accent-2">Fora da faixa</span> }</td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                }
+              } @else if (!p.error) {
+                <p class="pend">Sem histórico gravado para este ponto.</p>
+              }
+            </div>
+          }
+          <div class="actions" style="margin-top: var(--space-4)">
+            @if (c.candidates.length || c.municipalities.names.length) {
+              <button class="btn btn-secondary" type="button" (click)="refreshClimate()" [disabled]="climateBusy() || (c.candidates.length > 0 && !c.selection)"><i class="ph-duotone ph-cloud-arrow-down"></i>Consultar histórico</button>
+            }
+            @if (c.candidates.length) { <button class="btn btn-secondary" type="button" (click)="choosingRoutes.set(true)" [disabled]="climateBusy()"><i class="ph-duotone ph-path"></i>Trocar traçados</button> }
+          </div>
+          @if (!c.candidates.length && c.municipalities.names.length) {
+            <p class="note">Sem traçado KMZ: o ponto é o centro dos municípios {{ c.municipalities.names.join(', ') }}.</p>
+          }
+        }
+      }
+    </div>
+  </section>
+
+  @if (view(); as v) {
+    <section class="sec">
+      <div class="side"><h3>Situação da proposta</h3>
+        @if (v.offerControl.current; as cur) {
+          <button class="src side-src" [appSource]="f.offerSource(cur, v.offerControl.lastImport?.importedAt ?? null, 'Situação no Controle de Ofertas')">Controle de Ofertas: {{ cur.status }} <i class="ph-duotone ph-file-magnifying-glass"></i></button>
+        } @else {
+          <div><span class="tag tag-accent-2">Pendente</span> <span class="pend">@if (v.offerControl.lastImport) { sem registro no Controle de Ofertas } @else { Controle de Ofertas não importado }</span></div>
+        }
+      </div>
+      <div class="body">
+        @if (v.offerControl.warning; as w) { <p class="note">{{ w }}</p> }
+        <div class="figures">
+          <div><div class="label">Revisão atual</div>
+            <div class="figure">@if (v.offerControl.current; as cur) { {{ f.formatPlainDate(cur.deliveryDate) || cur.deliveryDateText || '—' }} <small>{{ v.offerControl.result ? labels.result[v.offerControl.result] : '' }}</small> } @else { — }</div>
+          </div>
+          <div><div class="label">Campos do template</div>
+            <div class="pend">Disponível com a montagem da proposta (add-proposal-assembly).</div>
+          </div>
+        </div>
+
+        <div class="label">Pendências · {{ v.pendingList.length }}</div>
+        <table class="table">
+          <thead><tr><th>Campo</th><th>Seção</th><th>Motivo</th></tr></thead>
+          <tbody>
+            @for (p of v.pendingList; track p.key) {
+              <tr><td>{{ p.label }}</td><td>{{ labels.section[p.section] }}</td><td class="pend">{{ p.reason }}</td></tr>
+            } @empty { <tr><td colspan="3" class="pend">Nenhuma pendência.</td></tr> }
+          </tbody>
+        </table>
+
+        <div class="label" style="margin-top: var(--space-6)">Histórico de revisões</div>
+        @for (r of v.offerControl.revisions; track r.id) {
+          <div class="rev">
+            <span class="rev-date">{{ f.formatPlainDate(r.deliveryDate) || r.deliveryDateText || 'sem data' }}</span>
+            <span class="rev-desc">{{ r.project }}@if (r.notes) { <small>{{ r.notes }}</small> }</span>
+            <button class="src" [appSource]="f.offerSource(r, v.offerControl.lastImport?.importedAt ?? null, 'Revisão no Controle de Ofertas')"><span class="tag tag-neutral">{{ r.status }}</span></button>
+          </div>
+        } @empty { <p class="pend">Sem revisões no Controle de Ofertas.</p> }
+        <div class="actions" style="margin-top: var(--space-6)">
+          <button class="btn btn-secondary" type="button" disabled title="Disponível com a montagem da proposta (add-proposal-assembly)"><i class="ph-duotone ph-file-doc"></i>Abrir minuta PT</button>
+          <button class="btn btn-secondary" type="button" disabled title="Disponível com a montagem da proposta (add-proposal-assembly)"><i class="ph-duotone ph-file-doc"></i>Abrir minuta PC</button>
+          <button class="btn btn-ghost" type="button" disabled title="Disponível com a montagem da proposta (add-proposal-assembly)"><i class="ph-duotone ph-check-circle"></i>Aprovar revisão</button>
+        </div>
+      </div>
+    </section>
+  }
+
+  <section class="sec">
+    <div class="side"><h3>Documentos-fonte</h3>
+      <div>{{ f.plural(clientDeliveries(), 'remessa do cliente', 'remessas do cliente') }} · {{ f.plural(scopedFiles().length, 'arquivo inventariado', 'arquivos inventariados') }}</div>
+      @if (fileStatuses().length > 1) {
+        <select class="select input-sm" [value]="fileFilter()" (change)="fileFilter.set($any($event.target).value); fileLimit.set(100)" aria-label="Situação">
+          <option value="">Todas as situações</option>
+          @for (s of fileStatuses(); track s) { <option [value]="s">{{ s }}</option> }
+        </select>
+      }
+    </div>
+    <div class="body">
+      <table class="table">
+        <thead><tr><th>Arquivo</th><th>Seção</th><th>Remessa / revisão</th><th>Situação</th></tr></thead>
+        <tbody>
+          @for (x of shownFiles().slice(0, fileLimit()); track x.id) {
+            <tr>
+              <td><a class="file" [href]="'/api/files/' + x.id + '/content'" target="_blank" rel="noopener">{{ x.name }}</a><small>{{ x.path }}</small></td>
+              <td>{{ x.section ?? '—' }}</td>
+              <td>{{ x.deliveryDate ? f.formatPlainDate(x.deliveryDate) : '' }}@if (x.deliveryDate && x.revision) { · }{{ x.revision ?? '' }}@if (!x.deliveryDate && !x.revision) { — }</td>
+              <td><span class="tag" [class]="'tag ' + f.fileStatus(x).tag">{{ f.fileStatus(x).label }}</span></td>
+            </tr>
+          } @empty { <tr><td colspan="4" class="pend">Nenhum arquivo inventariado.</td></tr> }
+        </tbody>
+      </table>
+      @if (shownFiles().length > fileLimit()) {
+        <button class="btn btn-ghost" type="button" (click)="fileLimit.set(fileLimit() + 200)">Mostrar mais ({{ shownFiles().length - fileLimit() }} restantes)</button>
+      }
+    </div>
+  </section>
+</main>
+}

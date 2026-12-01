@@ -3,10 +3,10 @@
 export type ProviderName = 'anthropic' | 'gemini';
 export const PROVIDERS: ProviderName[] = ['anthropic', 'gemini'];
 
-export type ChatTask = 'classify_document' | 'answer_with_sources' | 'translate_answer' | 'extract_requirements' | 'assess_compliance' | 'describe_change_effect';
+export type ChatTask = 'classify_document' | 'answer_with_sources' | 'translate_answer' | 'extract_requirements' | 'assess_compliance' | 'describe_change_effect' | 'extract_project_field';
 export type EmbeddingTask = 'embed_documents';
 export type ModelTask = ChatTask | EmbeddingTask;
-export const CHAT_TASKS: ChatTask[] = ['classify_document', 'answer_with_sources', 'translate_answer', 'extract_requirements', 'assess_compliance', 'describe_change_effect'];
+export const CHAT_TASKS: ChatTask[] = ['classify_document', 'answer_with_sources', 'translate_answer', 'extract_requirements', 'assess_compliance', 'describe_change_effect', 'extract_project_field'];
 
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 
@@ -38,6 +38,8 @@ export const DEFAULT_TASKS: ModelTasksConfig = {
     extract_requirements: { provider: 'anthropic', model: 'claude-opus-5-5', effort: 'medium', maxTokens: 16000 },
     assess_compliance: { provider: 'anthropic', model: 'claude-opus-5-5', effort: 'medium', maxTokens: 8000 },
     describe_change_effect: { provider: 'anthropic', model: 'claude-opus-5-5', effort: 'low', maxTokens: 4000 },
+    // Página do projeto (add-project-page).
+    extract_project_field: { provider: 'anthropic', model: 'claude-opus-5-5', effort: 'low', maxTokens: 4000 },
   },
   embedding: { provider: 'gemini', model: 'gemini-embedding-001', dimension: 1536 },
 };

@@ -14,7 +14,7 @@ export interface Page {
 
 /** As quatro páginas de uma oportunidade aberta, na ordem do protótipo. */
 export const DEFAULT_PAGES: readonly Page[] = [
-  { id: 'project', label: 'Projeto', icon: 'ph-file-text', available: false, change: 'add-project-page' },
+  { id: 'project', label: 'Projeto', icon: 'ph-file-text', available: true, change: 'add-project-page' },
   { id: 'dashboard', label: 'Dashboard', icon: 'ph-chart-bar', available: false, change: 'add-proposal-dashboard' },
   { id: 'quotes', label: 'Cotações', icon: 'ph-scales', available: false, change: 'add-supplier-quote-ranking' },
   { id: 'query', label: 'Consulta', icon: 'ph-chat-circle-text', available: true, change: 'add-document-ingestion' },

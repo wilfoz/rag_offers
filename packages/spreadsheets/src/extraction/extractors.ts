@@ -253,3 +253,74 @@ export function extractInsulatorStrings(ctx: ExtractionContext, p: InsulatorStri
   });
   return out;
 }
+
+/* ---------- Info&Cond: matriz de condições da oferta ---------- */
+
+export interface ConditionsParams {
+  /** Chave → rótulo do cabeçalho; o primeiro localiza a linha do cabeçalho, os demais são procurados nela. */
+  headers: Record<string, string>;
+  groupColumn: string;
+  itemColumn: string;
+  /** Rótulo do grupo (coluna de grupos) → chave do grupo. */
+  groups: Record<string, string>;
+  /** Grupos de perguntas (IMPUESTOS): a primeira célula preenchida à direita do item é a resposta (`answer`). */
+  answerGroups?: string[];
+  /** Linhas lidas abaixo do cabeçalho. */
+  maxRows: number;
+}
+
+/**
+ * Matriz "CONDICIONES": cada item (coluna de itens) dentro de um grupo (coluna de grupos), com o valor de cada
+ * cabeçalho. O valor de um cabeçalho é a primeira célula preenchida entre a coluna do rótulo e a coluna antes do
+ * cabeçalho seguinte (os rótulos ocupam células mescladas). Sem o cabeçalho, registra a ausência da matriz.
+ */
+export function extractConditions(ctx: ExtractionContext, p: ConditionsParams): TechnicalDatum[] {
+  const s = ctx.sheet;
+  const [firstKey, firstLabel] = Object.entries(p.headers)[0];
+  const anchor = s.find(firstLabel, { exact: true });
+  if (!anchor) {
+    ctx.addFinding({ kind: 'missing_label', detail: `Matriz de condições sem o cabeçalho "${firstLabel}": responsáveis por item não extraídos` });
+    return [];
+  }
+  const headers = [{ key: firstKey, c: anchor.c }];
+  for (const [key, label] of Object.entries(p.headers).slice(1)) {
+    const x = s.find(label, { fromRow: anchor.r, toRow: anchor.r });
+    if (x) headers.push({ key, c: x.c });
+    else ctx.addFinding({ kind: 'missing_label', detail: `Matriz de condições sem o cabeçalho "${label}"` });
+  }
+  headers.sort((a, b) => a.c - b.c);
+  const spans = headers.map((h, i) => ({ key: h.key, from: h.c, to: (headers[i + 1]?.c ?? h.c + 6) - 1 }));
+  const cg = col(p.groupColumn), ci = col(p.itemColumn);
+  const groups = Object.entries(p.groups).map(([label, key]) => ({ label: normalizeLabel(label), key }));
+  const out: TechnicalDatum[] = [];
+  const datum = (key: string, read: CellRead): TechnicalDatum =>
+    ({ sheet: ctx.official, line: null, group: 'conditions', key, value: read.value, source: read.source, ...(read.error ? { error: read.error } : {}) });
+  let group: { key: string; r: number } | null = null;
+  let n = 0;
+  for (const r of s.rows()) {
+    if (r <= anchor.r || r > anchor.r + p.maxRows) continue;
+    const g = normalizeLabel(s.text(r, cg));
+    const found = g ? groups.find((x) => g.startsWith(x.label)) : undefined;
+    if (found) { group = { key: found.key, r }; continue; }
+    const item = s.text(r, ci);
+    if (!item || !group) continue;
+    const prefix = `item ${++n}`;
+    out.push({ sheet: ctx.official, line: null, group: 'conditions', key: `${prefix}|group`, value: group.key, source: ctx.ref(group.r, cg) });
+    out.push(datum(`${prefix}|name`, ctx.read(r, ci, 'text')));
+    if (p.answerGroups?.includes(group.key)) {
+      for (let c = spans[0].from; c <= spans[spans.length - 1].to; c++) {
+        const x = ctx.read(r, c, 'text');
+        if (!x.empty) { out.push(datum(`${prefix}|answer`, x)); break; }
+      }
+      continue;
+    }
+    for (const span of spans) {
+      for (let c = span.from; c <= span.to; c++) {
+        const x = ctx.read(r, c, 'text');
+        if (!x.empty) { out.push(datum(`${prefix}|${span.key}`, x)); break; }
+      }
+    }
+  }
+  if (!n) ctx.addFinding({ kind: 'warning', detail: 'Matriz de condições sem itens abaixo do cabeçalho' });
+  return out;
+}

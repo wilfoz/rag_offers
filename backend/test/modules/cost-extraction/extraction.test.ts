@@ -133,7 +133,7 @@ describe.skipIf(noDatabase)('extração da planilha de custo', () => {
     expect(r.reused).toBe(false);
 
     const ext = (await db.query(`SELECT * FROM extraction WHERE id = $1`, [r.extractionId])).rows[0];
-    expect(ext).toMatchObject({ status: 'completed', source: 'workbook', scope: '', map_version: '2.0.0', file_name: path.basename(REL) });
+    expect(ext).toMatchObject({ status: 'completed', source: 'workbook', scope: '', map_version: '2.1.0', file_name: path.basename(REL) });
     const lines = (await db.query(`SELECT number, length_km, datos_length_km, length_source, source, sheets FROM extraction_line WHERE extraction_id = $1 ORDER BY number`, [r.extractionId])).rows;
     // Extensão oficial: a de R{n}; a de Datos fica para conferência.
     expect(lines.map((l) => [l.number, l.length_km, l.length_source, l.source.lengthKm, l.datos_length_km, l.sheets.R]))

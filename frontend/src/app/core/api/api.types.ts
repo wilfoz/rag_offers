@@ -2,6 +2,7 @@
  * Formatos devolvidos pela API (contrato em openspec/changes/refactor-english-clean-architecture/design.md,
  * seção "API (rotas e JSON)"). JSON em camelCase.
  */
+import type { Source } from '../source-panel/source';
 
 export type OpportunityCategory = 'proposal' | 'auction_study' | 'non_standard';
 export type AnalysisStatus = 'not_analyzed' | 'analyzing' | 'changed' | 'analyzed';
@@ -375,4 +376,80 @@ export interface ChangedPassage { key: string; locator: string; before: string; 
 export interface DeliveryComparisonView {
   from: string; to: string; added: DeliveryDocumentRef[]; removed: DeliveryDocumentRef[];
   changed: { before: DeliveryDocumentRef; after: DeliveryDocumentRef; passages: ChangedPassage[]; truncated: boolean; note: string | null }[];
+}
+
+/* ---------- Página do projeto e clima (add-project-page) ---------- */
+
+export type ProjectSectionId = 'general' | 'engineering' | 'scope' | 'commercial';
+export type ScopeColumn = 'contractor' | 'client_supply' | 'excluded';
+
+export interface ProjectField {
+  key: string;
+  section: ProjectSectionId;
+  label: string;
+  status: 'filled' | 'pending';
+  value: string | null;
+  reason: string | null;
+  source: Source | null;
+  column?: ScopeColumn;
+}
+
+export interface WorkbookRef { extractionId: string; fileId: string | null; fileName: string; path: string | null; revision: string | null; extractedAt: string | null }
+
+/** GET /opportunities/:id/project. */
+export interface ProjectPageView {
+  opportunity: { id: string; folder: string; code: string | null; client: string | null; project: string | null; category: OpportunityCategory };
+  scope: string;
+  scopes: string[];
+  workbook: WorkbookRef | null;
+  fieldRun: { id: string; status: 'queued' | 'running' | 'completed' | 'failed'; createdAt: string; finishedAt: string | null; error: string | null; found: number; fields: number; rejected: number } | null;
+  sections: { id: ProjectSectionId; fields: number; pending: number }[];
+  fields: ProjectField[];
+  pendingList: { key: string; section: ProjectSectionId; label: string; reason: string | null }[];
+  offerControl: {
+    lastImport: { id: string; fileName: string; importedAt: string; records: number } | null;
+    codes: string[];
+    current: OfferControlRecord | null;
+    result: OfferResult | null;
+    warning: string | null;
+    revisions: OfferControlRecord[];
+    noRecord: boolean;
+    ambiguous: { codes: string[] } | null;
+  };
+}
+
+export interface MonthlyClimate { month: number; rainMm: number | null; gustMs: number | null; years: number }
+export interface PhaseWindow { phase: 'civil' | 'erection' | 'stringing'; firstMonth: number; lastMonth: number; from: string; to: string; monthsOfYear: number[]; sheets: string[]; startRef: string | null; endRef: string | null }
+
+export interface ClimateCandidate {
+  documentId: string; fileId: string; memberPath: string; name: string; path: string; section: string | null; revision: string | null; deliveryDate: string | null;
+  axisName: string | null; axisRule: 'name' | 'longest' | null; axisLengthKm: number | null; municipalities: string[]; suggested: boolean; selected: boolean;
+}
+
+export interface ClimatePointView {
+  id: string; origin: 'route' | 'municipalities'; documentId: string | null; label: string; latitude: number; longitude: number;
+  axisName: string | null; axisLengthKm: number | null; municipalities: string[] | null; historyId: string | null; distanceKm: number | null;
+  attemptedAt: string | null; error: string | null;
+  history: { id: string; provider: string; latitude: number; longitude: number; gridLatitude: number | null; gridLongitude: number | null; elevation: number | null; startDate: string; endDate: string; monthly: MonthlyClimate[]; fetchedAt: string } | null;
+  critical: { rain: number[]; gust: number[] } | null;
+  comparison: { month: number; rainMm: number | null; lines: { line: number; text: string; source: string; band: { min: number | null; max: number | null } | null; differs: boolean | null }[] }[];
+  comment: { text: string; coincidences: { kind: 'rain' | 'gust'; phase: PhaseWindow['phase']; months: number[] }[] } | null;
+}
+
+/** GET /opportunities/:id/climate. */
+export interface ClimateView {
+  provider: { name: string; label: string; historyUrl: string };
+  period: { start: string; end: string };
+  years: number;
+  candidates: ClimateCandidate[];
+  selection: { documentIds: string[]; confirmedAt: string } | null;
+  municipalities: { names: string[]; origin: { kind: 'route' | 'project_field'; documentId: string | null; fileId: string | null; path: string | null } | null };
+  workbook: WorkbookRef | null;
+  startDate: { value: string; source: string } | null;
+  windows: PhaseWindow[];
+  commentUnavailable: string | null;
+  points: ClimatePointView[];
+  pending: string | null;
+  callsToday: number;
+  dailyLimit: number;
 }

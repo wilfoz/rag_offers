@@ -6,7 +6,7 @@ import { openWorkbookReader, normalizeLabel, columnNumber, type Sheet, type Work
 import { isSeriesSheet, loadExtractionMap, seriesSheetName, type ExtractionMap, type MonthlySeriesDefinition, type SheetDefinition } from './extraction-map';
 import type { Finding, Indicator, TechnicalDatum, TransmissionLine, WorkbookExtraction } from './model';
 import { ExtractionContext, readFields, readLineTable, readMatrix, readMonthlySeries, readTable } from './engine';
-import { crewsStreamReader, extractInsulatorStrings, extractSchedule, extractSoils } from './extractors';
+import { crewsStreamReader, extractConditions, extractInsulatorStrings, extractSchedule, extractSoils } from './extractors';
 
 export interface FolderIdentity {
   /** Cliente identificado pelo nome da pasta (null quando a pasta não traz cliente). */
@@ -171,6 +171,7 @@ export function extractCostWorkbook(source: string | Uint8Array, options: Extrac
     if (d.extractor === 'schedule') out.schedule.push(...extractSchedule(ctx, p));
     else if (d.extractor === 'soils') out.technicalData.push(...extractSoils(ctx, p, validLines));
     else if (d.extractor === 'insulator_strings') out.technicalData.push(...extractInsulatorStrings(ctx, p, validLines));
+    else if (d.extractor === 'conditions') out.technicalData.push(...extractConditions(ctx, p));
   }
 
   /** Bloco de pessoal indireto vazio no histograma: confere a quantidade de cargos da aba Indirectos. */

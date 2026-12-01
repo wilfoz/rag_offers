@@ -1,6 +1,6 @@
 {
   "model": "Calculo LT",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Mapa de extração da planilha de custo de linhas de transmissão. Rótulos e endereços conferidos nas planilhas-piloto Engie Asa Branca (R2.v04), Celeo Lote 4 (V08d CIERRE) e Axia Lote 02 (R2 COM REIDI). O endereço é só verificação: vale a posição do rótulo. Decisões do orçamentista de 28/11/2026: a extensão oficial de cada linha é a de R{n} (Datos fica como conferência); a aba Risk{n} é extraída.",
   "series": [
     "CR",
@@ -15,9 +15,9 @@
     {
       "sheet": "Info&Cond",
       "category": "identification",
-      "description": "Identificação da oferta como consta na planilha. Usada só para conferência: a identidade vem da pasta e do Controle de Ofertas.",
+      "description": "Identificação da oferta como consta na planilha (só para conferência: a identidade vem da pasta e do Controle de Ofertas) e matriz de condições: responsável por item (CLIENTE ou ELECNOR), faturamento direto aceito pelo cliente e risco de câmbio (add-project-page).",
       "limits": {
-        "rows": 60,
+        "rows": 160,
         "cols": 40
       },
       "fields": [
@@ -97,7 +97,29 @@
           "address": "T30",
           "type": "date"
         }
-      ]
+      ],
+      "extractor": "conditions",
+      "params": {
+        "headers": {
+          "responsible": "RESPONSABLE",
+          "direct_billing": "CLIENTE ACEPTA",
+          "currency_risk": "RIESGO D"
+        },
+        "groupColumn": "E",
+        "itemColumn": "F",
+        "groups": {
+          "INGENIERIA": "engineering",
+          "SUMINISTROS": "supply",
+          "CONSTRUCCION": "construction",
+          "MEDIOAMBIENTE": "environment",
+          "SERVIDUMBRES": "easements",
+          "IMPUESTOS": "taxes"
+        },
+        "answerGroups": [
+          "taxes"
+        ],
+        "maxRows": 100
+      }
     },
     {
       "sheet": "Datos",

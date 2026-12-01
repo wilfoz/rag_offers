@@ -5,6 +5,7 @@ import { CostWorkbookPage } from './features/cost-workbook/cost-workbook-page';
 import { OpportunitiesPage } from './features/opportunities/opportunities-page';
 import { OpportunityPage } from './features/opportunity/opportunity-page';
 import { Overview } from './features/opportunity/overview';
+import { ProjectPage } from './features/project/project-page';
 import { QueryPage } from './features/query/query-page';
 import { RfpPage } from './features/rfp/rfp-page';
 
@@ -23,6 +24,7 @@ export const routes: Routes = [
     component: OpportunityPage,
     children: [
       { path: '', component: Overview, title: 'Oportunidade · RAG-Ofertas' },
+      { path: 'project', component: ProjectPage, title: 'Projeto · RAG-Ofertas' },
       { path: 'cost-workbook', component: CostWorkbookPage, title: 'Planilha vigente · RAG-Ofertas' },
       { path: 'query', component: QueryPage, title: 'Consulta · RAG-Ofertas' },
       { path: 'rfp', component: RfpPage, title: 'Análise do RFP · RAG-Ofertas' },

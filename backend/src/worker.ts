@@ -9,6 +9,8 @@ import { DeliveryComparison } from './modules/rfp-analysis/application/delivery-
 import { GenerateRfpAnalysis } from './modules/rfp-analysis/application/generate-rfp-analysis.use-case.js';
 import { ANALYZE_RFP_TASK, SUGGEST_EFFECTS_TASK } from './modules/rfp-analysis/application/ports.js';
 import { RunInventory } from './modules/inventory/application/run-inventory.use-case.js';
+import { FillProjectFields } from './modules/project-page/application/fill-project-fields.use-case.js';
+import { FILL_PROJECT_FIELDS_TASK } from './modules/project-page/application/ports.js';
 import { INVENTORY_TASK } from './modules/inventory/application/task-types.js';
 import { Database } from './shared/database/database.js';
 import { migrate } from './shared/database/migrate.js';
@@ -32,6 +34,8 @@ async function bootstrap() {
   const comparison = ctx.get(DeliveryComparison);
   worker.register(ANALYZE_RFP_TASK, (t) => rfp.execute(String(t.payload.analysisId)));
   worker.register(SUGGEST_EFFECTS_TASK, (t) => comparison.executeEffects(t.payload as { opportunityId: string; scope: string; from: string; to: string }));
+  const fields = ctx.get(FillProjectFields);
+  worker.register(FILL_PROJECT_FIELDS_TASK, (t) => fields.execute(String(t.payload.runId)));
   const stop = () => { void worker.stop().then(() => ctx.close()); };
   process.once('SIGTERM', stop);
   process.once('SIGINT', stop);
