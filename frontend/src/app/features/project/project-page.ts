@@ -1,7 +1,8 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService, errorMessage } from '../../core/api/api.service';
-import type { ClimatePointView, ClimateView, OpportunityFile, ProjectField, ProjectPageView, ProjectSectionId } from '../../core/api/api.types';
+import type { AssemblyView, ClimatePointView, ClimateView, OpportunityFile, ProjectField, ProjectPageView, ProjectSectionId } from '../../core/api/api.types';
+import { draftFile, draftPendings, fieldCount, latestDraft } from '../assembly/assembly';
 import { CurrentOpportunity } from '../../core/layout/current-opportunity';
 import { SourceDirective } from '../../core/source-panel/source.directive';
 import { ANALYSIS_STATUS_LABEL, formatDateTime, formatNumber, formatPlainDate } from '../../shared/formatting/formatting';
@@ -30,6 +31,12 @@ export class ProjectPage implements OnInit, OnDestroy {
   protected readonly opportunity = this.current.value;
   protected readonly scope = signal('');
   protected readonly view = signal<ProjectPageView | null>(null);
+  protected readonly assembly = signal<AssemblyView | null>(null);
+  /** Última revisão montada da proposta (add-proposal-assembly). */
+  protected readonly draft = computed(() => latestDraft(this.assembly()?.drafts ?? []));
+  protected readonly draftPendings = computed(() => { const d = this.draft(); return d ? draftPendings(d) : []; });
+  protected readonly draftCount = computed(() => { const d = this.draft(); return d ? fieldCount(d) : null; });
+  protected readonly draftFile = draftFile;
   protected readonly climate = signal<ClimateView | null>(null);
   protected readonly files = signal<OpportunityFile[]>([]);
   protected readonly routes = signal<Set<string>>(new Set());
@@ -84,7 +91,37 @@ export class ProjectPage implements OnInit, OnDestroy {
     this.fileLimit.set(FILE_PAGE);
     // A página devolve o escopo efetivo (o primeiro lote, num estudo de leilão sem lote escolhido); o clima segue esse escopo.
     await this.load();
-    await this.loadClimate();
+    await Promise.all([this.loadClimate(), this.loadAssembly()]);
+  }
+
+  private async loadAssembly(): Promise<void> {
+    const o = this.opportunity();
+    if (!o) return;
+    try {
+      this.assembly.set(await this.api.assembly(o.id, this.scope()));
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    }
+  }
+
+  protected draftUrl(name: string): string {
+    const d = this.draft();
+    return d ? this.api.draftFileUrl(d.id, name) : '';
+  }
+
+  async approveDraft(): Promise<void> {
+    const d = this.draft();
+    if (!d) return;
+    this.busy.set(true);
+    try {
+      await this.api.approveDraft(d.id);
+      await this.loadAssembly();
+      this.notice.set(`Revisão R${d.revision} aprovada. A entrega ao cliente é registrada no Controle de Ofertas.`);
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   private async load(): Promise<void> {

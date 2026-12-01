@@ -71,7 +71,30 @@ Os dois templates usam sequências de "X" (`XXXX`, `20XX-XXX-…`) como marcador
 - o preenchimento precisa de um mapa de campos por posição no documento (parágrafo ou célula), mantido junto com o template;
 - após o preenchimento, qualquer "XX" restante no documento é uma pendência a listar.
 
-Recomendação: trocar os marcadores por nomes (por exemplo `{{cliente}}`) numa cópia do template. Isso é uma decisão da equipe de ofertas.
+Decisão do orçamentista (01/12/2026): os originais não mudam; uma cópia de cada template, com marcadores nomeados, fica em `templates/marcadores/`. As cópias são geradas por `npm run mark-templates -w backend` a partir da lista de substituições em `backend/src/modules/proposal-assembly/domain/template-marks.ts` (texto do original → marcador). O comando não sobrescreve uma cópia existente, que pode ter edições da equipe, salvo com `--force`. A equipe pode editar as cópias no Word; um marcador quebrado aparece como pendência na montagem.
+
+### Mapa de campos
+
+Declarado em `backend/src/modules/proposal-assembly/domain/field-map.ts`. Campo sem valor recebe `[PENDENTE: rótulo]`, destacado em amarelo; o valor de exemplo do template nunca fica.
+
+| Marcador | Documento | Fonte |
+|---|---|---|
+| `{{revision}}`, `{{issue_date}}`, `{{issue_date_long}}` | PT e PC | Revisão gerada e data de emissão da minuta |
+| `{{document_number}}`, `{{proposal_number_pt}}`, `{{proposal_number_pc}}`, `{{opportunity_code}}` | PT e PC | Nome da pasta da oportunidade e revisão |
+| `{{client}}`, `{{recipient}}`, `{{project}}`, `{{states}}`, `{{municipalities}}` | PT e PC | Campos da página do projeto (Controle de Ofertas, pasta ou documentos do cliente), com a fonte deles |
+| `{{price_base_date}}` | PC | Campo "data-base de preços" da página do projeto |
+| `{{reference}}`, `{{elaborated_by}}`, `{{project_description}}` | PT e PC | Sem fonte na base: preenchimento manual |
+| `{{lines_list}}`, `{{line_name}}` | PT | Aba `Datos` |
+| `{{line_length}}` | PT | Extensão da linha (`R{n}`, `Datos` para conferência) |
+| `{{circuit_type}}`, `{{phases}}` | PT | Nº de circuitos em `R{n}` (fases = 3 × circuitos) |
+| `{{conductor}}`, `{{cables_per_phase}}`, `{{bundle}}` | PT | Aba `Condutores` |
+| `{{shield_wire}}`, `{{opgw}}` | PT | Cabos com extensão na aba `CG` |
+| `{{insulator}}`, `{{suspension_strings}}`, `{{dead_end_strings}}` | PT | Aba `Cadenas` |
+| `{{structures}}` | PT | Estaiadas e autoportantes na aba `Torres` |
+| `{{price_line_name}}`, `{{price_with_reidi}}`, `{{price_without_reidi}}` | PC | "TOTAL EPC" de `R{n}`, venda, das planilhas com e sem REIDI |
+| `{{total_with_reidi}}`, `{{total_without_reidi}}` | PC | "TOTAL EPC" de `RT`, venda, das planilhas com e sem REIDI |
+
+A tabela de características da PT é repetida para cada linha de transmissão; na tabela de preços da PC, a linha "LT" é repetida por linha, seguida do TOTAL.
 
 ## 4. Controle de Ofertas
 
@@ -102,3 +125,21 @@ Pontos de atenção:
 - O nome do arquivo traz a data; o sistema deve aceitar versões novas do arquivo.
 
 Outras abas (contratações por ano, apresentações mensais, gráficos) são derivadas e não precisam ser importadas na primeira versão.
+
+## 5. Conferência da montagem com a proposta entregue (01/12/2026)
+
+Minuta montada pelo comando de conferência (`npm run assemble-proposal -w backend -- --opportunity 2`) para a ENGIE Asa Branca, com a planilha vigente indicada, e comparada com a PT-R1 (16/04/2026) e a PC-R2 (30/04/2026) entregues; são as últimas revisões com texto extraído (as PT-R2, PT-R3 e PC-R5 em PDF não têm camada de texto). Resultado: 61 de 69 campos com fonte; a planilha de preços do cliente (Anexo XII) recebeu as 12 células sugeridas e confirmadas em teste.
+
+| Item | Minuta | Entregue | Leitura |
+|---|---|---|---|
+| Total com REIDI | R$ [valor omitido] | R$ [valor omitido] | Confere |
+| Preço por trecho | Três linhas, como na planilha (Trecho 1, Trecho 2, João Neiva 2 – Viana 2) | Duas linhas: os trechos 1 e 2 somados como uma LT; R$ [valor omitido] passados de João Neiva – Viana para Medeiros Neto – João Neiva | A redistribuição foi decisão da equipe após a planilha; a minuta segue a planilha |
+| Extensão | 101,4 km + 172,8 km; 75,4 km | 274,190 km; 75,433 km | Confere (soma dos trechos); a entrega usa três casas |
+| Condutor | AAAC 829 Liga 1120; AAAC 838 Liga 1120 | CAL 828,1 Liga 1120; CAL 838 Liga 1120 | Nome da aba `Condutores`; a equipe usa a nomenclatura CAL |
+| Tipo de feixe | Sêxtuplo (6 cabos por fase) | Expandido | A planilha não informa o arranjo do feixe |
+| Para-raios | Nomes completos da aba `CG` | Dotterel 176,9 – EAR 3/8" | Mesmos cabos, texto resumido na entrega |
+| Isoladores e cadeias | Nomes das cadeias da aba `Cadenas` | "Polimérico 160, 210, 240 kN"; "Simples tipos I, V e J"; "Quadrupla" | Mesmo conteúdo, texto resumido na entrega |
+| Estruturas | Estaiada e Autoportante | Crossrope e Autoportante | A aba `Torres` conta a cross-rope como estaiada |
+| Data-base | fevereiro de 2026 (documentos do cliente) | abril de 2026 | A equipe atualizou a data-base na revisão |
+
+Os textos da tabela de características saem da planilha como estão; a equipe resume e ajusta a nomenclatura na revisão da minuta. Nenhum original foi alterado: os templates originais não mudaram no git, o Anexo XII confere com o hash do inventário e as pastas de propostas e de templates são montadas somente leitura.

@@ -485,3 +485,57 @@ export interface DashboardView {
   lines: { number: number; name: string }[];
   views: DashboardViewData[];
 }
+
+/* ---------- Montagem da proposta (add-proposal-assembly) ---------- */
+
+export type DraftFileKind = 'PT' | 'PC' | 'histogram' | 'prices' | 'schedule';
+
+export interface DraftField { key: string; label: string; line: number | null; status: 'filled' | 'pending'; value: string | null; reason: string | null; source: Source | null }
+export interface DraftChange { key: string; label: string; line: number | null; kind: 'filled' | 'changed' | 'resolved' | 'pending'; before: string | null; after: string | null }
+
+export interface ProposalDraft {
+  id: string; opportunityId: string; scope: string; revision: number; status: 'draft' | 'approved'; folder: string;
+  files: { kind: DraftFileKind; name: string }[]; fields: DraftField[]; leftovers: string[];
+  complementary: { fileId: string; path: string }[]; changes: DraftChange[] | null;
+  extractionId: string | null; createdAt: string; approvedAt: string | null;
+}
+
+/** GET /opportunities/:id/assembly. */
+export interface AssemblyView {
+  scope: string;
+  scopes: string[];
+  opportunity: ProjectPageView['opportunity'];
+  workbook: WorkbookRef | null;
+  offerControl: ProjectPageView['offerControl'];
+  delivered: { id: string; path: string }[];
+  templates: { PT: string | null; PC: string | null };
+  nextRevision: number;
+  defaultFolder: string;
+  nextFiles: string[];
+  drafts: ProposalDraft[];
+}
+
+export interface AssembleResult { draft: ProposalDraft; folder: string; files: ProposalDraft['files']; fields: DraftField[]; leftovers: string[]; changes: DraftChange[] | null }
+
+export type ClientModelKind = 'prices' | 'schedule';
+
+export interface ModelDocument { documentId: string; fileId: string; name: string; path: string; memberPath: string | null; deliveryDate: string | null; revision: string | null; kind: ClientModelKind | null }
+
+export interface CostFact { id: string; label: string; value: number; sheet: string; cell: string; file: string; fileId: string | null; revision: string | null }
+
+export interface PriceSuggestion {
+  id: string; modelId: string; sheet: string; cell: string; rowText: string | null; fact: CostFact; reason: string | null;
+  status: 'suggested' | 'confirmed' | 'rejected'; decidedAt: string | null;
+}
+
+export interface ClientModel {
+  id: string; opportunityId: string; scope: string; kind: ClientModelKind; document: ModelDocument;
+  status: 'chosen' | 'suggesting' | 'suggested' | 'failed'; taskId: string | null; error: string | null; chosenAt: string;
+  suggestions: PriceSuggestion[];
+}
+
+/** GET /opportunities/:id/assembly/price-models. */
+export interface PriceModelsView {
+  documents: ModelDocument[];
+  models: { kind: ClientModelKind; label: string; model: ClientModel | null }[];
+}

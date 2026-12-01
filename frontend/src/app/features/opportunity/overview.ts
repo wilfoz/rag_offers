@@ -26,6 +26,7 @@ interface SectionRow { section: string; total: number; added: number; changed: n
           </div>
           <div class="actions">
             <a class="btn btn-secondary" [routerLink]="['rfp']"><i class="ph-duotone ph-list-checks"></i>Análise do RFP</a>
+            <a class="btn btn-secondary" [routerLink]="['assembly']"><i class="ph-duotone ph-file-plus"></i>Montar proposta</a>
             <a class="btn btn-primary" [routerLink]="['cost-workbook']"><i class="ph-duotone ph-file-xls"></i>Planilha vigente</a>
           </div>
         </div>

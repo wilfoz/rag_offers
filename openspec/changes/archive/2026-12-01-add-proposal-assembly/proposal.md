@@ -2,7 +2,9 @@
 
 ## Why
 
-Montar a Proposta Técnica e a Comercial a partir dos templates é trabalho manual e repetitivo, e a cada remessa de documentos é preciso revisar o que mudou. O workflow (passos 5 a 8) pede que o agente monte a proposta, registre as pendências e a revise quando chegarem novas informações. As fichas FI.ELN.GEN-06.06 também devem ser preenchidas pelo agente.
+Montar a Proposta Técnica e a Comercial a partir dos templates é trabalho manual e repetitivo, e a cada remessa de documentos é preciso revisar o que mudou. O workflow (passos 5 a 8) pede que o agente monte a proposta, registre as pendências e a revise quando chegarem novas informações.
+
+Em 01/12/2026 as fichas FI.ELN.GEN-06.06 saíram desta mudança para `add-opportunity-forms`.
 
 ## What Changes
 
@@ -12,14 +14,12 @@ Montar a Proposta Técnica e a Comercial a partir dos templates é trabalho manu
 - Arquivos gerados gravados na pasta de destino escolhida pelo usuário.
 - Registro do que foi preenchido, com a fonte, e das pendências.
 - Revisão da proposta com arquivos complementares, gerando nova revisão.
-- Preenchimento das fichas FI.ELN.GEN-06.06 A, B e C.
 
 ## Capabilities
 
 ### New Capabilities
 
 - `proposal-assembly`: Montagem e revisão da proposta a partir de template.
-- `opportunity-forms`: Preenchimento das fichas FI.ELN.GEN-06.06.
 
 ### Modified Capabilities
 

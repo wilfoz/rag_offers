@@ -13,7 +13,9 @@
     "migrate": "node dist/shared/database/migrate.js",
     "load-initial-base": "node dist/modules/cost-extraction/infrastructure/cli/load-initial-base.js",
     "compare-providers": "node dist/modules/knowledge-search/infrastructure/cli/compare-providers.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "mark-templates": "node dist/modules/proposal-assembly/infrastructure/cli/mark-templates.js",
+    "assemble-proposal": "node dist/modules/proposal-assembly/infrastructure/cli/assemble-proposal.js"
   },
   "dependencies": {
     "@langchain/anthropic": "^1.6.6",

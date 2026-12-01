@@ -2,6 +2,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type {
+  AssembleResult,
+  AssemblyView,
   CostStudy,
   CostStudySelectionInput,
   EnqueueResult,
@@ -10,6 +12,10 @@ import type {
   KnowledgeFilterOptions,
   KnowledgeFilters,
   KnowledgeQuery,
+  PriceModelsView,
+  PriceSuggestion,
+  ProposalDraft,
+  ClientModel,
   Opportunity,
   OpportunityFile,
   OpportunityOfferControl,
@@ -185,5 +191,41 @@ export class ApiService {
 
   dashboard(id: string, scope: string) {
     return firstValueFrom(this.http.get<DashboardView>(`/api/opportunities/${id}/dashboard`, { params: { scope } }));
+  }
+
+
+  // Montagem da proposta (add-proposal-assembly).
+
+  assembly(id: string, scope: string) {
+    return firstValueFrom(this.http.get<AssemblyView>(`/api/opportunities/${id}/assembly`, { params: { scope } }));
+  }
+
+  assemble(id: string, input: { scope: string; folder?: string; complementaryFileIds?: string[] }) {
+    return firstValueFrom(this.http.post<AssembleResult>(`/api/opportunities/${id}/assembly`, input));
+  }
+
+  approveDraft(draftId: string) {
+    return firstValueFrom(this.http.post<ProposalDraft>(`/api/proposal-drafts/${draftId}/approve`, {}));
+  }
+
+  /** Endereço do arquivo gerado de uma revisão (download). */
+  draftFileUrl(draftId: string, name: string): string {
+    return `/api/proposal-drafts/${draftId}/files/${encodeURIComponent(name)}`;
+  }
+
+  priceModels(id: string, scope: string) {
+    return firstValueFrom(this.http.get<PriceModelsView>(`/api/opportunities/${id}/assembly/price-models`, { params: { scope } }));
+  }
+
+  choosePriceModel(id: string, input: { scope: string; kind: string; documentId: string }) {
+    return firstValueFrom(this.http.post<Omit<ClientModel, 'suggestions'>>(`/api/opportunities/${id}/assembly/price-models`, input));
+  }
+
+  suggestPriceMapping(modelId: string) {
+    return firstValueFrom(this.http.post<{ taskId: string; created: boolean }>(`/api/price-models/${modelId}/suggestions`, {}));
+  }
+
+  decidePriceSuggestion(id: string, status: PriceSuggestion['status']) {
+    return firstValueFrom(this.http.put<PriceSuggestion>(`/api/price-suggestions/${id}`, { status }));
   }
 }

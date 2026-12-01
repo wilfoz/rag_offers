@@ -1,0 +1,222 @@
+@if (opportunity(); as o) {
+<main class="pagina">
+  <div class="head">
+    <div>
+      <div class="kicker">{{ o.code ?? o.folder }}@if (o.client) { · {{ o.client }} }@if (scope()) { · {{ scope() }} } · passos 6 a 8 do workflow</div>
+      <h1 class="titulo">Montar proposta</h1>
+      @if (delivered()) {
+        <p class="lead">Esta oportunidade já tem proposta entregue. O sistema não monta nada: só analisa a proposta e gera a página do projeto e o dashboard.</p>
+      } @else {
+        <p class="lead">O sistema preenche o que tem fonte e lista o restante como pendência. O resultado é uma minuta para revisão; nenhum arquivo existente é sobrescrito.</p>
+      }
+    </div>
+    <div class="actions">
+      <a class="btn btn-secondary" [routerLink]="['/opportunities', o.id, 'project']"><i class="ph-duotone ph-file-text"></i>Página do projeto</a>
+      @if (!delivered()) {
+        <button class="btn btn-primary" type="button" (click)="assemble()" [disabled]="busy() || !!blocker()" [title]="blocker() ?? ''">
+          <i class="ph-duotone ph-file-plus"></i>@if (latest()) { Gerar revisão R{{ view()?.nextRevision }} } @else { Montar minuta R0 }
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (view(); as v) {
+    @if (v.scopes.length > 1) {
+      <div class="seg" role="radiogroup" aria-label="Lote">
+        @for (s of v.scopes; track s) {
+          <label class="seg-opt"><input type="radio" name="scope" [checked]="s === scope()" (change)="selectScope(s)"><span>{{ s || 'Oportunidade' }}</span></label>
+        }
+      </div>
+    }
+  }
+
+  @if (error(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+  @if (notice(); as n) { <p class="note" role="status">{{ n }}</p> }
+
+  @if (view(); as v) {
+    @if (delivered()) {
+      <section class="sec">
+        <div class="side"><h3>Proposta entregue</h3><div>{{ f.plural(v.delivered.length, 'arquivo', 'arquivos') }} em "Proposta Entregue"</div></div>
+        <div class="body">
+          @for (d of v.delivered; track d.id) { <div class="row"><div class="v">{{ d.path }}</div></div> }
+          <div class="actions" style="margin-top: var(--space-4)">
+            <a class="btn btn-secondary" [routerLink]="['/opportunities', o.id, 'project']"><i class="ph-duotone ph-file-text"></i>Abrir página do projeto</a>
+            <a class="btn btn-primary" [routerLink]="['/opportunities', o.id, 'dashboard']"><i class="ph-duotone ph-chart-bar"></i>Abrir dashboard</a>
+          </div>
+        </div>
+      </section>
+    } @else {
+      <section class="sec">
+        <div class="side"><h3>Modelos</h3><div>2 templates · {{ f.plural(models()?.documents?.length ?? 0, 'planilha do cliente', 'planilhas do cliente') }}</div></div>
+        <div class="body">
+          @if (blocker(); as b) { <p class="pend">{{ b }}.@if (!v.workbook) { <a [routerLink]="['/opportunities', o.id, 'cost-workbook']">Planilha vigente</a> }</p> }
+
+          <div class="step"><div class="n">1</div><div>
+            <h4>Proposta Técnica e Proposta Comercial</h4>
+            <div class="row"><div class="k">Template da Proposta Técnica</div><div class="v">@if (v.templates.PT) { {{ v.templates.PT }} } @else { <span class="pend">Não encontrado: rode "npm run mark-templates -w backend"</span> }</div></div>
+            <div class="row"><div class="k">Template da Proposta Comercial</div><div class="v">@if (v.templates.PC) { {{ v.templates.PC }} } @else { <span class="pend">Não encontrado: rode "npm run mark-templates -w backend"</span> }</div></div>
+            <p class="note" style="margin-top: var(--space-2)">Cópias dos templates da empresa com marcadores nomeados; os originais não mudam.
+              @if (latest(); as d) { Na revisão R{{ d.revision }}: {{ f.fieldCount(d).filled }} de {{ f.fieldCount(d).total }} campos com fonte. }</p>
+          </div></div>
+
+          <div class="step"><div class="n">2</div><div>
+            <h4>Planilha de preços, cronograma e histograma</h4>
+            @for (m of models()?.models ?? []; track m.kind) {
+              <div class="label" style="margin-top: var(--space-4)">{{ m.label }}</div>
+              @if (!models()?.documents?.length) {
+                <p class="pend">Pendente · os documentos do cliente não trazem planilha que sirva de modelo.</p>
+              } @else {
+                <div class="field">
+                  <label [for]="'model-' + m.kind">Modelo do cliente</label>
+                  <select class="select input" [id]="'model-' + m.kind" [ngModel]="chosenDoc()[m.kind]" (ngModelChange)="setChosen(m.kind, $event)">
+                    <option value="">Sem modelo (fica pendente)</option>
+                    @for (d of models()!.documents; track d.documentId) {
+                      <option [value]="d.documentId">{{ d.kind === m.kind ? '★ ' : '' }}{{ d.memberPath ?? d.path }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="actions" style="margin-top: var(--space-2)">
+                  <button class="btn btn-secondary btn-sm" type="button" (click)="chooseModel(m.kind)" [disabled]="busy() || !chosenDoc()[m.kind] || chosenDoc()[m.kind] === m.model?.document?.documentId">
+                    <i class="ph-duotone ph-check"></i>Usar este modelo</button>
+                  @if (m.model; as model) {
+                    <button class="btn btn-secondary btn-sm" type="button" (click)="suggest(model.id)" [disabled]="busy() || model.status === 'suggesting'">
+                      <i class="ph-duotone ph-sparkle"></i>@if (model.suggestions.length) { Sugerir de novo } @else { Sugerir correspondências }</button>
+                  }
+                </div>
+                @if (m.model; as model) {
+                  <div class="row"><div class="k">Modelo escolhido</div><div class="v">
+                    <button class="src" [appSource]="f.modelSource(model.document, m.label)">{{ model.document.name }}<i class="ph-duotone ph-file-magnifying-glass"></i></button>
+                    @if (model.status === 'suggesting') { <span class="tag tag-neutral">Sugerindo…</span> }
+                    @if (model.status === 'failed') { <span class="erro">Falhou: {{ model.error }}</span> }
+                    @else if (model.error) { <small class="note">{{ model.error }}</small> }
+                  </div></div>
+                  @if (model.suggestions.length) {
+                    <table class="table" style="margin-top: var(--space-3)">
+                      <thead><tr><th>Célula do modelo</th><th>Fato da planilha de custo</th><th class="num">Valor</th><th>Situação</th><th></th></tr></thead>
+                      <tbody>
+                        @for (s of model.suggestions; track s.id) {
+                          <tr>
+                            <td>{{ s.sheet }}!{{ s.cell }}<small>{{ s.rowText }}</small></td>
+                            <td><button class="src" [appSource]="f.factSource(s)">{{ s.fact.label }}<i class="ph-duotone ph-file-magnifying-glass"></i></button><small>{{ s.reason }}</small></td>
+                            <td class="num">{{ f.formatNumber(s.fact.value) }}</td>
+                            <td><span class="tag" [class.tag-accent]="s.status === 'confirmed'" [class.tag-neutral]="s.status === 'suggested'" [class.tag-outline]="s.status === 'rejected'">{{ labels.suggestion[s.status] }}</span></td>
+                            <td>
+                              @if (s.status === 'suggested') {
+                                <button class="btn btn-ghost btn-sm" type="button" (click)="decide(s, 'confirmed')" [disabled]="busy()">Confirmar</button>
+                                <button class="btn btn-ghost btn-sm" type="button" (click)="decide(s, 'rejected')" [disabled]="busy()">Recusar</button>
+                              } @else {
+                                <button class="btn btn-ghost btn-sm" type="button" (click)="decide(s, 'suggested')" [disabled]="busy()">Desfazer</button>
+                              }
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                    <p class="note">Só as células confirmadas são gravadas na cópia do modelo, com o valor do fato. O que ficar sem valor entra nas pendências.</p>
+                  }
+                }
+              }
+            }
+            <div class="row" style="margin-top: var(--space-4)"><div class="k">Histograma</div><div class="v">
+              @if (v.workbook; as wb) { Abas H{{ '{' }}n{{ '}' }} e HT de {{ wb.fileName }}@if (wb.revision) { · {{ wb.revision }} } · quantidade por mês }
+              @else { <span class="pend">Pendente · sem planilha vigente extraída</span> }
+            </div></div>
+          </div></div>
+
+          <div class="step"><div class="n">3</div><div>
+            <h4>Pasta de destino</h4>
+            <div class="field"><label for="folder">Subpasta da pasta de saída</label>
+              <input class="input" id="folder" [ngModel]="folder()" (ngModelChange)="folder.set($event)"></div>
+            <div class="row" style="margin-top: var(--space-2)"><div class="k">Arquivos a criar</div><div class="v">
+              @for (n of v.nextFiles; track n) { {{ n }}<br> }
+            </div></div>
+            <p class="note" style="margin-top: var(--space-2)">Nenhum arquivo existente é sobrescrito. Se já houver um arquivo com o mesmo nome, nada é gravado e o sistema pede outra pasta ou a revisão seguinte.</p>
+          </div></div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="side"><h3>Arquivos complementares</h3><div>Passo 7 · opcional · {{ f.plural(complementary().size, 'indicado', 'indicados') }}</div></div>
+        <div class="body">
+          <p class="note">Indique arquivos já analisados com informações novas, por exemplo uma nova remessa do cliente. Se a remessa traz dados da página do projeto, preencha os campos pelos documentos antes de gerar a revisão.</p>
+          <div class="actions" style="margin: var(--space-3) 0">
+            <input class="input input-sm" placeholder="Filtrar por caminho" [ngModel]="fileFilter()" (ngModelChange)="fileFilter.set($event); fileLimit.set(50)" aria-label="Filtrar arquivos">
+            <button class="btn btn-secondary btn-sm" type="button" (click)="refillFields()" [disabled]="busy()"><i class="ph-duotone ph-arrows-clockwise"></i>Preencher campos pelos documentos</button>
+          </div>
+          @for (x of candidates().slice(0, fileLimit()); track x.id) {
+            <label class="pick">
+              <input type="checkbox" [checked]="complementary().has(x.id)" (change)="toggleFile(x.id, $any($event.target).checked)">
+              <div><div class="nm">{{ x.path }}</div><div class="meta">{{ x.section ?? 'Sem seção' }}@if (x.deliveryDate) { · remessa {{ f.formatPlainDate(x.deliveryDate) }} }@if (x.revision) { · {{ x.revision }} }</div></div>
+            </label>
+          } @empty { <p class="pend">Nenhum arquivo analisado neste escopo.</p> }
+          @if (candidates().length > fileLimit()) {
+            <button class="btn btn-ghost btn-sm" type="button" (click)="fileLimit.set(fileLimit() + 50)">Mostrar mais ({{ candidates().length - fileLimit() }})</button>
+          }
+          @if (latest()) {
+            <div class="actions" style="margin-top: var(--space-4)">
+              <button class="btn btn-secondary" type="button" (click)="assemble()" [disabled]="busy() || !!blocker()"><i class="ph-duotone ph-git-diff"></i>Gerar revisão R{{ v.nextRevision }} com estas informações</button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="sec">
+      <div class="side"><h3>Revisões montadas</h3><div>Minutas para revisão do orçamentista</div></div>
+      <div class="body">
+        <table class="table">
+          <thead><tr><th>Revisão</th><th>Situação</th><th>Campos com fonte</th><th>Arquivos</th><th></th></tr></thead>
+          <tbody>
+            @for (d of v.drafts; track d.id) {
+              <tr>
+                <td>R{{ d.revision }}<small>{{ f.formatDateTime(d.createdAt) }} · {{ d.folder }}</small></td>
+                <td>@if (d.status === 'approved') { <span class="tag tag-accent">Aprovada</span><small>{{ f.formatDateTime(d.approvedAt) }}</small> } @else { <span class="tag tag-neutral">Minuta</span> }</td>
+                <td>{{ f.fieldCount(d).filled }} de {{ f.fieldCount(d).total }}</td>
+                <td>@for (x of d.files; track x.name) { <a [href]="fileUrl(d, x.name)" [title]="labels.file[x.kind]">{{ x.name }}</a><br> }</td>
+                <td>@if (d.status === 'draft') { <button class="btn btn-ghost btn-sm" type="button" (click)="approve(d)" [disabled]="busy()"><i class="ph-duotone ph-check-circle"></i>Aprovar</button> }</td>
+              </tr>
+            } @empty { <tr><td colspan="5" class="pend">Nenhuma revisão montada.</td></tr> }
+          </tbody>
+        </table>
+
+        @if (latest(); as d) {
+          @if (d.changes; as changes) {
+            <div class="label" style="margin-top: var(--space-6)">Alterações da R{{ d.revision }} em relação à anterior · {{ changes.length }}</div>
+            <table class="table">
+              <thead><tr><th>Campo</th><th>Alteração</th><th>Antes</th><th>Depois</th></tr></thead>
+              <tbody>
+                @for (c of changes; track c.key + (c.line ?? '')) {
+                  <tr><td>{{ f.fieldLabel(c) }}</td><td>{{ labels.change[c.kind] }}</td><td>{{ c.before ?? '—' }}</td><td>{{ c.after ?? '—' }}</td></tr>
+                } @empty { <tr><td colspan="4" class="pend">Nenhum campo mudou.</td></tr> }
+              </tbody>
+            </table>
+            @if (d.complementary.length) {
+              <p class="note">Arquivos complementares indicados: @for (x of d.complementary; track x.fileId) { {{ x.path }}@if (!$last) {; } }</p>
+            }
+          }
+          <div class="label" style="margin-top: var(--space-6)">Pendências da R{{ d.revision }} · {{ pendings().length }}</div>
+          <table class="table">
+            <thead><tr><th>Campo</th><th>Motivo</th></tr></thead>
+            <tbody>
+              @for (p of pendings(); track $index) { <tr><td>{{ p.label }}</td><td class="pend">{{ p.reason }}</td></tr> }
+              @empty { <tr><td colspan="2" class="pend">Nenhuma pendência.</td></tr> }
+            </tbody>
+          </table>
+        }
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="side"><h3>Revisões entregues</h3><div>Controle de Ofertas</div></div>
+      <div class="body">
+        @for (r of v.offerControl.revisions; track r.id) {
+          <div class="row"><div class="k">{{ f.formatPlainDate(r.deliveryDate) || r.deliveryDateText || 'sem data' }}</div><div class="v">
+            <button class="src" [appSource]="f.offerSource(r, v.offerControl.lastImport?.importedAt ?? null, 'Revisão no Controle de Ofertas')">{{ r.status }}<i class="ph-duotone ph-file-magnifying-glass"></i></button>
+          </div></div>
+        } @empty { <p class="pend">@if (v.offerControl.lastImport) { Sem registro no Controle de Ofertas. } @else { Controle de Ofertas não importado. }</p> }
+        <p class="note" style="margin-top: var(--space-3)">A minuta aprovada não vira "entregue": a entrega fica registrada no Controle de Ofertas.</p>
+      </div>
+    </section>
+  }
+</main>
+}

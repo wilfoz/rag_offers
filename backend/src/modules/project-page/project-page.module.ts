@@ -18,6 +18,6 @@ import { ProjectPageController } from './presentation/project-page.controller.js
     { provide: PROJECT_FIELD_REPOSITORY, useClass: PgProjectFieldRepository },
     ProjectPageQueries, FillProjectFields,
   ],
-  exports: [FillProjectFields],
+  exports: [FillProjectFields, ProjectPageQueries, PROJECT_SOURCE_READER],
 })
 export class ProjectPageModule {}

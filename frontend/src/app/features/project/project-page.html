@@ -12,7 +12,9 @@
       </div>
     </div>
     <div class="actions">
-      <button class="btn btn-secondary" type="button" disabled title="Arquivos enviados pelo orçamentista: em uma mudança futura"><i class="ph-duotone ph-folder-plus"></i>Arquivos complementares</button>
+      @if (!assembly()?.delivered?.length) {
+        <a class="btn btn-secondary" [routerLink]="['/opportunities', o.id, 'assembly']"><i class="ph-duotone ph-folder-plus"></i>@if (draft()) { Arquivos complementares } @else { Montar proposta }</a>
+      }
       @if (view()?.workbook) {
         <a class="btn btn-primary" [routerLink]="['/opportunities', o.id, 'dashboard']"><i class="ph-duotone ph-chart-bar"></i>Abrir dashboard</a>
       } @else {
@@ -220,7 +222,13 @@
             <div class="figure">@if (v.offerControl.current; as cur) { {{ f.formatPlainDate(cur.deliveryDate) || cur.deliveryDateText || '—' }} <small>{{ v.offerControl.result ? labels.result[v.offerControl.result] : '' }}</small> } @else { — }</div>
           </div>
           <div><div class="label">Campos do template</div>
-            <div class="pend">Disponível com a montagem da proposta (add-proposal-assembly).</div>
+            @if (draftCount(); as c) {
+              <div class="figure">{{ c.filled }} de {{ c.total }} <small>com fonte · R{{ draft()!.revision }} · {{ draft()!.status === 'approved' ? 'aprovada' : 'minuta' }}</small></div>
+            } @else if (assembly()?.delivered?.length) {
+              <div class="pend">Proposta entregue: o sistema não monta minuta.</div>
+            } @else {
+              <div class="pend">Nenhuma minuta montada.</div>
+            }
           </div>
         </div>
 
@@ -234,6 +242,17 @@
           </tbody>
         </table>
 
+        @if (draft(); as d) {
+          <div class="label" style="margin-top: var(--space-6)">Pendências da minuta R{{ d.revision }} · {{ draftPendings().length }}</div>
+          <table class="table">
+            <thead><tr><th>Campo</th><th>Motivo</th></tr></thead>
+            <tbody>
+              @for (p of draftPendings(); track $index) { <tr><td>{{ p.label }}</td><td class="pend">{{ p.reason }}</td></tr> }
+              @empty { <tr><td colspan="2" class="pend">Nenhuma pendência na minuta.</td></tr> }
+            </tbody>
+          </table>
+        }
+
         <div class="label" style="margin-top: var(--space-6)">Histórico de revisões</div>
         @for (r of v.offerControl.revisions; track r.id) {
           <div class="rev">
@@ -243,9 +262,17 @@
           </div>
         } @empty { <p class="pend">Sem revisões no Controle de Ofertas.</p> }
         <div class="actions" style="margin-top: var(--space-6)">
-          <button class="btn btn-secondary" type="button" disabled title="Disponível com a montagem da proposta (add-proposal-assembly)"><i class="ph-duotone ph-file-doc"></i>Abrir minuta PT</button>
-          <button class="btn btn-secondary" type="button" disabled title="Disponível com a montagem da proposta (add-proposal-assembly)"><i class="ph-duotone ph-file-doc"></i>Abrir minuta PC</button>
-          <button class="btn btn-ghost" type="button" disabled title="Disponível com a montagem da proposta (add-proposal-assembly)"><i class="ph-duotone ph-check-circle"></i>Aprovar revisão</button>
+          @if (draftFile(draft(), 'PT'); as pt) {
+            <a class="btn btn-secondary" [href]="draftUrl(pt.name)"><i class="ph-duotone ph-file-doc"></i>Abrir minuta PT</a>
+          } @else {
+            <button class="btn btn-secondary" type="button" disabled title="Nenhuma minuta montada"><i class="ph-duotone ph-file-doc"></i>Abrir minuta PT</button>
+          }
+          @if (draftFile(draft(), 'PC'); as pc) {
+            <a class="btn btn-secondary" [href]="draftUrl(pc.name)"><i class="ph-duotone ph-file-doc"></i>Abrir minuta PC</a>
+          } @else {
+            <button class="btn btn-secondary" type="button" disabled title="Nenhuma minuta montada"><i class="ph-duotone ph-file-doc"></i>Abrir minuta PC</button>
+          }
+          <button class="btn btn-ghost" type="button" (click)="approveDraft()" [disabled]="busy() || !draft() || draft()!.status === 'approved'" [title]="draft()?.status === 'approved' ? 'Revisão já aprovada' : draft() ? '' : 'Nenhuma minuta montada'"><i class="ph-duotone ph-check-circle"></i>Aprovar revisão</button>
         </div>
       </div>
     </section>
