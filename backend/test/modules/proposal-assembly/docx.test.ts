@@ -3,10 +3,10 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { AssemblyField } from '../../../src/modules/proposal-assembly/domain/field-map.js';
 import { TEMPLATE_FILES } from '../../../src/modules/proposal-assembly/domain/template-marks.js';
-import { DocxPackage } from '../../../src/modules/proposal-assembly/infrastructure/docx-package.js';
+import { DocxPackage } from '../../../src/shared/infrastructure/docx/docx-package.js';
 import { fillTemplate } from '../../../src/modules/proposal-assembly/infrastructure/fill-docx.js';
 import { markTemplate } from '../../../src/modules/proposal-assembly/infrastructure/mark-templates.js';
-import { allParagraphTexts, paragraphText, replaceAllInParagraph, replaceInParagraph } from '../../../src/modules/proposal-assembly/infrastructure/ooxml.js';
+import { allParagraphTexts, paragraphText, replaceAllInParagraph, replaceInParagraph } from '../../../src/shared/infrastructure/docx/ooxml.js';
 
 const P = (runs: string[], props = '<w:rPr><w:b/></w:rPr>') => `<w:p><w:pPr><w:jc w:val="left"/></w:pPr>${runs.map((t) => `<w:r>${props}<w:t xml:space="preserve">${t}</w:t></w:r>`).join('')}</w:p>`;
 const TEMPLATES = path.resolve(__dirname, '..', '..', '..', '..', 'templates');

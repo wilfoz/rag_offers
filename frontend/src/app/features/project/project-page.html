@@ -12,6 +12,7 @@
       </div>
     </div>
     <div class="actions">
+      <a class="btn btn-secondary" [routerLink]="['/opportunities', o.id, 'forms']"><i class="ph-duotone ph-file-doc"></i>Fichas</a>
       @if (!assembly()?.delivered?.length) {
         <a class="btn btn-secondary" [routerLink]="['/opportunities', o.id, 'assembly']"><i class="ph-duotone ph-folder-plus"></i>@if (draft()) { Arquivos complementares } @else { Montar proposta }</a>
       }

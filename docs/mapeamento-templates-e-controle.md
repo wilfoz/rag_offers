@@ -143,3 +143,23 @@ Minuta montada pelo comando de conferência (`npm run assemble-proposal -w backe
 | Data-base | fevereiro de 2026 (documentos do cliente) | abril de 2026 | A equipe atualizou a data-base na revisão |
 
 Os textos da tabela de características saem da planilha como estão; a equipe resume e ajusta a nomenclatura na revisão da minuta. Nenhum original foi alterado: os templates originais não mudaram no git, o Anexo XII confere com o hash do inventário e as pastas de propostas e de templates são montadas somente leitura.
+
+## 6. Fichas FI.ELN.GEN-06.06 (add-opportunity-forms)
+
+Fichas em branco em `templates/fichas/`: 06.06A Rev.01 e 06.06C Rev.03, copiadas da pasta da Lote 04 (o mesmo texto da cópia da ENGIE). A 06.06B Rev.03 em branco não está nas pastas das pilotos: a cópia com o nome genérico na pasta da Lote 04 está preenchida com dados da ENGIE Asa Branca; a equipe fornece a ficha em branco.
+
+O preenchimento localiza cada campo pelo rótulo em espanhol (mapa em `backend/src/modules/opportunity-forms/domain/form-map.ts`); todos os rótulos do mapa foram encontrados na A e na C em branco e na B preenchida da ENGIE. Campos de julgamento (tipo de processo, relação com o cliente, compliance, sócio, competência, equipe, assinaturas, nível de risco) ficam com o texto-guia do formulário.
+
+Conferência na ENGIE (01/12/2026), comparando a A e a C geradas com a B preenchida pela equipe (a equipe não preencheu a A nem a C):
+
+| Item | Gerado | Equipe (B) | Leitura |
+|---|---|---|---|
+| Nombre proyecto | LT 500kV Medeiros Neto II – João Neiva 2 CS, C2 - 274,190 km (página do projeto) | Leilão de Transmissão 001/2023 – Lote 5 (Projeto Asa Branca) | A equipe usa o nome do leilão |
+| Cliente | ENGIE (Controle de Ofertas) | Engie Brasil Energia S.A. | Razão social é ajuste manual |
+| País | Brasil (BA, ES) | Bahia (BA) e Espírito Santo (ES) | Confere |
+| Fecha de entrada | 25/03/2026 (primeira remessa do cliente) | 06/04/2026 | A equipe considerou a remessa do RFP completo |
+| Fecha de presentación | 07/05/2026 (revisão vigente no Controle de Ofertas) | 10/04/2026 | A B da equipe é da primeira entrega (R0) |
+| Presupuesto aprox. | Texto do valor estimado no Controle de Ofertas, por trecho | [valor omitido] | Fontes diferentes; a equipe usou o orçamento informado pelo cliente |
+| Riscos | 19 linhas propostas a partir de 297 riscos (RFP e Risk1 a Risk3) | 27 linhas preenchidas | Conteúdo coincide onde os dois tratam o tema (limite de responsabilidade de 100%, multa diária de 0,1% nos marcos, preço global, risco geotécnico com a contratada, reajuste pelo IPCA). Sem proposta: entrada em vigor, limite máximo de multas, avais, rescisão, disputas e limite do cliente, que a equipe tirou da minuta de contrato e não estão na matriz de riscos do RFP |
+
+A 06.06C só é gerada com a oferta ganha no Controle de Ofertas (a ENGIE está ganha; o Lote 02, perdido, é recusado). Nenhum original foi alterado: as fichas em branco conferem com o hash das pastas e as pastas de propostas e de templates são montadas somente leitura.

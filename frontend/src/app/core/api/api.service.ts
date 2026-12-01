@@ -3,6 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type {
   AssembleResult,
+  FormId,
+  FormRisk,
+  FormsView,
+  GeneratedForm,
   AssemblyView,
   CostStudy,
   CostStudySelectionInput,
@@ -227,5 +231,28 @@ export class ApiService {
 
   decidePriceSuggestion(id: string, status: PriceSuggestion['status']) {
     return firstValueFrom(this.http.put<PriceSuggestion>(`/api/price-suggestions/${id}`, { status }));
+  }
+
+  // Fichas FI.ELN.GEN-06.06 (add-opportunity-forms).
+
+  forms(id: string, scope: string) {
+    return firstValueFrom(this.http.get<FormsView>(`/api/opportunities/${id}/forms`, { params: { scope } }));
+  }
+
+  proposeFormRisks(id: string, scope: string) {
+    return firstValueFrom(this.http.post<{ runId: string | null; taskId: string; created: boolean }>(`/api/opportunities/${id}/forms/risks`, { scope }));
+  }
+
+  discardFormRisk(riskId: string, discarded: boolean) {
+    return firstValueFrom(this.http.put<FormRisk>(`/api/form-risks/${riskId}`, { discarded }));
+  }
+
+  generateForm(id: string, input: { scope: string; form: FormId; folder?: string }) {
+    return firstValueFrom(this.http.post<GeneratedForm>(`/api/opportunities/${id}/forms`, input));
+  }
+
+  /** Endereço do arquivo da ficha gerada (download). */
+  formFileUrl(formId: string): string {
+    return `/api/opportunity-forms/${formId}/file`;
   }
 }

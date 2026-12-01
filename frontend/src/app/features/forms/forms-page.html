@@ -1,0 +1,102 @@
+@if (opportunity(); as o) {
+<main class="pagina">
+  <div class="head">
+    <div>
+      <div class="kicker">{{ o.code ?? o.folder }}@if (o.client) { · {{ o.client }} }@if (scope()) { · {{ scope() }} } · 6 Ficha de Projeto</div>
+      <h1 class="titulo">Fichas FI.ELN.GEN-06.06</h1>
+      <p class="lead">As fichas são preenchidas em espanhol, o idioma dos formulários. Campos que dependem de julgamento da equipe ficam com o texto-guia do formulário, para preenchimento manual.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-secondary" [routerLink]="['/opportunities', o.id, 'project']"><i class="ph-duotone ph-file-text"></i>Página do projeto</a>
+      <button class="btn btn-primary" type="button" (click)="generate()" [disabled]="busy() || !current() || !!current()?.blocked" [title]="current()?.blocked ?? ''">
+        <i class="ph-duotone ph-file-doc"></i>Gerar ficha (.docx)</button>
+    </div>
+  </div>
+
+  @if (view(); as v) {
+    @if (v.scopes.length > 1) {
+      <div class="seg" role="radiogroup" aria-label="Lote">
+        @for (s of v.scopes; track s) {
+          <label class="seg-opt"><input type="radio" name="scope" [checked]="s === scope()" (change)="selectScope(s)"><span>{{ s || 'Oportunidade' }}</span></label>
+        }
+      </div>
+    }
+    <div class="seg" role="tablist" aria-label="Ficha">
+      @for (x of v.forms; track x.form) {
+        <label class="seg-opt"><input type="radio" name="form" [checked]="x.form === tab()" (change)="tab.set(x.form)"><span>{{ x.title }}</span></label>
+      }
+    </div>
+  }
+
+  @if (error(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+  @if (notice(); as n) { <p class="note" role="status">{{ n }}</p> }
+
+  @if (current(); as c) {
+    @if (c.blocked) { <p class="pend" role="status">{{ c.blocked }}.</p> }
+
+    <section class="sec">
+      <div class="side"><h3>Datos de la oportunidad</h3><div>{{ f.fieldSummary(c) }}</div></div>
+      <div class="body">
+        @for (x of c.fields; track x.key) {
+          <div class="row"><div class="k">{{ x.title }}</div><div class="v">
+            @if (x.value) {
+              @if (x.source) { <button class="src" [appSource]="x.source">{{ x.value }}<i class="ph-duotone ph-file-magnifying-glass"></i></button> } @else { {{ x.value }} }
+            } @else { <span class="pend">Pendente · {{ x.reason }}</span> }
+          </div></div>
+        }
+        <div class="label" style="margin-top: var(--space-6)">Preenchimento manual · {{ c.manual.length }}</div>
+        <p class="note">{{ c.manual.join(' · ') }}</p>
+      </div>
+    </section>
+
+    @if (c.hasRisks) {
+      <section class="sec">
+        <div class="side"><h3>Riesgos propuestos</h3>
+          <div>@if (view()?.riskRun; as run) { {{ runLabel[run.status] }} · {{ kept() }} de {{ view()!.risks.length }} na ficha } @else { Ainda não propostos }</div>
+        </div>
+        <div class="body">
+          <div class="actions" style="margin-bottom: var(--space-3)">
+            <button class="btn btn-secondary btn-sm" type="button" (click)="proposeRisks()" [disabled]="busy() || running()">
+              <i class="ph-duotone ph-sparkle"></i>@if (view()?.riskRun) { Propor de novo } @else { Propor riscos }</button>
+          </div>
+          @if (view()?.riskRun?.status === 'failed') { <p class="erro">{{ view()?.riskRun?.error }}</p> }
+          @if (view()!.risks.length) {
+            <table class="table">
+              <thead><tr><th>Riesgo</th><th>Aspecto valorado</th><th>Origem</th><th></th></tr></thead>
+              <tbody>
+                @for (r of view()!.risks; track r.id) {
+                  <tr [style.opacity]="r.discarded ? 0.5 : 1">
+                    <td>{{ r.topic }}</td>
+                    <td>{{ r.summary }}</td>
+                    <td>@for (s of r.sources; track s.id) { <button class="src" [appSource]="s.source">{{ f.originLabel(s) }}<i class="ph-duotone ph-file-magnifying-glass"></i></button><br> }</td>
+                    <td><button class="btn btn-ghost btn-sm" type="button" (click)="toggleRisk(r)" [disabled]="busy()">@if (r.discarded) { Restaurar } @else { Descartar }</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          <p class="note" style="margin-top: var(--space-3)">Os riscos vêm da matriz de riscos do RFP e das abas Risk da planilha de custo. O nível (Anexo 1 da ficha) e a mitigação são preenchidos pela equipe.</p>
+        </div>
+      </section>
+    }
+
+    <section class="sec">
+      <div class="side"><h3>Ficha gerada</h3><div>Arquivo novo; nada é sobrescrito</div></div>
+      <div class="body">
+        <div class="field"><label for="folder">Subpasta da pasta de saída</label>
+          <input class="input" id="folder" [ngModel]="folder()" (ngModelChange)="folder.set($event)"></div>
+        <div class="row" style="margin-top: var(--space-2)"><div class="k">Template</div><div class="v">@if (c.template) { {{ c.template }} } @else { <span class="pend">Não disponível</span> }</div></div>
+        <table class="table" style="margin-top: var(--space-4)">
+          <thead><tr><th>Arquivo</th><th>Campos com fonte</th><th>Riscos</th><th>Gerada em</th></tr></thead>
+          <tbody>
+            @for (g of generated(); track g.id) {
+              <tr><td><a [href]="fileUrl(g.id)">{{ g.fileName }}</a><small>{{ g.folder }}</small></td>
+                <td>{{ f.filledCount(g) }} de {{ g.fields.length }}</td><td>{{ g.risks }}</td><td>{{ f.formatDateTime(g.createdAt) }}</td></tr>
+            } @empty { <tr><td colspan="4" class="pend">Nenhuma ficha {{ c.form }} gerada.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</main>
+}

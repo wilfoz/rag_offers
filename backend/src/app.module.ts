@@ -11,11 +11,12 @@ import { ClimateModule } from './modules/climate/climate.module.js';
 import { ProjectPageModule } from './modules/project-page/project-page.module.js';
 import { ProposalDashboardModule } from './modules/proposal-dashboard/proposal-dashboard.module.js';
 import { ProposalAssemblyModule } from './modules/proposal-assembly/proposal-assembly.module.js';
+import { OpportunityFormsModule } from './modules/opportunity-forms/opportunity-forms.module.js';
 import { DatabaseModule } from './shared/database/database.module.js';
 import { QueueModule } from './shared/queue/queue.module.js';
 
 @Module({
-  imports: [DatabaseModule, QueueModule, InventoryModule, CostExtractionModule, OfferControlModule, ModelGatewayModule, DocumentsModule, KnowledgeSearchModule, RfpAnalysisModule, ClimateModule, ProjectPageModule, ProposalDashboardModule, ProposalAssemblyModule],
+  imports: [DatabaseModule, QueueModule, InventoryModule, CostExtractionModule, OfferControlModule, ModelGatewayModule, DocumentsModule, KnowledgeSearchModule, RfpAnalysisModule, ClimateModule, ProjectPageModule, ProposalDashboardModule, ProposalAssemblyModule, OpportunityFormsModule],
   controllers: [HealthController],
 })
 export class AppModule {}

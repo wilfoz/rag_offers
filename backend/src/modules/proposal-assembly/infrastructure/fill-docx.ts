@@ -2,8 +2,8 @@
 // tabela de características por linha (PT) e a linha de preços por linha (PC), e lista o que ficou pendente.
 import type { TemplateFiller } from '../application/ports.js';
 import type { AssemblyField, FillInput, FillResult, FilledField } from '../domain/field-map.js';
-import { DocxPackage } from './docx-package.js';
-import { elements, mapParagraphs, replaceInParagraph } from './ooxml.js';
+import { DocxPackage } from '../../../shared/infrastructure/docx/docx-package.js';
+import { elements, mapParagraphs, replaceInParagraph } from '../../../shared/infrastructure/docx/ooxml.js';
 
 export const pendingText = (label: string) => `[PENDENTE: ${label}]`;
 

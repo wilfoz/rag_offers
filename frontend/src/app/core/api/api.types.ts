@@ -539,3 +539,36 @@ export interface PriceModelsView {
   documents: ModelDocument[];
   models: { kind: ClientModelKind; label: string; model: ClientModel | null }[];
 }
+
+/* ---------- Fichas FI.ELN.GEN-06.06 (add-opportunity-forms) ---------- */
+
+export type FormId = 'A' | 'B' | 'C';
+
+export interface FormValue { key: string; title: string; value: string | null; reason: string | null; source: Source | null }
+
+export interface FormRiskSource { id: string; origin: 'rfp' | 'workbook'; text: string; ref: string; source: Source }
+export interface FormRisk { id: string; position: number; topic: string; summary: string; sources: FormRiskSource[]; discarded: boolean }
+
+export interface FormRiskRun {
+  id: string; opportunityId: string; scope: string; status: 'queued' | 'running' | 'completed' | 'failed'; taskId: string | null;
+  rfpAnalysisId: string | null; extractionId: string | null; candidates: number | null; dropped: number | null; error: string | null;
+  createdAt: string; finishedAt: string | null;
+}
+
+export interface GeneratedForm {
+  id: string; opportunityId: string; scope: string; form: FormId; folder: string; fileName: string;
+  fields: (FormValue & { status: 'filled' | 'pending' })[]; manual: string[]; riskRunId: string | null; risks: number; createdAt: string;
+}
+
+/** GET /opportunities/:id/forms. */
+export interface FormsView {
+  scope: string;
+  scopes: string[];
+  opportunity: ProjectPageView['opportunity'];
+  result: OfferResult | null;
+  defaultFolder: string;
+  forms: { form: FormId; title: string; template: string | null; blocked: string | null; hasRisks: boolean; fields: FormValue[]; manual: string[] }[];
+  riskRun: FormRiskRun | null;
+  risks: FormRisk[];
+  generated: GeneratedForm[];
+}

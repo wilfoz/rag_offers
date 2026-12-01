@@ -1,7 +1,7 @@
 // Cópia marcada de um template: aplica as regras de marcação (template-marks) ao original, sem alterá-lo.
 import { CHARACTERISTICS_MARKER, MARK_RULES, PRICE_TABLE, type TemplateKind } from '../domain/template-marks.js';
-import { DocxPackage } from './docx-package.js';
-import { elements, mapParagraphs, paragraphText, replaceAllInParagraph, setEmptyParagraphText } from './ooxml.js';
+import { DocxPackage } from '../../../shared/infrastructure/docx/docx-package.js';
+import { elements, mapParagraphs, paragraphText, replaceAllInParagraph, setEmptyParagraphText } from '../../../shared/infrastructure/docx/ooxml.js';
 
 export interface MarkReport { applied: { rule: string; count: number }[]; missing: string[] }
 
