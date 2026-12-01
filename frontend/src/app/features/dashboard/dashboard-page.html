@@ -1,0 +1,170 @@
+@if (opportunity(); as o) {
+<main class="pagina">
+  <div class="head">
+    <div>
+      <a class="back" [routerLink]="['/opportunities', o.id, 'project']"><i class="ph-duotone ph-arrow-left"></i>Página do projeto</a>
+      <h1 class="titulo">Dashboard da proposta</h1>
+      @if (data()?.workbook; as wb) {
+        <div class="note">{{ wb.fileName }}@if (wb.revision) { · {{ wb.revision }} } · vigente@if (data()!.reidi; as r) { · REIDI: {{ r.value }} } · extraído em {{ f.formatDateTime(wb.extractedAt) }}@if (data()!.fileModifiedAt) { · arquivo de {{ f.formatDateTime(data()!.fileModifiedAt) }} }</div>
+      }
+    </div>
+    @if (data()?.views?.length) {
+      <div class="seg" role="radiogroup" aria-label="Visão">
+        @for (v of data()!.views; track v.key) {
+          <label class="seg-opt" [title]="v.name ?? ''"><input type="radio" name="view" [checked]="v.key === selected()" (change)="selected.set(v.key)"><span>{{ v.label }}</span></label>
+        }
+      </div>
+    }
+  </div>
+
+  @if (data(); as d) {
+    @if (d.scopes.length > 1) {
+      <div class="seg" role="radiogroup" aria-label="Lote">
+        @for (s of d.scopes; track s) {
+          <label class="seg-opt"><input type="radio" name="scope" [checked]="s === scope()" (change)="load(s)"><span>{{ s || 'Oportunidade' }}</span></label>
+        }
+      </div>
+    }
+  }
+
+  @if (error(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+
+  @if (data()?.pending; as p) {
+    <p><span class="tag tag-accent-2">Pendente</span> <span class="pend">{{ p }}.</span>
+      <a [routerLink]="['/opportunities', o.id, 'cost-workbook']">Indicar e extrair a planilha vigente</a></p>
+  }
+
+  @if (view(); as v) {
+    @if (v.name) { <p class="note view-name">{{ v.label }} · {{ v.name }}</p> }
+
+    <section class="block">
+      <h3>Indicadores financeiros</h3>
+      <div class="cards">
+        @for (k of v.financial; track k.key) {
+          @if (k.status === 'ok' && k.source) {
+            <button class="card src" [appSource]="k.source"><span class="card-l">{{ k.label }}</span><span class="card-v">{{ k.display }}</span><span class="card-n">{{ k.note }}</span></button>
+          } @else if (k.status === 'ok') {
+            <div class="card"><span class="card-l">{{ k.label }}</span><span class="card-v">{{ k.display }}</span><span class="card-n">{{ k.note }}</span></div>
+          } @else {
+            <div class="card off"><span class="card-l">{{ k.label }}</span><span class="card-v">—</span><span class="card-n">{{ k.reason }}@if (k.note) { · {{ k.note }} }</span></div>
+          }
+        }
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h3>Fluxo de caixa mensal</h3>
+        <div class="legend"><span><i class="sw cost"></i>Custo</span><span><i class="sw sale"></i>Venda</span><span>R$ milhões</span>
+          @if (v.cashFlow.source; as s) { <button class="src" [appSource]="s">origem <i class="ph-duotone ph-file-magnifying-glass"></i></button> }</div>
+      </div>
+      @if (v.cashFlow.status === 'ok') {
+        <div class="scroll"><div class="cash" [style.--n]="cash().length">
+          <div class="cash-bars">
+            @for (m of cash(); track m.number) {
+              <div class="cash-col"><span class="bar cost" [style.height.%]="m.costH" [title]="'Custo R$ ' + m.cost$ + ' mi'"></span><span class="bar sale" [style.height.%]="m.saleH" [title]="'Venda R$ ' + m.sale$ + ' mi'"></span></div>
+            }
+          </div>
+          <div class="cash-row labels">@for (m of cash(); track m.number) { <span>{{ m.label }}</span> }</div>
+          <div class="cash-row balance">@for (m of cash(); track m.number) { <span [class.neg]="m.negative">{{ m.balance$ }}</span> }</div>
+        </div></div>
+        <div class="note">Saldo acumulado · venda − custo · valor do mês = fração desembolsada × total</div>
+      } @else { <p><span class="tag tag-accent-2">Indisponível</span> <span class="pend">{{ v.cashFlow.reason }}</span></p> }
+    </section>
+
+    <section class="block two">
+      <div>
+        <h3>Indicadores unitários</h3>
+        <table class="table">
+          <thead><tr><th>Indicador</th><th class="num">Custo</th><th class="num">Venda</th></tr></thead>
+          <tbody>
+            @for (u of v.unit; track u.key) {
+              <tr>
+                <td>{{ u.label }} <small class="inline">{{ u.unit }}</small></td>
+                @for (x of [u.cost, u.sale]; track x.key) {
+                  <td class="num">@if (x.status === 'ok' && x.source) { <button class="src" [appSource]="x.source">{{ x.display }}</button> }
+                    @else { <span class="pend" [title]="x.reason ?? ''">indisponível</span><small>{{ x.reason }}</small> }</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="note">Fundações: só os grupos de fundações de S{{ '{' }}n{{ '}' }}, sem acessos nem limpeza de faixa.</div>
+      </div>
+      <div>
+        <h3>Canteiros</h3>
+        <div class="cards small">
+          @for (k of v.siteCamps; track k.key) {
+            @if (k.status === 'ok' && k.source) { <button class="card src" [appSource]="k.source"><span class="card-l">{{ k.label }}</span><span class="card-v">{{ k.display }}</span></button> }
+            @else { <div class="card off"><span class="card-l">{{ k.label }}</span><span class="card-v">—</span><span class="card-n">{{ k.reason }}</span></div> }
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>KPIs de atividade</h3>
+      @if (kpis().length) {
+        <div class="scroll">
+        <table class="table kpis">
+          <thead><tr><th>Atividade</th>@if (v.line === null) { <th>Linha</th> }<th class="num">Quantidade</th><th class="num">Equipes</th><th>Período</th><th class="num">Produção / equipe / mês</th><th class="num">Custo unit.</th><th class="num">Venda unit.</th></tr></thead>
+          @for (g of kpis(); track g.family) {
+            <tbody>
+              <tr class="group"><td [attr.colspan]="v.line === null ? 8 : 7">{{ g.label }}</td></tr>
+              @for (k of g.items; track $index) {
+                <tr>
+                  <td>{{ k.name }}@if (k.matched && k.matched.toUpperCase() !== k.name.toUpperCase()) { <small>S{{ k.line }}: {{ k.matched }}</small> }</td>
+                  @if (v.line === null) { <td>L{{ k.line }}</td> }
+                  <td class="num">{{ f.integer(k.quantity) }} {{ k.unit }}</td>
+                  <td class="num">{{ k.crews }}</td>
+                  <td>@if (k.months) { M{{ k.startMonth }} – M{{ k.endMonth }} · {{ k.months }} {{ k.months === 1 ? 'mês' : 'meses' }} } @else { — }</td>
+                  @for (x of [k.production, k.unitCost, k.unitSale]; track $index) {
+                    <td class="num">@if (x.status === 'ok' && x.source) { <button class="src" [appSource]="x.source">{{ x.display }}</button> } @else { <span class="pend">{{ x.reason }}</span> }</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          }
+        </table>
+        </div>
+        <div class="note">Produção = quantidade ÷ (equipes × meses do período, contando o mês de início e o de fim). Quantidade, equipes e período do cronograma CR{{ '{' }}n{{ '}' }}; custo e venda unitários da atividade de S{{ '{' }}n{{ '}' }}.</div>
+      } @else { <p class="pend">Sem atividades de fundações, montagem, lançamento ou grampeação no cronograma.</p> }
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h3>Histograma mensal · mão de obra</h3>
+        <div class="legend">@for (p of v.histogram.phases; track p.name; let i = $index) { <button class="src" [appSource]="p.source"><i class="sw" [class]="'sw ph' + (i % 7)"></i>{{ p.name }}</button> }</div>
+      </div>
+      @if (v.histogram.status === 'ok') {
+        <div class="scroll"><div class="hist">
+          <div class="axis"><span>{{ f.integer(histMax()) }}</span><span>pessoas</span><span>0</span></div>
+          <div class="hist-body">
+            <div class="hist-cols">
+              @for (c of columns(); track $index) {
+                <div class="hist-col" [title]="f.integer(c.total) + ' pessoas'">
+                  @for (s of c.segments; track s.name) { <span class="seg-bar" [class]="'seg-bar ph' + (s.phase % 7)" [style.height.%]="s.height" [title]="s.name + ': ' + f.integer(s.value)"></span> }
+                </div>
+              }
+            </div>
+            <div class="cash-row labels">@for (c of columns(); track $index) { <span>{{ c.label }}</span> }</div>
+            <div class="cash-row balance">@for (c of columns(); track $index) { <span>{{ f.integer(c.total) }}</span> }</div>
+          </div>
+        </div></div>
+        <div class="note">Em quantidade de pessoas e de equipamentos por mês, sem conversão para horas · abas H{{ '{' }}n{{ '}' }} e HT.
+          @if (v.histogram.total; as t) { <button class="src" [appSource]="t.source">total de mão de obra <i class="ph-duotone ph-file-magnifying-glass"></i></button> }</div>
+
+        <div class="label" style="margin-top: var(--space-6)">Equipamentos · quantidade por mês</div>
+        <div class="scroll">
+          <table class="table equip">
+            <thead><tr><th>Equipamento</th>@for (m of v.histogram.months; track m.number) { <th class="num">{{ f.monthLabel(m) }}</th> }</tr></thead>
+            <tbody>
+              @for (e of v.histogram.equipment; track e.name) {
+                <tr><td><button class="src" [appSource]="e.source">{{ e.name }}</button></td>@for (x of e.values; track $index) { <td class="num">{{ x ? f.integer(x) : '' }}</td> }</tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else { <p><span class="tag tag-accent-2">Indisponível</span> <span class="pend">{{ v.histogram.reason }}</span></p> }
+    </section>
+  }
+</main>
+}

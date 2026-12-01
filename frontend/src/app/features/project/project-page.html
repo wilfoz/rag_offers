@@ -13,7 +13,11 @@
     </div>
     <div class="actions">
       <button class="btn btn-secondary" type="button" disabled title="Arquivos enviados pelo orçamentista: em uma mudança futura"><i class="ph-duotone ph-folder-plus"></i>Arquivos complementares</button>
-      <button class="btn btn-primary" type="button" disabled title="Disponível com o dashboard (add-proposal-dashboard)"><i class="ph-duotone ph-chart-bar"></i>Abrir dashboard</button>
+      @if (view()?.workbook) {
+        <a class="btn btn-primary" [routerLink]="['/opportunities', o.id, 'dashboard']"><i class="ph-duotone ph-chart-bar"></i>Abrir dashboard</a>
+      } @else {
+        <button class="btn btn-primary" type="button" disabled title="Sem planilha de custo vigente extraída"><i class="ph-duotone ph-chart-bar"></i>Abrir dashboard</button>
+      }
     </div>
   </div>
 

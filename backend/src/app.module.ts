@@ -9,11 +9,12 @@ import { OfferControlModule } from './modules/offer-control/offer-control.module
 import { RfpAnalysisModule } from './modules/rfp-analysis/rfp-analysis.module.js';
 import { ClimateModule } from './modules/climate/climate.module.js';
 import { ProjectPageModule } from './modules/project-page/project-page.module.js';
+import { ProposalDashboardModule } from './modules/proposal-dashboard/proposal-dashboard.module.js';
 import { DatabaseModule } from './shared/database/database.module.js';
 import { QueueModule } from './shared/queue/queue.module.js';
 
 @Module({
-  imports: [DatabaseModule, QueueModule, InventoryModule, CostExtractionModule, OfferControlModule, ModelGatewayModule, DocumentsModule, KnowledgeSearchModule, RfpAnalysisModule, ClimateModule, ProjectPageModule],
+  imports: [DatabaseModule, QueueModule, InventoryModule, CostExtractionModule, OfferControlModule, ModelGatewayModule, DocumentsModule, KnowledgeSearchModule, RfpAnalysisModule, ClimateModule, ProjectPageModule, ProposalDashboardModule],
   controllers: [HealthController],
 })
 export class AppModule {}
