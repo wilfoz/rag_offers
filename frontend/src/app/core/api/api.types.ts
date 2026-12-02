@@ -572,3 +572,46 @@ export interface FormsView {
   risks: FormRisk[];
   generated: GeneratedForm[];
 }
+
+/* ---------- Cotações de fornecedores (add-supplier-quote-ranking) ---------- */
+
+export type QuoteCondition = 'included' | 'not_included' | 'not_informed';
+export type QuoteStatus = 'pending' | 'queued' | 'extracting' | 'extracted' | 'no_prices' | 'no_text' | 'failed';
+
+export interface QuoteFileView {
+  id: string; opportunityId: string; fileId: string; path: string; fileName: string; category: string; supplierFolder: string | null; lot: number | null;
+  supersededBy: string | null; status: QuoteStatus; supplier: string; number: string | null; date: string | null; validUntil: string | null; validityDays: number | null;
+  currency: string | null; taxes: QuoteCondition; taxRatePct: number | null; taxText: string | null; freight: QuoteCondition; freightValue: number | null;
+  freightText: string | null; paymentText: string | null; total: number | null; itemsSum: number | null; droppedItems: number | null; error: string | null;
+}
+
+export interface QuoteRankRow {
+  position: number | null; quoteId: string; supplier: string; itemId: string | null; description: string | null; price: number | null; taxes: number | null;
+  basis: number | null; quantity: number | null; total: number | null; page: number | null; locator: string | null; notes: string[]; quoted: boolean;
+}
+
+export interface QuoteSupplierTotal {
+  quoteId: string; supplier: string; items: number; of: number; itemsTotal: number; freight: number | null; total: number; quoted: number | null; partial: boolean; expired: boolean;
+  validUntil: string | null; warnings: string[];
+}
+
+export interface QuoteToConfirm {
+  matchId: string; compareItem: string; unit: string | null; supplier: string; description: string; itemUnit: string | null; reason: string | null;
+  page: number | null; fileId: string | null; path: string | null;
+}
+
+export interface QuoteCategoryView {
+  category: string;
+  quotes: QuoteFileView[];
+  normalization: { id: string; status: 'queued' | 'running' | 'completed' | 'failed'; error: string | null; dropped: number | null } | null;
+  toConfirm: QuoteToConfirm[];
+  items: { id: string; name: string; unit: string | null; ranking: QuoteRankRow[] }[];
+  totals: QuoteSupplierTotal[];
+}
+
+/** GET /opportunities/:id/quotes. */
+export interface QuotesView {
+  scope: string; scopes: string[]; opportunity: ProjectPageView['opportunity']; today: string; basis: string;
+  counts: { files: number; current: number; extracted: number; suppliers: number; unanalyzed: number };
+  categories: QuoteCategoryView[];
+}

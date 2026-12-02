@@ -3,6 +3,7 @@ import { type CanActivateFn, Router, type Routes } from '@angular/router';
 import { PAGES } from './core/layout/pages';
 import { AssemblyPage } from './features/assembly/assembly-page';
 import { FormsPage } from './features/forms/forms-page';
+import { QuotesPage } from './features/quotes/quotes-page';
 import { CostWorkbookPage } from './features/cost-workbook/cost-workbook-page';
 import { DashboardPage } from './features/dashboard/dashboard-page';
 import { OpportunitiesPage } from './features/opportunities/opportunities-page';
@@ -34,6 +35,7 @@ export const routes: Routes = [
       { path: 'rfp', component: RfpPage, title: 'Análise do RFP · RAG-Ofertas' },
       { path: 'assembly', component: AssemblyPage, title: 'Montar proposta · RAG-Ofertas' },
       { path: 'forms', component: FormsPage, title: 'Fichas · RAG-Ofertas' },
+      { path: 'quotes', component: QuotesPage, title: 'Cotações · RAG-Ofertas' },
       // Projeto, Dashboard, Cotações e Consulta: cada mudança registra o seu componente aqui.
       { path: ':page', canActivate: [pageAvailable], children: [] },
     ],

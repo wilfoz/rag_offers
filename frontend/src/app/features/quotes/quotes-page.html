@@ -1,0 +1,150 @@
+@if (opportunity(); as o) {
+<main class="pagina">
+  <div class="head">
+    <div>
+      <div class="kicker">Cotações@if (view(); as v) { · {{ f.headerCount(v) }} · consulta em {{ f.formatPlainDate(v.today) }} }@if (scope()) { · {{ scope() }} }</div>
+      <h1 class="titulo">Ranking de cotações</h1>
+      <p class="lead">{{ view()?.basis }} O ranking é apoio ao orçamentista: o sistema não escolhe fornecedor nem altera a planilha de custo.</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="button" (click)="extract(false)" [disabled]="busy()"><i class="ph-duotone ph-file-magnifying-glass"></i>Extrair cotações</button>
+    </div>
+  </div>
+
+  @if (view(); as v) {
+    @if (v.scopes.length > 1) {
+      <div class="seg" role="radiogroup" aria-label="Lote">
+        @for (s of v.scopes; track s) {
+          <label class="seg-opt"><input type="radio" name="scope" [checked]="s === scope()" (change)="selectScope(s)"><span>{{ s || 'Oportunidade' }}</span></label>
+        }
+      </div>
+    }
+    @if (error(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+    @if (notice(); as n) { <p class="note" role="status">{{ n }}</p> }
+    @if (v.counts.unanalyzed) { <p class="note">{{ v.counts.unanalyzed }} arquivo(s) de cotação ainda sem texto analisado.</p> }
+
+    @if (!v.categories.length) {
+      <p class="pend">Nenhuma cotação recebida encontrada nas pastas de cotações desta oportunidade ("3 - Cotações/3.2 - Recebido" ou "Cotações e Contratos/…/Recebido" e "Fornecimentos").</p>
+    } @else {
+      <div class="seg" role="tablist" aria-label="Categoria">
+        @for (c of v.categories; track c.category) {
+          <label class="seg-opt"><input type="radio" name="category" [checked]="c.category === current()?.category" (change)="selectCategory(c.category)"><span>{{ c.category }}</span></label>
+        }
+      </div>
+    }
+  }
+
+  @if (current(); as c) {
+    <section class="sec">
+      <div class="side"><h3>Cotações</h3><div>{{ c.category }} · {{ quotes().length }} arquivo(s)</div></div>
+      <div class="body">
+        <div class="actions" style="margin-bottom: var(--space-3)">
+          <button class="btn btn-secondary btn-sm" type="button" (click)="extract(true)" [disabled]="busy()"><i class="ph-duotone ph-file-magnifying-glass"></i>Extrair desta categoria</button>
+          <button class="btn btn-secondary btn-sm" type="button" (click)="normalize()" [disabled]="busy() || c.normalization?.status === 'queued' || c.normalization?.status === 'running'">
+            <i class="ph-duotone ph-arrows-merge"></i>@if (c.normalization) { Normalizar de novo } @else { Normalizar itens }</button>
+          @if (c.normalization; as n) { <span class="tag tag-neutral">Normalização: {{ n.status === 'completed' ? 'concluída' : n.status === 'failed' ? 'falhou' : 'em andamento' }}</span> }
+        </div>
+        @if (c.normalization?.status === 'failed') { <p class="erro">{{ c.normalization?.error }}</p> }
+        <table class="table">
+          <thead><tr><th>Fornecedor</th><th>Arquivo</th><th>Situação</th><th>Condições</th><th>Validade</th></tr></thead>
+          <tbody>
+            @for (q of quotes(); track q.id) {
+              <tr [style.opacity]="q.supersededBy ? 0.55 : 1">
+                <td>{{ q.supplier }}@if (q.lot) { <small>Lote {{ q.lot }}</small> }</td>
+                <td><button class="src" [appSource]="{ kind: 'document', title: 'Cotação', value: q.fileName, file: { id: q.fileId, path: q.path }, location: q.category }">{{ q.fileName }}<i class="ph-duotone ph-file-magnifying-glass"></i></button>
+                  @if (q.supersededBy) { <small>Superada por revisão mais recente</small> }</td>
+                <td>{{ statusLabel[q.status] }}@if (q.error) { <small>{{ q.error }}</small> }</td>
+                <td>@if (q.status === 'extracted') { {{ f.conditions(q) }}@if (q.total !== null) { <small>Total informado {{ f.fmtMoney(q.total) }}</small> } }</td>
+                <td>@if (q.validUntil) { {{ f.formatPlainDate(q.validUntil) }} } @else if (q.validityDays !== null) { {{ q.validityDays }} dias } @else { — }</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    @if (c.toConfirm.length) {
+      <section class="sec">
+        <div class="side"><h3>Associações para confirmar</h3><div>{{ c.toConfirm.length }} item(ns) incerto(s)</div></div>
+        <div class="body">
+          <table class="table">
+            <thead><tr><th>Texto da cotação</th><th>Item proposto</th><th>Motivo</th><th></th></tr></thead>
+            <tbody>
+              @for (m of c.toConfirm; track m.matchId) {
+                <tr>
+                  <td>@if (confirmSource(m); as s) { <button class="src" [appSource]="s">{{ m.description }}<i class="ph-duotone ph-file-magnifying-glass"></i></button> } @else { {{ m.description }} }
+                    <small>{{ m.supplier }} · {{ m.itemUnit ?? '—' }}</small></td>
+                  <td>{{ m.compareItem }}<small>{{ m.unit ?? '—' }}</small></td>
+                  <td class="pend">{{ m.reason }}</td>
+                  <td><button class="btn btn-ghost btn-sm" type="button" (click)="decide(m, 'confirmed')" [disabled]="busy()">Confirmar</button>
+                    <button class="btn btn-ghost btn-sm" type="button" (click)="decide(m, 'rejected')" [disabled]="busy()">Não é o mesmo</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @if (c.items.length) {
+      <section class="sec">
+        <div class="side"><h3>Itens</h3><div>{{ c.items.length }} item(ns) de comparação</div>
+          @for (i of c.items; track i.id) {
+            <div class="row"><div class="v"><button class="src" type="button" (click)="item.set(i.id)" [class.sel]="i.id === selectedItem()?.id">{{ i.name }}</button>
+              <small class="note">{{ i.ranking.filter(r => r.quoted).length }} cotação(ões)@if (i.unit) { · por {{ i.unit }} }</small></div></div>
+          }
+        </div>
+        <div class="body">
+          @if (selectedItem(); as it) {
+            <div class="label">{{ it.name }}@if (it.unit) { · por {{ it.unit }} }</div>
+            <table class="table">
+              <thead><tr><th>#</th><th>Fornecedor</th><th class="num">Preço</th><th class="num">Impostos</th><th class="num">Base</th><th>Observações</th></tr></thead>
+              <tbody>
+                @for (r of it.ranking; track r.quoteId) {
+                  @if (r.quoted) {
+                    <tr>
+                      <td>{{ r.position ?? '—' }}</td>
+                      <td>@if (source(r); as s) { <button class="src" [appSource]="s">{{ r.supplier }}<i class="ph-duotone ph-file-magnifying-glass"></i></button> } @else { {{ r.supplier }} }
+                        <small>{{ r.description }}</small></td>
+                      <td class="num">{{ f.fmtMoney(r.price) }}</td>
+                      <td class="num">{{ r.taxes === null ? '—' : f.fmtMoney(r.taxes) }}</td>
+                      <td class="num">{{ f.fmtMoney(r.basis) }}</td>
+                      <td class="pend">{{ r.notes.join(' · ') }}</td>
+                    </tr>
+                  } @else {
+                    <tr><td>—</td><td>{{ r.supplier }}</td><td colspan="4" class="pend">Não cotado</td></tr>
+                  }
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="side"><h3>Total por fornecedor</h3><div>Itens cotados na base de comparação</div></div>
+        <div class="body">
+          <table class="table">
+            <thead><tr><th>Fornecedor</th><th>Itens cotados</th><th class="num">Itens</th><th class="num">Frete</th><th class="num">Total na base</th><th class="num">Total da cotação</th><th>Validade</th><th>Avisos</th></tr></thead>
+            <tbody>
+              @for (t of c.totals; track t.quoteId) {
+                <tr>
+                  <td>{{ t.supplier }}</td><td>{{ t.items }} de {{ t.of }}</td><td class="num">{{ f.fmtMoney(t.itemsTotal) }}</td>
+                  <td class="num">{{ t.freight === null ? '—' : f.fmtMoney(t.freight) }}</td><td class="num">{{ f.fmtMoney(t.total) }}</td><td class="num">{{ f.fmtMoney(t.quoted) }}</td>
+                  <td>{{ t.validUntil ? f.formatPlainDate(t.validUntil) : '—' }}</td>
+                  <td>@for (w of t.warnings; track w) { <span class="tag" [class.tag-accent-2]="w.startsWith('validade') || w.startsWith('total parcial')" [class.tag-neutral]="!(w.startsWith('validade') || w.startsWith('total parcial'))">{{ w }}</span> }</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    } @else if (c.normalization?.status === 'completed') {
+      <p class="pend">A normalização não encontrou itens com preço nesta categoria.</p>
+    } @else {
+      <p class="pend">Extraia as cotações e normalize os itens desta categoria para ver o ranking.</p>
+    }
+    <p class="note"><a [routerLink]="['/opportunities', o.id, 'project']">Página do projeto</a></p>
+  }
+</main>
+}

@@ -20,7 +20,7 @@ const DOCUMENTS_SQL = `
     AND f.state <> 'removed' AND lower(d.extension) IN ('xlsx', 'xlsm')`;
 
 const document = (r: Row): ModelDocument => {
-  const memberPath = str(r.member_path);
+  const memberPath = str(r.member_path) || null;
   const p = String(r.path);
   return {
     documentId: String(r.id), fileId: String(r.file_id), name: String(r.name), path: p, memberPath,

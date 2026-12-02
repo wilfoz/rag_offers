@@ -13,6 +13,7 @@ Agente especialista em ofertas e orçamentos de construção de linhas de transm
 | `docs/analise-dashboard-existente.md` | Análise do painel atual `lt-ofertas-dashboard`, de onde vem o extrator reaproveitado |
 | `docs/extracao-planilha-custo.md` | Como a planilha de custo é extraída, medições, comparação com o `base.json`, descarte da base e perguntas em aberto |
 | `docs/prototipo-telas.md` | Descrição das telas do protótipo, do sistema de design e do que o protótipo não cobre |
+| `docs/cotacoes-fornecedores.md` | Cotações de fornecedores: amostras, funcionamento e conferência com a equalização da equipe |
 | `docs/roteiro-de-mudancas.md` | Ordem das mudanças planejadas |
 | `openspec/` | Especificações (`specs/`) e mudanças (`changes/`) |
 | `BASE/` | Base de KPIs existente (`base.json`); usada só para a carga inicial e depois descartada; não alterar |

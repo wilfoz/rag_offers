@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type {
   AssembleResult,
+  QuotesView,
   FormId,
   FormRisk,
   FormsView,
@@ -254,5 +255,23 @@ export class ApiService {
   /** Endereço do arquivo da ficha gerada (download). */
   formFileUrl(formId: string): string {
     return `/api/opportunity-forms/${formId}/file`;
+  }
+
+  // Cotações de fornecedores (add-supplier-quote-ranking).
+
+  quotes(id: string, scope: string) {
+    return firstValueFrom(this.http.get<QuotesView>(`/api/opportunities/${id}/quotes`, { params: { scope } }));
+  }
+
+  extractQuotes(id: string, scope: string, category?: string) {
+    return firstValueFrom(this.http.post<{ extraction: number; analysis: number; waitingAnalysis: number }>(`/api/opportunities/${id}/quotes/extract`, { scope, category }));
+  }
+
+  normalizeQuotes(id: string, scope: string, category: string) {
+    return firstValueFrom(this.http.post<{ taskId: string; created: boolean }>(`/api/opportunities/${id}/quotes/normalize`, { scope, category }));
+  }
+
+  decideQuoteMatch(matchId: string, status: 'confirmed' | 'rejected' | 'proposed') {
+    return firstValueFrom(this.http.put<{ id: string; status: string }>(`/api/quote-matches/${matchId}`, { status }));
   }
 }

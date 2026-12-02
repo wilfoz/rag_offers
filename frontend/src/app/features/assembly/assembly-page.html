@@ -71,7 +71,7 @@
                   <select class="select input" [id]="'model-' + m.kind" [ngModel]="chosenDoc()[m.kind]" (ngModelChange)="setChosen(m.kind, $event)">
                     <option value="">Sem modelo (fica pendente)</option>
                     @for (d of models()!.documents; track d.documentId) {
-                      <option [value]="d.documentId">{{ d.kind === m.kind ? '★ ' : '' }}{{ d.memberPath ?? d.path }}</option>
+                      <option [value]="d.documentId">{{ d.kind === m.kind ? '★ ' : '' }}{{ d.memberPath || d.path }}</option>
                     }
                   </select>
                 </div>

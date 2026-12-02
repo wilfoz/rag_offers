@@ -80,7 +80,7 @@ export class ClientModels {
       if (!rows.some((r) => r.emptyCells.length)) throw new InvalidInputError('O modelo não tem células vazias para preencher');
       const facts = buildFacts(await this.factSets(model.opportunityId, model.scope), model.kind);
       if (!facts.length) throw new InvalidInputError('Sem fatos da planilha de custo para este escopo: indique e extraia a planilha vigente');
-      const prompt = mappingPrompt(model.kind, model.document.memberPath ?? model.document.name, rows, facts, truncated);
+      const prompt = mappingPrompt(model.kind, model.document.memberPath || model.document.name, rows, facts, truncated);
       const out = await this.gateway.structured('suggest_price_mapping', { system: MAPPING_SYSTEM, prompt }, SUGGESTIONS,
         { opportunityId: model.opportunityId, clientModelId: modelId });
       const { valid, dropped } = validateSuggestions(out.suggestions, facts, rows);
