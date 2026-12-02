@@ -102,3 +102,19 @@ main.pagina { max-width: var(--largura-max); margin: 0 auto; padding: var(--spac
   .pick .tags { margin-left: var(--space-6); }
   .seg { flex-wrap: wrap; }
 }
+
+/* Navegação de pastas do registro de pasta de propostas (add-folder-browser). */
+.dialog:has(.folder-list) { width: min(640px, 100%); }
+.crumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); margin: var(--space-3) 0 var(--space-2); font-size: var(--text-md); }
+.crumb { background: transparent; border: 0; padding: 0; color: var(--color-accent-700); cursor: pointer; font: inherit; text-decoration: underline; }
+.crumb:disabled { cursor: default; opacity: 0.6; }
+.crumb.atual { color: var(--color-text); font-weight: var(--font-heading-weight); text-decoration: none; }
+.crumb-sep { color: var(--color-neutral-700); }
+.folder-list { list-style: none; margin: 0 0 var(--space-3); padding: 0; max-height: 320px; overflow-y: auto; border: var(--borda-fina) solid var(--linha-suave); border-radius: var(--radius-md); }
+.folder-list > li + li { border-top: var(--borda-fina) solid var(--linha-suave); }
+.folder-list > li.pend { padding: var(--space-3); }
+.folder { display: flex; align-items: center; gap: var(--space-2); width: 100%; padding: var(--space-2) var(--space-3); background: transparent; border: 0; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.folder:hover { background: color-mix(in srgb, var(--color-accent) 8%, transparent); }
+.folder:disabled { cursor: wait; }
+.folder i { font-size: var(--icon-md); color: var(--color-accent-700); }
+.folder-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type {
   AssembleResult,
+  FolderListing,
   QuotesView,
   FormId,
   FormRisk,
@@ -57,6 +58,11 @@ export class ApiService {
 
   rootFolders() {
     return firstValueFrom(this.http.get<RootFolder[]>('/api/root-folders'));
+  }
+
+  /** Subpastas de uma pasta dentro da pasta de propostas montada (navegação do registro). */
+  browseFolders(path: string) {
+    return firstValueFrom(this.http.get<FolderListing>('/api/folders', { params: { path } }));
   }
 
   registerRootFolder(path: string) {

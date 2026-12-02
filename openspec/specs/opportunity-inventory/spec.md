@@ -6,15 +6,27 @@ Manter o inventário das pastas de propostas: quais oportunidades existem, quais
 ## Requirements
 
 ### Requirement: Registro de pasta raiz
-O sistema MUST permitir registrar uma ou mais pastas raiz de propostas e MUST tratá-las como somente leitura.
+O sistema MUST permitir registrar uma ou mais pastas raiz de propostas e MUST tratá-las como somente leitura. O usuário MUST escolher a pasta navegando pelas pastas do servidor, a partir da pasta de propostas montada, sem digitar o caminho, e a navegação MUST NOT sair dessa pasta.
 
 #### Scenario: Pasta válida
-- **WHEN** o usuário informa uma pasta raiz existente
+- **WHEN** o usuário navega até uma pasta e a registra
 - **THEN** o sistema registra a pasta e inicia o inventário
 
 #### Scenario: Pasta inexistente
-- **WHEN** o usuário informa um caminho que não existe ou não pode ser lido
+- **WHEN** a pasta escolhida deixa de existir ou não pode ser lida antes do registro
 - **THEN** o sistema recusa o registro e informa o motivo
+
+#### Scenario: Navegação pelas pastas
+- **WHEN** o usuário abre o formulário de registro
+- **THEN** o sistema mostra as subpastas da pasta de propostas montada, permite entrar numa subpasta e voltar pela trilha de navegação
+
+#### Scenario: Pasta já registrada
+- **WHEN** a lista mostra uma pasta que já é pasta raiz registrada
+- **THEN** a pasta aparece marcada como registrada
+
+#### Scenario: Caminho fora da raiz de navegação
+- **WHEN** a listagem é pedida para um caminho fora da pasta de propostas montada (por exemplo com `..`)
+- **THEN** o sistema recusa a listagem e não mostra pastas fora dela
 
 ### Requirement: Identificação de oportunidades
 O sistema MUST reconhecer cada subpasta de primeiro nível como uma oportunidade e MUST extrair do nome o código, o tipo, o cliente e o empreendimento quando o nome seguir o padrão `AAAA-NNN - TIPO - CLIENTE - EMPREENDIMENTO`.

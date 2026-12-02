@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService, errorMessage } from '../../core/api/api.service';
-import type { AnalysisStatus, Opportunity, RootFolder } from '../../core/api/api.types';
+import type { AnalysisStatus, FolderListing, Opportunity, RootFolder } from '../../core/api/api.types';
 import { CurrentOpportunity } from '../../core/layout/current-opportunity';
 import {
   ANALYSIS_STATUS_LABEL,
@@ -33,6 +33,9 @@ export class OpportunitiesPage implements OnInit, OnDestroy {
   protected readonly statusFilter = signal<AnalysisStatus | ''>('');
   protected readonly dialogOpen = signal(false);
   protected readonly path = signal('');
+  /** Navegação pelas pastas do servidor (add-folder-browser). */
+  protected readonly listing = signal<FolderListing | null>(null);
+  protected readonly browsing = signal(false);
   protected readonly registerError = signal<string | null>(null);
   protected readonly registering = signal(false);
   protected readonly ANALYSIS_STATUS_LABEL = ANALYSIS_STATUS_LABEL;
@@ -89,7 +92,24 @@ export class OpportunitiesPage implements OnInit, OnDestroy {
   openDialog(): void {
     this.registerError.set(null);
     this.path.set('');
+    this.listing.set(null);
     this.dialogOpen.set(true);
+    void this.browse('');
+  }
+
+  /** Abre uma pasta (caminho relativo à pasta de propostas montada); a pasta aberta é a que será registrada. */
+  async browse(relative: string): Promise<void> {
+    this.browsing.set(true);
+    this.registerError.set(null);
+    try {
+      const l = await this.api.browseFolders(relative);
+      this.listing.set(l);
+      this.path.set(l.absolutePath);
+    } catch (e) {
+      this.registerError.set(errorMessage(e));
+    } finally {
+      this.browsing.set(false);
+    }
   }
 
   async register(): Promise<void> {

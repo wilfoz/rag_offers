@@ -67,10 +67,40 @@ describe('OpportunitiesPage', () => {
     expect(f.nativeElement.querySelector('tbody').textContent).toContain('Nenhuma oportunidade com esses filtros.');
   });
 
+  const listing = (path: string, folders: string[], registered: string[] = []) => ({
+    root: '/data/proposals', path, absolutePath: path ? `/data/proposals/${path}` : '/data/proposals', registered: registered.includes(path),
+    breadcrumb: [{ name: 'proposals', path: '' }, ...path.split('/').filter(Boolean).map((n, i, a) => ({ name: n, path: a.slice(0, i + 1).join('/') }))],
+    folders: folders.map((n) => { const p = path ? `${path}/${n}` : n; return { name: n, path: p, absolutePath: `/data/proposals/${p}`, registered: registered.includes(p) }; }),
+  });
+
+  it('registro por navegação: entra na pasta, volta pela trilha e registra a pasta aberta', async () => {
+    const f = await create();
+    f.componentInstance.openDialog();
+    http.expectOne((r) => r.url === '/api/folders' && r.params.get('path') === '').flush(listing('', ['BRA-2026', 'BRA-2025'], ['BRA-2025']));
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+    const items = [...el.querySelectorAll<HTMLButtonElement>('.folder-list .folder')];
+    expect(items.map((b) => [b.querySelector('.folder-name')!.textContent!.trim(), !!b.querySelector('.tag')])).toEqual([['BRA-2026', false], ['BRA-2025', true]]);
+    items[0].click();
+    http.expectOne((r) => r.url === '/api/folders' && r.params.get('path') === 'BRA-2026').flush(listing('BRA-2026', ['2026-050 - LT - ENGIE - Asa Branca']));
+    await f.whenStable();
+    expect([...el.querySelectorAll('.crumbs .crumb')].map((c) => c.textContent!.trim())).toEqual(['proposals', 'BRA-2026']);
+    const p = f.componentInstance.register();
+    const req = http.expectOne('/api/root-folders');
+    expect(req.request.body).toEqual({ path: '/data/proposals/BRA-2026' });
+    req.flush({ rootFolder: ROOT_FOLDER, task: { id: '1', type: 'inventory_root_folder', status: 'pending', attempts: 0, error: null, createdAt: '', startedAt: null }, alreadyRegistered: false });
+    await new Promise((r) => setTimeout(r));
+    http.expectOne('/api/root-folders').flush([ROOT_FOLDER]);
+    http.expectOne('/api/opportunities').flush(OPPORTUNITIES);
+    await p;
+    expect(f.componentInstance['dialogOpen']()).toBe(false);
+  });
+
   it('registro recusado mostra o motivo', async () => {
     const f = await create();
     f.componentInstance.openDialog();
-    f.componentInstance['path'].set('/nao/existe');
+    http.expectOne((r) => r.url === '/api/folders').flush(listing('BRA-2026', []));
+    await f.whenStable();
     const p = f.componentInstance.register();
     http.expectOne('/api/root-folders').flush({ message: 'A pasta "/nao/existe" não existe.' }, { status: 400, statusText: 'Bad Request' });
     await p;

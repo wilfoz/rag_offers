@@ -10,6 +10,8 @@ export interface AppConfig {
   queueLockTimeoutMin: number;
   /** Pasta dos templates e do Controle de Ofertas, montada como somente leitura. */
   templatesDir: string;
+  /** Pasta de propostas montada (somente leitura): raiz da navegação para registrar pastas. */
+  proposalsDir: string;
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -30,5 +32,6 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     queuePollIntervalMs: positiveInteger('QUEUE_POLL_INTERVAL_MS', env.QUEUE_POLL_INTERVAL_MS, 5000),
     queueLockTimeoutMin: positiveInteger('QUEUE_LOCK_TIMEOUT_MIN', env.QUEUE_LOCK_TIMEOUT_MIN, 30),
     templatesDir: env.TEMPLATES_DIR || '/data/templates',
+    proposalsDir: env.PROPOSALS_DIR || '/data/proposals',
   };
 }

@@ -108,18 +108,32 @@
       <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="register-title" (click)="$event.stopPropagation()" (ngSubmit)="register()">
         <h2 class="dialog-title" id="register-title">Registrar pasta de propostas</h2>
         <div class="dialog-body">
-          <div class="field">
-            <label for="path">Caminho da pasta no servidor</label>
-            <input class="input" id="path" name="path" placeholder="/data/proposals/BRA-2026" required autofocus
-                   [ngModel]="path()" (ngModelChange)="path.set($event)">
-          </div>
-          <p class="note">A pasta é só lida: o sistema não cria, altera nem apaga nada nela. No Docker, as propostas ficam em /data/proposals.</p>
+          <p class="note">Navegue até a pasta das propostas e registre a pasta aberta. A pasta é só lida: o sistema não cria, altera nem apaga nada nela.</p>
+          @if (listing(); as l) {
+            <nav class="crumbs" aria-label="Pasta aberta">
+              @for (c of l.breadcrumb; track c.path; let last = $last) {
+                @if (last) { <span class="crumb atual" aria-current="page">{{ c.name }}</span> }
+                @else { <button class="crumb" type="button" (click)="browse(c.path)" [disabled]="browsing()">{{ c.name }}</button><span class="crumb-sep" aria-hidden="true">›</span> }
+              }
+            </nav>
+            <ul class="folder-list" aria-label="Subpastas">
+              @for (d of l.folders; track d.path) {
+                <li><button class="folder" type="button" (click)="browse(d.path)" [disabled]="browsing()">
+                  <i class="ph-duotone ph-folder" aria-hidden="true"></i><span class="folder-name">{{ d.name }}</span>
+                  @if (d.registered) { <span class="tag tag-neutral">Registrada</span> }
+                </button></li>
+              } @empty { <li class="pend">Sem subpastas.</li> }
+            </ul>
+            <div class="row"><div class="k">Pasta a registrar</div><div class="v">{{ l.absolutePath }}@if (l.registered) { <span class="tag tag-neutral">Já registrada</span> }</div></div>
+          } @else if (browsing()) {
+            <p class="pend">Carregando pastas…</p>
+          }
           @if (registerError(); as e) { <p class="erro" role="alert">{{ e }}</p> }
         </div>
         <div class="dialog-actions">
           <button class="btn btn-secondary" type="button" (click)="dialogOpen.set(false)">Cancelar</button>
-          <button class="btn btn-primary" type="submit" [disabled]="registering() || !path().trim()">
-            <i class="ph-duotone ph-folder-plus"></i>Registrar e inventariar
+          <button class="btn btn-primary" type="submit" [disabled]="registering() || browsing() || !listing()">
+            <i class="ph-duotone ph-folder-plus"></i>@if (listing()?.registered) { Inventariar de novo } @else { Registrar esta pasta e inventariar }
           </button>
         </div>
       </form>

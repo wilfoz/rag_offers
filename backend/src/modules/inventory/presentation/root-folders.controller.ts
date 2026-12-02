@@ -1,4 +1,5 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { BrowseFolders } from '../application/browse-folders.use-case.js';
 import { RegisterRootFolder } from '../application/register-root-folder.use-case.js';
 import { RootFolderQueries } from '../application/root-folder-queries.js';
 import { RegisterRootFolderDto } from './dto.js';
@@ -28,5 +29,16 @@ export class RootFoldersController {
   @Get(':id/inventories')
   history(@Param('id') id: string) {
     return this.queries.history(id);
+  }
+}
+
+/** Navegação pelas pastas do servidor para registrar a pasta raiz, a partir da pasta de propostas montada. */
+@Controller('folders')
+export class FoldersController {
+  constructor(private readonly browse: BrowseFolders) {}
+
+  @Get()
+  list(@Query('path') relative = '') {
+    return this.browse.execute(relative);
   }
 }

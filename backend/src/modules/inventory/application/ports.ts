@@ -94,6 +94,17 @@ export interface FolderProbe {
   isWritable(path: string): Promise<boolean>;
 }
 
+/** Leitura dos nomes das subpastas (navegação para registrar a pasta raiz); nunca escreve. */
+export interface FolderLister {
+  /** Caminho real (links resolvidos), ou null se a pasta não existe ou não pode ser lida. */
+  realPath(path: string): Promise<string | null>;
+  /** Nomes das subpastas (só pastas). */
+  subfolders(path: string): Promise<string[]>;
+}
+
+export const FOLDER_LISTER = Symbol('FOLDER_LISTER');
+/** Raiz de navegação: a pasta de propostas montada no servidor. */
+export const BROWSE_ROOT = Symbol('BROWSE_ROOT');
 export const ROOT_FOLDER_REPOSITORY = Symbol('ROOT_FOLDER_REPOSITORY');
 export const INVENTORY_REPOSITORY = Symbol('INVENTORY_REPOSITORY');
 export const OPPORTUNITY_REPOSITORY = Symbol('OPPORTUNITY_REPOSITORY');

@@ -615,3 +615,15 @@ export interface QuotesView {
   counts: { files: number; current: number; extracted: number; suppliers: number; unanalyzed: number };
   categories: QuoteCategoryView[];
 }
+
+/* ---------- Navegação de pastas para o registro (add-folder-browser) ---------- */
+
+/** GET /folders?path=: subpastas da pasta atual, dentro da pasta de propostas montada. */
+export interface FolderListing {
+  root: string;
+  path: string;
+  absolutePath: string;
+  registered: boolean;
+  breadcrumb: { name: string; path: string }[];
+  folders: { name: string; path: string; absolutePath: string; registered: boolean }[];
+}

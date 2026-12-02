@@ -3,7 +3,7 @@ import { constants, createReadStream, type Dirent } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Injectable } from '@nestjs/common';
-import type { FileHasher, FileScanner, FolderProbe } from '../application/ports.js';
+import type { FileHasher, FileScanner, FolderLister, FolderProbe } from '../application/ports.js';
 import { isIgnoredFile } from '../domain/file-path.js';
 import type { ScanError, ScannedFile } from '../domain/inventory-diff.js';
 
@@ -92,5 +92,23 @@ export class FsFolderProbe implements FolderProbe {
     } catch {
       return false;
     }
+  }
+}
+
+/** Nomes das subpastas para a navegação do registro; só lê a pasta (readdir), nunca escreve. */
+@Injectable()
+export class FsFolderLister implements FolderLister {
+  async realPath(folderPath: string): Promise<string | null> {
+    try {
+      const real = await fs.realpath(folderPath);
+      return (await fs.stat(real)).isDirectory() ? real : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async subfolders(folderPath: string): Promise<string[]> {
+    const entries = await fs.readdir(folderPath, { withFileTypes: true });
+    return entries.filter((e) => e.isDirectory()).map((e) => e.name);
   }
 }
