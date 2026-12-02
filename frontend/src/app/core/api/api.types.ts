@@ -624,6 +624,8 @@ export interface FolderListing {
   path: string;
   absolutePath: string;
   registered: boolean;
+  /** Motivo pelo qual a pasta aberta não pode ser registrada (aninhada com uma pasta registrada), ou null. */
+  blocked: string | null;
   breadcrumb: { name: string; path: string }[];
-  folders: { name: string; path: string; absolutePath: string; registered: boolean }[];
+  folders: { name: string; path: string; absolutePath: string; registered: boolean; containsRegistered: boolean }[];
 }

@@ -4,6 +4,7 @@ import { InvalidInputError, NotFoundError } from '../../../shared/errors/applica
 import { TASK_QUEUE, type TaskQueue } from '../../../shared/queue/application/task-queue.port.js';
 import { summarizeTask, type TaskSummary } from '../../../shared/queue/domain/task.js';
 import type { RootFolder } from '../domain/entities.js';
+import { overlapReason, rootOverlap } from '../domain/folder-browse.js';
 import { FOLDER_PROBE, ROOT_FOLDER_REPOSITORY, type FolderProbe, type RootFolderRepository } from './ports.js';
 import { INVENTORY_TASK, inventoryTaskKey } from './task-types.js';
 
@@ -23,6 +24,9 @@ export class RegisterRootFolder {
     const folderPath = rawPath.trim().replace(/[\/]+$/, '') || rawPath.trim();
     const reason = await this.probe.refusalReason(folderPath);
     if (reason) throw new InvalidInputError(reason);
+    // Pasta que contém uma pasta raiz já registrada, ou que está dentro de uma, duplicaria o inventário.
+    const overlap = rootOverlap(folderPath, (await this.rootFolders.list()).map((r) => r.path));
+    if (overlap) throw new InvalidInputError(overlapReason(folderPath, overlap));
     const { rootFolder, created } = await this.rootFolders.insertIfAbsent({
       path: folderPath, name: path.basename(folderPath), readOnly: !(await this.probe.isWritable(folderPath)),
     });

@@ -120,11 +120,12 @@
               @for (d of l.folders; track d.path) {
                 <li><button class="folder" type="button" (click)="browse(d.path)" [disabled]="browsing()">
                   <i class="ph-duotone ph-folder" aria-hidden="true"></i><span class="folder-name">{{ d.name }}</span>
-                  @if (d.registered) { <span class="tag tag-neutral">Registrada</span> }
+                  @if (d.registered) { <span class="tag tag-neutral">Registrada</span> } @else if (d.containsRegistered) { <span class="tag tag-outline">Contém pasta registrada</span> }
                 </button></li>
               } @empty { <li class="pend">Sem subpastas.</li> }
             </ul>
             <div class="row"><div class="k">Pasta a registrar</div><div class="v">{{ l.absolutePath }}@if (l.registered) { <span class="tag tag-neutral">Já registrada</span> }</div></div>
+            @if (l.blocked; as b) { <p class="note" role="status">{{ b }} Entre numa subpasta que ainda não foi registrada.</p> }
           } @else if (browsing()) {
             <p class="pend">Carregando pastas…</p>
           }
@@ -132,7 +133,7 @@
         </div>
         <div class="dialog-actions">
           <button class="btn btn-secondary" type="button" (click)="dialogOpen.set(false)">Cancelar</button>
-          <button class="btn btn-primary" type="submit" [disabled]="registering() || browsing() || !listing()">
+          <button class="btn btn-primary" type="submit" [disabled]="registering() || browsing() || !listing() || !!listing()?.blocked">
             <i class="ph-duotone ph-folder-plus"></i>@if (listing()?.registered) { Inventariar de novo } @else { Registrar esta pasta e inventariar }
           </button>
         </div>

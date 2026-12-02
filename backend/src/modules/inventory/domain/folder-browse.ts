@@ -36,3 +36,23 @@ export const samePath = (a: string, b: string) => {
   const norm = (p: string) => path.resolve(p).replace(/[\\/]+$/, '');
   return process.platform === 'win32' ? norm(a).toLowerCase() === norm(b).toLowerCase() : norm(a) === norm(b);
 };
+
+/**
+ * Sobreposição com as pastas raiz registradas (fix-nested-root-folders): a pasta contém uma registrada ou está dentro
+ * de uma. A mesma pasta não é sobreposição (registrar de novo só inventaria). Null quando não há sobreposição.
+ */
+export function rootOverlap(candidate: string, registered: string[]): { kind: 'contains' | 'inside'; path: string } | null {
+  for (const r of registered) {
+    if (samePath(r, candidate)) continue;
+    if (isInside(candidate, r)) return { kind: 'contains', path: r };
+    if (isInside(r, candidate)) return { kind: 'inside', path: r };
+  }
+  return null;
+}
+
+/** Motivo da recusa de uma pasta aninhada, para a tela e para o registro. */
+export function overlapReason(candidate: string, o: { kind: 'contains' | 'inside'; path: string }): string {
+  return o.kind === 'contains'
+    ? `A pasta "${candidate}" contém a pasta já registrada "${o.path}": os mesmos arquivos seriam inventariados duas vezes.`
+    : `A pasta "${candidate}" está dentro da pasta já registrada "${o.path}": os arquivos dela já são inventariados.`;
+}

@@ -69,8 +69,9 @@ describe('OpportunitiesPage', () => {
 
   const listing = (path: string, folders: string[], registered: string[] = []) => ({
     root: '/data/proposals', path, absolutePath: path ? `/data/proposals/${path}` : '/data/proposals', registered: registered.includes(path),
+    blocked: !path && registered.length ? 'A pasta "/data/proposals" contém a pasta já registrada "/data/proposals/' + registered[0] + '": os mesmos arquivos seriam inventariados duas vezes.' : null,
     breadcrumb: [{ name: 'proposals', path: '' }, ...path.split('/').filter(Boolean).map((n, i, a) => ({ name: n, path: a.slice(0, i + 1).join('/') }))],
-    folders: folders.map((n) => { const p = path ? `${path}/${n}` : n; return { name: n, path: p, absolutePath: `/data/proposals/${p}`, registered: registered.includes(p) }; }),
+    folders: folders.map((n) => { const p = path ? `${path}/${n}` : n; return { name: n, path: p, absolutePath: `/data/proposals/${p}`, registered: registered.includes(p), containsRegistered: false }; }),
   });
 
   it('registro por navegação: entra na pasta, volta pela trilha e registra a pasta aberta', async () => {
@@ -79,6 +80,9 @@ describe('OpportunitiesPage', () => {
     http.expectOne((r) => r.url === '/api/folders' && r.params.get('path') === '').flush(listing('', ['BRA-2026', 'BRA-2025'], ['BRA-2025']));
     await f.whenStable();
     const el = f.nativeElement as HTMLElement;
+    // Na raiz, que contém a pasta registrada BRA-2025, o registro fica desabilitado e o motivo aparece.
+    expect(el.querySelector<HTMLButtonElement>('.dialog-actions .btn-primary')!.disabled).toBe(true);
+    expect(el.querySelector('.dialog-body [role=status]')!.textContent).toContain('contém a pasta já registrada');
     const items = [...el.querySelectorAll<HTMLButtonElement>('.folder-list .folder')];
     expect(items.map((b) => [b.querySelector('.folder-name')!.textContent!.trim(), !!b.querySelector('.tag')])).toEqual([['BRA-2026', false], ['BRA-2025', true]]);
     items[0].click();
