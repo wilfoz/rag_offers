@@ -31,7 +31,8 @@ export const BASIS_TEXT = 'Preço unitário na unidade de comparação, mais os 
 
 const isoDate = (s: string | null) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null);
 const today = () => new Date().toISOString().slice(0, 10);
-const label = (q: QuoteRow) => q.supplier ?? q.supplierFolder ?? q.fileName;
+/** Nome do fornecedor: o extraído da cotação, a pasta ou o arquivo (o extraído vem vazio antes da extração). */
+const label = (q: QuoteRow) => q.supplier || q.supplierFolder || q.fileName;
 
 /**
  * Cotações de fornecedores: localização das cotações recebidas e da revisão vigente, extração, normalização e
@@ -51,8 +52,8 @@ export class SupplierQuotes {
   private async sync(opportunityId: string) {
     const files = (await this.quotes.files(opportunityId)).filter((f) => quoteLocation(f.path));
     const seenHash = new Set<string>();
-    // Cópia idêntica (mesmo conteúdo) de um arquivo já listado não entra.
-    const unique = files.filter((f) => !f.hash || (seenHash.has(f.hash) ? false : (seenHash.add(f.hash), true)));
+    // Cópia idêntica (mesmo conteúdo) de um arquivo já listado, no mesmo lote, não entra; em lotes diferentes, cada lote fica com a sua.
+    const unique = files.filter((f) => { if (!f.hash) return true; const k = `${quoteLocation(f.path)!.lot ?? ""}|${f.hash}`; return seenHash.has(k) ? false : (seenHash.add(k), true); });
     const current = currentRevisions(unique);
     await this.quotes.sync(opportunityId, current.map(({ file, family, supersededBy }) => {
       const loc = quoteLocation(file.path)!;

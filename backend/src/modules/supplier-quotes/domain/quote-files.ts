@@ -70,7 +70,8 @@ export function currentRevisions<T extends QuoteFile>(files: T[]): { file: T; fa
   const groups = new Map<string, T[]>();
   for (const f of files) {
     const loc = quoteLocation(f.path);
-    const key = `${loc?.category ?? ''}|${loc?.supplier ?? ''}|${familyKey(f.name)}`;
+    // O lote entra na chave: o mesmo nome de arquivo em "LOTE 4" e "LOTE 7" são cotações diferentes.
+    const key = `${loc?.category ?? ''}|${loc?.supplier ?? ''}|${loc?.lot ?? ''}|${familyKey(f.name)}`;
     groups.set(key, [...(groups.get(key) ?? []), f]);
   }
   for (const [key, list] of groups) {

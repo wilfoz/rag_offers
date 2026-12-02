@@ -91,7 +91,7 @@
         <div class="side"><h3>Itens</h3><div>{{ c.items.length }} item(ns) de comparação</div>
           @for (i of c.items; track i.id) {
             <div class="row"><div class="v"><button class="src" type="button" (click)="item.set(i.id)" [class.sel]="i.id === selectedItem()?.id">{{ i.name }}</button>
-              <small class="note">{{ i.ranking.filter(r => r.quoted).length }} cotação(ões)@if (i.unit) { · por {{ i.unit }} }</small></div></div>
+              <div class="note">{{ i.ranking.filter(r => r.quoted).length }} cotação(ões)@if (i.unit) { · por {{ i.unit }} }</div></div></div>
           }
         </div>
         <div class="body">

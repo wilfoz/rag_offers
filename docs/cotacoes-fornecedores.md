@@ -12,7 +12,7 @@ As pastas `3 - Cotações/3.2 - Recebido` das duas pilotos estão vazias. As cot
 | `Fornecimentos/LOTE 4/<fornecedor>/<data R n>` | Materiais: cabos, cordoalhas, ferragens, isoladores, OPGW, estruturas, vergalhão |
 | `Proposta/Equalização de propostas 004-2026.xlsx` | Equalização feita pela equipe, por categoria e fornecedor (total) |
 
-No Lote 04 foram reconhecidas 228 cotações (103 vigentes, de 38 fornecedores em 8 categorias); as demais são revisões superadas ou cópias.
+No Lote 04 ficam 200 cotações (161 vigentes, de 40 fornecedores em 8 categorias); as demais são revisões superadas. Cópias idênticas (mesmo conteúdo) do mesmo lote contam uma vez; o mesmo nome de arquivo em `LOTE 4` e `LOTE 7` são cotações diferentes, cada uma com a sua revisão vigente. A cópia local não preservou a data de modificação dos arquivos; a vigente sai da revisão no nome.
 
 ## Funcionamento
 

@@ -30,6 +30,12 @@ describe('cotações recebidas', () => {
     expect(r.filter((x) => x.supersededBy).map((x) => x.supersededBy)).toEqual(['2', '2']);
   });
 
+  it('mesmo nome em lotes diferentes não é revisão: cada lote tem a sua vigente', () => {
+    const g = (id: string, lot: number) => ({ id, path: `8 - Cotações e Contratos/Fornecimentos/LOTE ${lot}/ELETRO LUMINAR/ELECNOR - PROPOSTA COMERCIAL.pdf`, name: 'ELECNOR - PROPOSTA COMERCIAL.pdf', modifiedAt: '2026-12-01', hash: null });
+    const r = currentRevisions([g('4', 4), g('7', 7)]);
+    expect(r.filter((x) => !x.supersededBy).map((x) => x.file.id).sort()).toEqual(['4', '7']);
+  });
+
   it('lote do escopo', () => {
     expect(inScope(4, 'Lote 04')).toBe(true);
     expect(inScope(7, 'Lote 04')).toBe(false);
@@ -46,6 +52,7 @@ describe('unidades', () => {
     expect(priceFactor('km', 'm')).toBe(0.001);
     expect(priceFactor('kg', 'm')).toBeNull();
     expect(canonicalUnit('Kml')?.unit).toBe('km');
+    expect(priceFactor('diária', 'dia')).toBe(1);
     expect(priceFactor('caixa', 'un')).toBeNull();
   });
 });
