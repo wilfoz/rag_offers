@@ -16,16 +16,16 @@ const PILOTS = {
   axia: '004-2026/4 - Estudo de Custo/Lote 02 (AXIA)/2 - Estudo de Custo/Escala 6 x 1/Calculo LT-AXIA-LOTE-02-2026-04_R2_COM REIDI.xlsm',
 } as const;
 
-/** Seção 5 do mapeamento (valores arredondados). A extensão é a de R{n} (decisão de 28/11/2026): na Axia, R1 traz 61,6 km
- *  (Datos, 57,6 km), e o total passa de 62,5 para 66,5 km; os índices por km de RT seguem os da planilha. */
-const CONTROL = {
-  engie: { lines: 3, kv: [500], km: 349.6, towers: 720, weight: 12209, cost: 86.4e6, sale: 120.0e6, costPerKm: 1.13e6, salePerKm: 1.52e6, margin: 0.21, bdi: 0.09, erection: 4800, stringing: 210e3 },
-  celeo: { lines: 3, kv: [525], km: 863.1, towers: 1725, weight: 31534, cost: 500.0e6, sale: 700.0e6, costPerKm: 2.00e6, salePerKm: 2.80e6, margin: 0.17, bdi: 0.07, erection: 4700, stringing: 300e3 },
-  axia: { lines: 2, kv: [230, 138], km: 66.5, towers: 145, weight: 998, cost: 20.0e6, sale: 30.0e6, costPerKm: 0.90e6, salePerKm: 1.30e6, margin: 0.25, bdi: 0.10, erection: 4900, stringing: 150e3 },
-};
+/** Valores de controle das planilhas-piloto (arredondados): ficam num arquivo local, fora do git, porque são valores reais
+ *  das ofertas (data/pilot-control-values.json, ou PILOT_CONTROL_FILE). Sem o arquivo, os testes de controle são pulados.
+ *  A extensão é a de R{n} (decisão de 28/11/2026); os índices por km de RT seguem os da planilha. */
+interface Control { lines: number; kv: number[]; km: number; towers: number; weight: number; cost: number; sale: number; costPerKm: number; salePerKm: number; margin: number; bdi: number; erection: number; stringing: number; contractSale?: number }
+const CONTROL_FILE = process.env.PILOT_CONTROL_FILE ?? path.resolve(__dirname, '..', '..', '..', 'data', 'pilot-control-values.json');
+const CONTROL: Partial<Record<keyof typeof PILOTS, Control>> = fs.existsSync(CONTROL_FILE) ? JSON.parse(fs.readFileSync(CONTROL_FILE, 'utf8')) : {};
+if (!fs.existsSync(CONTROL_FILE)) console.warn(`⚠ valores de controle não encontrados em ${CONTROL_FILE}: testes de controle pulados.`);
 
 const pilotPath = (k: keyof typeof PILOTS) => path.join(ROOT, PILOTS[k]);
-const exists = (k: keyof typeof PILOTS) => fs.existsSync(pilotPath(k));
+const exists = (k: keyof typeof PILOTS) => fs.existsSync(pilotPath(k)) && !!CONTROL[k];
 if (!exists('engie')) console.warn(`⚠ planilhas-piloto não encontradas em ${ROOT}: testes de controle pulados.`);
 
 const near = (v: unknown, target: number, tol: number) => { expect(typeof v).toBe('number'); expect(Math.abs((v as number) - target)).toBeLessThanOrEqual(tol); };
@@ -40,7 +40,7 @@ describe.each(Object.keys(PILOTS) as (keyof typeof PILOTS)[])('planilha-piloto %
     const after = fs.statSync(file);
     expect([after.size, after.mtimeMs]).toEqual([before.size, before.mtimeMs]);
 
-    const c = CONTROL[k];
+    const c = CONTROL[k]!;
     expect(x.lines).toHaveLength(c.lines);
     expect([...new Set(x.lines.map((l) => l.voltageKv))]).toEqual(c.kv);
     const km = x.lines.reduce((s, l) => s + (l.lengthKm ?? 0), 0);
@@ -96,7 +96,7 @@ describe('casos das planilhas-piloto', () => {
     expect(c1.items.some((i) => i.kind === 'equipment')).toBe(true);
     // Margem-alvo da aba K (resumo) e venda do contrato de BDI.
     expect(field(x, 'K', 'target_margin')?.source).toBe('K!O45');
-    expect(field(x, 'BDI', 'contract_sale')?.value).toBe(120000000);
+    expect(field(x, 'BDI', 'contract_sale')?.value).toBe(CONTROL.engie!.contractSale);
     // Estrutura metálica fornecida pelo cliente (Info&Cond!Q77), com faturamento direto aceito.
     const cond = Object.fromEntries(x.technicalData.filter((d) => d.group === 'conditions').map((d) => [d.key, d]));
     const steel = Object.keys(cond).find((k) => k.endsWith('|name') && cond[k].value === 'Estructura metálica')!.split('|')[0];

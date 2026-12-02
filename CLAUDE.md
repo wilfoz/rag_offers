@@ -18,12 +18,12 @@ Agente especialista em ofertas e orçamentos de construção de linhas de transm
 | `openspec/` | Especificações (`specs/`) e mudanças (`changes/`) |
 | `BASE/` | Base de KPIs existente (`base.json`); usada só para a carga inicial e depois descartada; não alterar |
 | `.claude/skills/` | Skills de fontes oficiais; origem em `.claude/skills/FONTES.md` |
-| `templates/` | Templates de proposta (`20XX-XXX-LT-CLIENTE-PROJETO-PT-R0.docx`, `...-PC-R0.docx`) e Controle de Ofertas (`FI.BRA.GER-06.01B - CONTROLE DE OFERTAS - *.xlsx`) |
+| `templates/` | Templates de proposta (`20XX-XXX-LT-CLIENTE-PROJETO-PT-R0.docx`, `...-PC-R0.docx`), cópias marcadas (`marcadores/`), fichas em branco (`fichas/`) e Controle de Ofertas (`FI.BRA.GER-06.01B - CONTROLE DE OFERTAS - *.xlsx`). Só na máquina, fora do git: têm contatos e valores reais |
 | `Prototipagem/` | Protótipo das telas e sistema de design Broadsheet; referência visual da aplicação, não alterar |
 | `backend/` | API NestJS (ESM) e processo trabalhador, em camadas por módulo (`src/modules/<módulo>/{domain,application,infrastructure,presentation}`); migrações SQL em `backend/migrations/` |
 | `frontend/` | Aplicação Angular (`src/app/{core,features,shared}`); `src/styles/broadsheet.css` é cópia gerada da folha do protótipo |
 | `packages/spreadsheets/` | Biblioteca de planilhas: `src/lib` copiada do `lt-ofertas-dashboard`, sem edição (origem em `ORIGEM.md`); `src/extraction` é a extração nova, pelo mapa `maps/calculo-lt.json` |
-| `data/` | Cópia local das propostas (`data/propostas`, montada somente leitura) e arquivos gerados; fora do git |
+| `data/` | Cópia local das propostas (`data/propostas`, montada somente leitura), arquivos gerados e valores de controle das pilotos (`pilot-control-values.json`); fora do git |
 
 Propostas (somente leitura): `G:\.shortcut-targets-by-id\1ChVJIaInitLfD6fJfUcG-UM2FMiCySeO\BRA-2026`.
 
@@ -50,6 +50,7 @@ Comandos: `/opsx:propose`, `/opsx:apply`, `/opsx:archive`, disponíveis depois d
 - **Decisões humanas:** preço, margem e escolha de fornecedor são do orçamentista. Proposta montada é minuta até ser aprovada.
 - **Indicadores:** extensão pela aba `R{n}` (`Datos` para conferência); peso das torres pela aba `Torres`; fundações por torre sem acessos nem limpeza; histograma em quantidade, sem horas; margem é a margem bruta da aba `BDI`, com margem-alvo da planilha ou 16% por padrão.
 - **Arquivos gerados** vão para a pasta de destino escolhida pelo usuário, sem sobrescrever.
+- **Repositório sem dados reais:** valores de ofertas, margens, preços de fornecedores, templates e fichas da empresa não entram no git; documentação, especificações e testes usam `[valor omitido]` ou valores fictícios.
 - **DWG** fora da análise. Descargas atmosféricas fora do escopo climático.
 - **Idioma:** responder em português; oferecer tradução para o espanhol quando pedido. As planilhas e as fichas FI.ELN.GEN estão em espanhol.
 

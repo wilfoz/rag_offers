@@ -16,9 +16,10 @@ __pycache__/
 .venv/
 node_modules/
 
-# Os templates de proposta ficam versionados
-!20XX-XXX-LT-CLIENTE-PROJETO-PC-R0.docx
-!20XX-XXX-LT-CLIENTE-PROJETO-PT-R0.docx
+# Templates de proposta, cópias marcadas e fichas da empresa: têm contatos e valores reais; ficam só na máquina
+templates/*.docx
+templates/marcadores/
+templates/fichas/
 
 # Gerados
 dist/
