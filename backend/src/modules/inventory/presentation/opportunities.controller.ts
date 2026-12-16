@@ -2,6 +2,7 @@ import { createReadStream } from 'node:fs';
 import fs from 'node:fs/promises';
 import { Body, Controller, Get, NotFoundException, Param, Put, Query, StreamableFile } from '@nestjs/common';
 import { OpportunityQueries } from '../application/opportunity-queries.js';
+import { ProposalDocuments } from '../application/proposal-documents.use-case.js';
 import { SelectCostStudy } from '../application/select-cost-study.use-case.js';
 import { CostStudySelectionDto } from './dto.js';
 
@@ -15,7 +16,7 @@ const MIME_TYPES: Record<string, string> = {
 
 @Controller('opportunities')
 export class OpportunitiesController {
-  constructor(private readonly queries: OpportunityQueries, private readonly selectCostStudy: SelectCostStudy) {}
+  constructor(private readonly queries: OpportunityQueries, private readonly selectCostStudy: SelectCostStudy, private readonly documents: ProposalDocuments) {}
 
   @Get()
   list() {
@@ -27,9 +28,10 @@ export class OpportunitiesController {
     return this.queries.get(id);
   }
 
+  /** Arquivos inventariados, com a marca de anexado à proposta e a situação da análise. */
   @Get(':id/files')
   files(@Param('id') id: string, @Query('includeRemoved') includeRemoved?: string) {
-    return this.queries.listFiles(id, includeRemoved === 'true');
+    return this.documents.files(id, includeRemoved === 'true');
   }
 
   /** Versões da planilha de custo por escopo e a indicação atual do vigente. */

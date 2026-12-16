@@ -1,4 +1,4 @@
-import type { AnalysisStatus, CostStudySelectionSummary, Opportunity, Reidi } from '../../core/api/api.types';
+import type { AnalysisStatus, AttachmentStatus, CostStudySelectionSummary, Opportunity, Reidi } from '../../core/api/api.types';
 
 const TIME_ZONE = 'America/Sao_Paulo';
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: TIME_ZONE });
@@ -65,4 +65,32 @@ export function currentSelectionSummary(selections: CostStudySelectionSummary[],
   const current = selections.filter((x) => x.role === 'current' && (scope === undefined || x.scope === scope));
   if (!current.length) return null;
   return current.map((x) => `${x.scope ? `${x.scope}: ` : ''}${x.revision ?? 'revisão não identificada'} · ${reidiLabel(x.reidi)}`).join(' · ');
+}
+
+/* ---------- Documentos da proposta (add-proposal-documents) ---------- */
+
+export type AttachmentTag = 'tag-neutral' | 'tag-accent' | 'tag-accent-2' | 'tag-outline';
+
+/**
+ * Situação de um documento anexado: rótulo curto, etiqueta e complemento (motivo, erro ou arquivo de mesmo conteúdo).
+ * `justAttached` muda "Analisado em" para "Já analisado em" (resposta do anexo); `queued` acrescenta "na fila".
+ */
+export function attachmentLabel(
+  s: { status: AttachmentStatus; date: string | null; detail: string | null },
+  options: { justAttached?: boolean; queued?: boolean } = {},
+): { label: string; tag: AttachmentTag; detail: string | null } {
+  const when = s.date ? ` em ${formatDate(s.date)}` : '';
+  switch (s.status) {
+    case 'analyzed': return { label: `${options.justAttached ? 'Já analisado' : 'Analisado'}${when}`, tag: 'tag-neutral', detail: null };
+    case 'same_content': return { label: 'Mesmo conteúdo, já analisado', tag: 'tag-neutral', detail: s.detail ? `Igual a ${s.detail}` : null };
+    case 'queued': return { label: 'Na fila', tag: 'tag-accent', detail: null };
+    case 'analyzing': return { label: 'Em análise', tag: 'tag-accent', detail: null };
+    case 'changed': return { label: `Mudou desde a análise${when}${options.queued ? ' · na fila' : ''}`, tag: 'tag-accent-2', detail: null };
+    case 'to_analyze': return { label: 'A analisar', tag: 'tag-accent-2', detail: null };
+    case 'out_of_scope': return { label: 'Fora da análise', tag: 'tag-outline', detail: s.detail };
+    case 'cloud_only': return { label: 'Apenas na nuvem', tag: 'tag-outline', detail: s.detail };
+    case 'failed': return { label: 'Falha na análise', tag: 'tag-accent-2', detail: s.detail };
+    case 'unreadable': return { label: `Erro de leitura${options.queued ? ' · na fila' : ''}`, tag: 'tag-accent-2', detail: s.detail };
+    case 'removed': return { label: 'Removido da pasta', tag: 'tag-outline', detail: s.detail };
+  }
 }

@@ -53,6 +53,8 @@ export interface RootFolder {
   name: string;
   readOnly: boolean;
   registeredAt: string;
+  /** Pasta removida (dados guardados, fora das listas e do inventário), ou null se ativa. */
+  removedAt: string | null;
   opportunities: number;
   lastInventory: Inventory | null;
   lastTask: TaskSummary | null;
@@ -63,6 +65,8 @@ export interface RegisterRootFolderResult {
   rootFolder: RootFolder;
   task: TaskSummary;
   alreadyRegistered: boolean;
+  /** A pasta estava removida e foi reativada. */
+  reactivated: boolean;
 }
 
 /** POST /root-folders/:id/inventories. */
@@ -91,13 +95,20 @@ export interface Opportunity {
   rootFolderId: string;
   rootFolder: string;
   files: number;
+  /** Documentos anexados à proposta e, entre eles, os analisáveis (add-proposal-documents). */
+  attached: number;
+  attachedAnalyzable: number;
+  /** Contagens da análise, só dos documentos anexados. */
   analyzed: number;
   pending: number;
   changedPending: number;
   outOfScope: number;
   cloudOnly: number;
   lastAnalysisAt: string | null;
+  /** Arquivos em análise agora (tarefa em execução). */
   running: number;
+  /** Arquivos na fila de análise: tarefas pendentes ou em execução (add-analysis-progress). */
+  queued: number;
   selections: CostStudySelectionSummary[];
   analysisStatus: AnalysisStatus;
   /** Versões da planilha de custo encontradas, somando os escopos. */
@@ -118,7 +129,58 @@ export interface OpportunityFile {
   analysisStatus: FileAnalysisStatus;
   analyzedAt: string | null;
   removedAt: string | null;
+  /** Anexado à proposta e situação da análise (lista do diálogo "Anexar documentos"). */
+  attached?: boolean;
+  attachment?: AttachmentSituation;
 }
+
+/* ---------- Documentos da proposta e planilha-modelo (add-proposal-documents) ---------- */
+
+export type AttachmentStatus =
+  | 'analyzed' | 'same_content' | 'queued' | 'analyzing' | 'changed' | 'to_analyze'
+  | 'out_of_scope' | 'cloud_only' | 'failed' | 'unreadable' | 'removed';
+
+export interface AttachmentSituation { status: AttachmentStatus; date: string | null; detail: string | null }
+
+export interface ProposalDocument extends AttachmentSituation {
+  fileId: string;
+  path: string;
+  name: string;
+  section: string | null;
+  revision: string | null;
+  deliveryDate: string | null;
+  attachedAt: string | null;
+  origin: 'user' | 'migration' | null;
+  /** Outras oportunidades em que o mesmo conteúdo já foi analisado. */
+  alsoAnalyzedIn: { opportunityId: string; folder: string }[];
+}
+
+export interface ProposalDocumentsSummary {
+  attached: number; analyzed: number; queued: number; pending: number; failed: number; outOfScope: number; removed: number;
+}
+
+export interface ProposalDocumentsView { documents: ProposalDocument[]; summary: ProposalDocumentsSummary }
+
+export interface AttachResult extends ProposalDocument { queued: boolean; alreadyAttached: boolean }
+
+export interface AttachResponse {
+  results: AttachResult[];
+  refused: { fileId: string; path: string; reason: string }[];
+  queued: number;
+  /** Arquivos que foram para a fila sem a conferência do conteúdo (tempo esgotado). */
+  unchecked: number;
+}
+
+export interface CostTemplateFile { name: string; size: number; modifiedAt: string }
+
+export interface ProposalWorkbookScope {
+  scope: string;
+  current: CostStudySelectionSummary | null;
+  versions: number;
+  template: { scope: string; fileName: string; selectedAt: string; found: boolean } | null;
+}
+
+export interface ProposalWorkbookView { folder: string; templates: CostTemplateFile[]; scopes: ProposalWorkbookScope[] }
 
 export interface CostVersion {
   id: string;
@@ -618,14 +680,20 @@ export interface QuotesView {
 
 /* ---------- Navegação de pastas para o registro (add-folder-browser) ---------- */
 
-/** GET /folders?path=: subpastas da pasta atual, dentro da pasta de propostas montada. */
+/**
+ * GET /folders?path=: pastas do computador para registrar a pasta raiz (add-native-folder-browse). Sem caminho, "Este
+ * computador" (as unidades ou os locais configurados); com caminho absoluto, as subpastas e os atalhos do Google Drive.
+ */
 export interface FolderListing {
-  root: string;
-  path: string;
-  absolutePath: string;
+  /** Caminho real da pasta aberta, ou null em "Este computador". */
+  path: string | null;
   registered: boolean;
-  /** Motivo pelo qual a pasta aberta não pode ser registrada (aninhada com uma pasta registrada), ou null. */
+  /** A pasta aberta é uma pasta raiz removida: registrá-la reativa. */
+  removed: boolean;
+  /** Motivo pelo qual a pasta aberta não pode ser registrada, ou null. */
   blocked: string | null;
+  /** De "Este computador" (path vazio) até a pasta aberta. */
   breadcrumb: { name: string; path: string }[];
-  folders: { name: string; path: string; absolutePath: string; registered: boolean; containsRegistered: boolean }[];
+  /** Pastas para abrir; shortcut marca o atalho do Drive, cujo path é o destino. */
+  folders: { name: string; path: string; shortcut: boolean; registered: boolean; removed: boolean; containsRegistered: boolean }[];
 }

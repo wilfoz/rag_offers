@@ -1,5 +1,8 @@
-# Ambiente de desenvolvimento do RAG-OFERTAS: banco, API, trabalhador e frontend.
-# Uso: copiar .env.example para .env e rodar `docker compose up --build`.
+# Ambiente de desenvolvimento do RAG-OFERTAS: banco e tela no Docker; API e trabalhador no Windows (npm run api e
+# npm run worker), porque o Docker Desktop não lê a unidade G: do Google Drive (add-native-folder-browse).
+# Uso: copiar .env.example para .env e rodar `docker compose up -d`.
+# Perfil "docker": API e trabalhador também em contêiner, navegando só pela pasta montada em /data/proposals
+# (`docker compose --profile docker up -d`, com API_UPSTREAM=http://api:3000 no .env).
 name: rag-ofertas
 
 x-backend: &backend
@@ -8,8 +11,14 @@ x-backend: &backend
     dockerfile: backend/Dockerfile
   image: rag-ofertas-backend
   env_file: .env
+  profiles: [docker]
   environment:
     DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    # Caminhos dentro do contêiner; a navegação para registrar pastas fica restrita à pasta montada.
+    TEMPLATES_DIR: /data/templates
+    OUTPUT_DIR: /data/output
+    BROWSE_ROOTS: /data/proposals
+    API_HOST: 0.0.0.0
   depends_on:
     db:
       condition: service_healthy
@@ -17,7 +26,7 @@ x-backend: &backend
     # Pastas de origem: somente leitura. O sistema nunca escreve nelas.
     - ${PROPOSALS_HOST_DIR:-./data/propostas}:/data/proposals:ro
     - ${TEMPLATES_HOST_DIR:-./templates}:/data/templates:ro
-    # Pasta de destino dos arquivos gerados (mudanças futuras); só recebe arquivos novos.
+    # Pasta de destino dos arquivos gerados; só recebe arquivos novos.
     - ${OUTPUT_HOST_DIR:-./data/saida}:/data/output
   restart: unless-stopped
 
@@ -58,9 +67,11 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
-    depends_on:
-      api:
-        condition: service_healthy
+    environment:
+      # Para onde o nginx encaminha /api: a API no Windows (padrão) ou o contêiner "api" do perfil docker.
+      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:3000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:${FRONTEND_PORT_HOST:-8080}:80"
     restart: unless-stopped

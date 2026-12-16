@@ -1,7 +1,7 @@
 // Montagem de conferência (add-proposal-assembly, tarefa 5.1): monta PT, PC e histograma de uma oportunidade numa
 // pasta nova de conferência, mesmo quando ela já tem proposta entregue, sem registrar revisão na base.
 // Uso: npm run assemble-proposal -w backend -- --opportunity <id> [--scope "Lote 02 (AXIA)"]
-// Os arquivos vão para OUTPUT_DIR (padrão /data/output), em conferencia/<oportunidade>/<data e hora>.
+// Os arquivos vão para OUTPUT_DIR (padrão ./data/saida), em conferencia/<oportunidade>/<data e hora>.
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../../../../app.module.js';

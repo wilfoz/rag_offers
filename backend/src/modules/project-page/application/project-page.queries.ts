@@ -1,7 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { InvalidInputError, NotFoundError } from '../../../shared/errors/application-errors.js';
-import { TASK_QUEUE, type TaskQueue } from '../../../shared/queue/application/task-queue.port.js';
-import { ANALYZE_FILE_TASK, analysisTaskKey } from '../../inventory/application/task-types.js';
 import { OfferControlQueries } from '../../offer-control/application/offer-control-queries.js';
 import { buildPageFields, type OfferRevision } from '../domain/page-fields.js';
 import { PROJECT_FIELD_REPOSITORY, PROJECT_SOURCE_READER, type ProjectFieldRepository, type ProjectSourceReader } from './ports.js';
@@ -21,7 +19,6 @@ export class ProjectPageQueries {
   constructor(
     @Inject(PROJECT_SOURCE_READER) private readonly sources: ProjectSourceReader,
     @Inject(PROJECT_FIELD_REPOSITORY) private readonly runs: ProjectFieldRepository,
-    @Inject(TASK_QUEUE) private readonly queue: TaskQueue,
     private readonly offers: OfferControlQueries,
   ) {}
 
@@ -61,13 +58,5 @@ export class ProjectPageQueries {
         revisions: own.revisions, noRecord: own.noRecord, ambiguous: own.ambiguous,
       } : { lastImport: control?.lastImport ?? null, codes: [], current: null, result: null, warning: null, revisions: [], noRecord: true, ambiguous: null },
     };
-  }
-
-  /** Põe na fila a análise dos arquivos pendentes da oportunidade (oportunidade ainda não analisada). */
-  async startAnalysis(opportunityId: string) {
-    if (!(await this.sources.opportunity(opportunityId))) throw new NotFoundError(`Oportunidade ${opportunityId} não encontrada`);
-    const files = await this.sources.pendingFiles(opportunityId);
-    const queued = files.length ? await this.queue.enqueueMany(ANALYZE_FILE_TASK, files.map((id) => ({ payload: { fileId: id }, key: analysisTaskKey(id) }))) : 0;
-    return { pending: files.length, queued };
   }
 }

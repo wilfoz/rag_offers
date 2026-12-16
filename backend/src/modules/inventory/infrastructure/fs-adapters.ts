@@ -3,7 +3,8 @@ import { constants, createReadStream, type Dirent } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Injectable } from '@nestjs/common';
-import type { FileHasher, FileScanner, FolderLister, FolderProbe } from '../application/ports.js';
+import type { CostTemplateFile, CostTemplateSource, FileHasher, FileScanner, FolderLister, FolderProbe } from '../application/ports.js';
+import { SHORTCUT_TARGETS_DIR, type ShortcutTarget } from '../domain/browse-locations.js';
 import { isIgnoredFile } from '../domain/file-path.js';
 import type { ScanError, ScannedFile } from '../domain/inventory-diff.js';
 
@@ -107,8 +108,46 @@ export class FsFolderLister implements FolderLister {
     }
   }
 
-  async subfolders(folderPath: string): Promise<string[]> {
+  async entries(folderPath: string): Promise<{ folders: string[]; links: string[] }> {
     const entries = await fs.readdir(folderPath, { withFileTypes: true });
-    return entries.filter((e) => e.isDirectory()).map((e) => e.name);
+    return {
+      folders: entries.filter((e) => e.isDirectory()).map((e) => e.name),
+      // No Drive para desktop o atalho de pasta é um arquivo de nuvem ".lnk" que não pode ser lido: basta o nome.
+      links: entries.filter((e) => !e.isDirectory() && /\.lnk$/i.test(e.name)).map((e) => e.name),
+    };
+  }
+
+  async drives(): Promise<string[]> {
+    if (process.platform !== 'win32') return ['/'];
+    const letters = Array.from({ length: 26 }, (_, i) => `${String.fromCharCode(65 + i)}:\\`);
+    const found = await Promise.all(letters.map((d) => fs.access(d).then(() => d, () => null)));
+    return found.filter((d): d is string => d !== null);
+  }
+
+  async shortcutTargets(driveRoot: string): Promise<ShortcutTarget[]> {
+    const base = path.join(driveRoot, SHORTCUT_TARGETS_DIR);
+    const ids = await fs.readdir(base, { withFileTypes: true }).catch(() => []);
+    const lists = await Promise.all(ids.filter((d) => d.isDirectory()).map(async (id) => {
+      const names = await fs.readdir(path.join(base, id.name), { withFileTypes: true }).catch(() => []);
+      return names.filter((n) => n.isDirectory()).map((n) => ({ id: id.name, name: n.name, path: path.join(base, id.name, n.name) }));
+    }));
+    return lists.flat();
+  }
+}
+
+/** Planilhas-modelo da pasta de templates (TEMPLATES_DIR/planilhas); só lê a listagem. */
+export class FsCostTemplateSource implements CostTemplateSource {
+  constructor(readonly folder: string) {}
+
+  async list(): Promise<CostTemplateFile[]> {
+    let entries: Dirent[];
+    try { entries = await fs.readdir(this.folder, { withFileTypes: true }); } catch { return []; }
+    const out: CostTemplateFile[] = [];
+    for (const e of entries) {
+      if (!e.isFile() || !/\.(xlsx|xlsm)$/i.test(e.name) || isIgnoredFile(e.name)) continue;
+      const st = await fs.stat(path.join(this.folder, e.name)).catch(() => null);
+      if (st) out.push({ name: e.name, size: st.size, modifiedAt: st.mtime });
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   }
 }

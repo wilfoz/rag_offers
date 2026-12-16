@@ -19,7 +19,7 @@ import { FormsController } from './presentation/forms.controller.js';
     { provide: FORM_TEMPLATE_STORE, useFactory: (c: AppConfig) => new FsFormTemplateStore(c.templatesDir), inject: [APP_CONFIG] },
     { provide: FORM_FILLER, useClass: DocxFormFiller },
     // Pasta de saída (montada em /data/output no contêiner); a pasta das propostas é somente leitura.
-    { provide: FORM_OUTPUT_STORE, useFactory: () => new FsOutputStore(process.env.OUTPUT_DIR || '/data/output') },
+    { provide: FORM_OUTPUT_STORE, useFactory: (c: AppConfig) => new FsOutputStore(c.outputDir), inject: [APP_CONFIG] },
     OpportunityForms,
   ],
   exports: [OpportunityForms],

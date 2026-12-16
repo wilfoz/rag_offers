@@ -66,12 +66,6 @@ export class PgProjectSourceReader implements ProjectSourceReader {
     return r ? { date: String(r.date), fileId: String(r.file_id), path: String(r.path) } : null;
   }
 
-  async pendingFiles(opportunityId: string) {
-    return (await this.db.query<{ id: string }>(
-      `SELECT id FROM file WHERE opportunity_id = $1 AND analysis_status = 'pending' AND state <> 'removed' ORDER BY path`, [opportunityId],
-    )).rows.map((r) => String(r.id));
-  }
-
   async searchClientPassages(vector: number[], model: string, opportunityId: string, scope: string, limit: number): Promise<ProjectPassage[]> {
     return this.db.transaction(async (c) => {
       // Filtro forte (uma oportunidade): amplia os candidatos e continua a varredura se o filtro descartar muitos.

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { FillProjectFields } from '../application/fill-project-fields.use-case.js';
 import { ProjectPageQueries } from '../application/project-page.queries.js';
 
@@ -16,12 +16,5 @@ export class ProjectPageController {
   @Post('fields')
   request(@Param('id') id: string, @Body() body: { scope?: string }) {
     return this.fill.request(id, body?.scope ?? '');
-  }
-
-  /** Oportunidade não analisada: põe na fila a análise dos arquivos pendentes. */
-  @Post('analysis')
-  @HttpCode(200)
-  analysis(@Param('id') id: string) {
-    return this.queries.startAnalysis(id);
   }
 }

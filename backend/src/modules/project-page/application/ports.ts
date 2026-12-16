@@ -11,8 +11,6 @@ export interface ProjectSourceReader {
   scopes(opportunityId: string): Promise<string[]>;
   workbook(opportunityId: string, scope: string): Promise<WorkbookData | null>;
   firstDelivery(opportunityId: string, scope: string): Promise<ProjectData['firstDelivery']>;
-  /** Arquivos a analisar (pendentes) da oportunidade. */
-  pendingFiles(opportunityId: string): Promise<string[]>;
   /** Busca vetorial nos documentos do cliente, vigentes e sem duplicados, do escopo. */
   searchClientPassages(vector: number[], model: string, opportunityId: string, scope: string, limit: number): Promise<ProjectPassage[]>;
 }

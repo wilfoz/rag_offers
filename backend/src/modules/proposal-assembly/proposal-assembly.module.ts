@@ -23,7 +23,7 @@ import { AssemblyController } from './presentation/assembly.controller.js';
     { provide: PROPOSAL_DRAFT_REPOSITORY, useClass: PgProposalDraftRepository },
     { provide: TEMPLATE_STORE, useFactory: (c: AppConfig) => new FsTemplateStore(c.templatesDir), inject: [APP_CONFIG] },
     // Pasta de saída (montada em /data/output no contêiner); a pasta das propostas é somente leitura.
-    { provide: PROPOSAL_FILE_STORE, useFactory: () => new FsOutputStore(process.env.OUTPUT_DIR || '/data/output') },
+    { provide: PROPOSAL_FILE_STORE, useFactory: (c: AppConfig) => new FsOutputStore(c.outputDir), inject: [APP_CONFIG] },
     { provide: TEMPLATE_FILLER, useClass: DocxTemplateFiller },
     { provide: CLIENT_MODEL_REPOSITORY, useClass: PgClientModelRepository },
     { provide: CLIENT_WORKBOOK_FILES, useClass: FsClientWorkbookFiles },

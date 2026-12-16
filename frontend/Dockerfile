@@ -12,5 +12,7 @@ WORKDIR /app/frontend
 RUN npx ng build
 
 FROM nginx:1.29-alpine
-COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+# Template: na partida o nginx troca ${API_UPSTREAM} e grava /etc/nginx/conf.d/default.conf.
+COPY frontend/nginx.conf.template /etc/nginx/templates/default.conf.template
+ENV API_UPSTREAM=http://host.docker.internal:3000
 COPY --from=build /app/frontend/dist/frontend/browser /usr/share/nginx/html

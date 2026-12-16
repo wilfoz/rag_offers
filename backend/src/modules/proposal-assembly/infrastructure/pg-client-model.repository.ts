@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { unzipSync } from 'fflate';
 import { Database } from '../../../shared/database/database.js';
+import { fileInRoot } from '../../../shared/domain/file-paths.js';
 import type { WorkbookRef } from '../../../shared/domain/value-source.js';
 import { candidateKind, type ClientModelKind, type FactSet, type ValidSuggestion } from '../domain/client-model.js';
 import type { ClientModel, ClientModelRepository, ClientWorkbookFiles, CostFactReader, ModelDocument, Suggestion } from '../application/ports.js';
@@ -150,9 +150,8 @@ export class FsClientWorkbookFiles implements ClientWorkbookFiles {
       `SELECT rf.path AS root, o.folder, f.path FROM file f JOIN opportunity o ON o.id = f.opportunity_id JOIN root_folder rf ON rf.id = o.root_folder_id WHERE f.id = $1`, [doc.fileId],
     )).rows[0];
     if (!r) throw new Error(`Arquivo ${doc.fileId} não encontrado no inventário`);
-    const root = path.resolve(String(r.root));
-    const file = path.resolve(root, String(r.folder), ...String(r.path).split('/'));
-    if (!file.startsWith(root + path.sep)) throw new Error('Caminho fora da pasta das propostas');
+    const file = fileInRoot(String(r.root), String(r.folder), String(r.path));
+    if (!file) throw new Error('Caminho fora da pasta das propostas');
     const buf = await fs.readFile(file, { flag: 'r' });
     const bytes = new Uint8Array(buf.buffer, buf.byteOffset, buf.length);
     if (!doc.memberPath) return bytes;

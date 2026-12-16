@@ -2,6 +2,7 @@ import path from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../../config/app-config.js';
 import { InvalidInputError } from '../../../shared/errors/application-errors.js';
+import { isInside, samePath } from '../../../shared/domain/file-paths.js';
 import { ROOT_FOLDER_REPOSITORY, type RootFolderRepository } from '../../inventory/application/ports.js';
 import { compareImport, dateInFileName } from '../domain/offer-control-record.js';
 import {
@@ -58,7 +59,7 @@ export class ImportOfferControl {
   /** Só lê arquivos da pasta de templates ou de uma pasta raiz registrada (montadas como somente leitura). */
   private async assertAllowedFolder(target: string): Promise<void> {
     const abs = path.resolve(target);
-    const allowed = [this.config.templatesDir, ...(await this.rootFolders.paths())].some((p) => abs.startsWith(path.resolve(p) + path.sep));
+    const allowed = [this.config.templatesDir, ...(await this.rootFolders.paths())].some((p) => isInside(p, abs) && !samePath(p, abs));
     if (!allowed) throw new InvalidInputError(`O arquivo precisa estar na pasta de templates (${this.config.templatesDir}) ou numa pasta raiz registrada.`);
   }
 }

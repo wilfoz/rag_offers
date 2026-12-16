@@ -63,6 +63,10 @@ describe('página do projeto', () => {
     expect(fileStatus({ state: 'changed', analysisStatus: 'analyzed' })).toEqual({ label: 'Alterado · reanalisado', tag: 'tag-accent' });
     expect(fileStatus({ state: 'new', analysisStatus: 'pending' }).label).toBe('Novo · a analisar');
     expect(fileStatus({ state: 'new', analysisStatus: 'analyzed' }).label).toBe('Analisado');
+    // Não anexado à proposta: sem análise, em vez de "a analisar" (add-proposal-documents).
+    expect(fileStatus({ state: 'new', analysisStatus: 'pending', attached: false })).toEqual({ label: 'Sem análise', tag: 'tag-outline' });
+    expect(fileStatus({ state: 'changed', analysisStatus: 'pending', attached: false }).label).toBe('Alterado · sem análise');
+    expect(fileStatus({ state: 'new', analysisStatus: 'pending', attached: true }).label).toBe('Novo · a analisar');
     const files = [{ path: '4 - Estudo de Custo/Lote 04/a.xlsx' }, { path: '4 - Estudo de Custo/Lote 02 (AXIA)/b.xlsx' }] as never[];
     expect(filesInScope(files, 'Lote 04')).toHaveLength(1);
     expect(filesInScope(files, '')).toHaveLength(2);

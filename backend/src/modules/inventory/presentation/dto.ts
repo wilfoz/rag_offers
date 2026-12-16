@@ -1,11 +1,16 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsNotEmpty, IsOptional, IsString, Matches, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayNotEmpty, IsArray, IsIn, IsNotEmpty, IsOptional, IsString, Matches, ValidateNested } from 'class-validator';
 import type { Reidi } from '../domain/cost-study-selection.js';
 
 export class RegisterRootFolderDto {
   @IsString({ message: 'Informe o caminho da pasta.' })
   @IsNotEmpty({ message: 'Informe o caminho da pasta.' })
   path: string;
+}
+
+export class PurgeRootFolderDto {
+  @IsString({ message: 'Digite o nome da pasta para confirmar.' })
+  name: string;
 }
 
 class CurrentSelectionDto {
@@ -37,4 +42,22 @@ export class CostStudySelectionDto {
   @ValidateNested()
   @Type(() => VariantSelectionDto)
   variant?: VariantSelectionDto | null;
+}
+
+export class AttachProposalDocumentsDto {
+  @IsArray({ message: 'Informe a lista de arquivos a anexar.' })
+  @ArrayNotEmpty({ message: 'Escolha ao menos um arquivo para anexar.' })
+  @ArrayMaxSize(5000, { message: 'Anexe no máximo 5.000 arquivos por vez.' })
+  @Matches(/^\d+$/, { each: true, message: 'Arquivo inválido.' })
+  fileIds: string[];
+}
+
+export class CostTemplateChoiceDto {
+  @IsOptional()
+  @IsString()
+  scope?: string;
+
+  @IsString({ message: 'Escolha a planilha-modelo.' })
+  @IsNotEmpty({ message: 'Escolha a planilha-modelo.' })
+  fileName: string;
 }

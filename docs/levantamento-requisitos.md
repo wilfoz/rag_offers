@@ -157,9 +157,19 @@ Sequência sugerida pelo solicitante, com o que o agente faz em cada passo.
 
 Os passos 7 e 8 repetem-se até a proposta ficar sem pendências.
 
+**Ajuste de 03/12/2026 (add-proposal-documents), para evitar análise de documentos desnecessários:** o passo 2 passa a inventariar todos os arquivos, mas só analisa os documentos anexados à proposta. O fluxo fica:
+
+1. indicar a planilha da proposta (a vigente) ou, sem planilha de custo na pasta, uma planilha-modelo;
+2. entrar na página da proposta (página do projeto);
+3. anexar os documentos que compõem ou vão compor a proposta (engenharia, documentos do cliente etc.), escolhidos entre os arquivos já inventariados da oportunidade, sem cópia;
+4. o sistema informa, por documento, se ele já foi analisado (inclusive com o mesmo conteúdo de outro já analisado), se entrou na fila, se está fora da análise ou só na nuvem;
+5. os demais processos continuam os mesmos.
+
+O passo 6 ganha a escolha da planilha-modelo quando não há planilha de custo, e o passo 7 (arquivos complementares) passa a ser o anexo. As análises feitas antes do ajuste foram preservadas: os arquivos já analisados viraram documentos anexados.
+
 ### Pontos do workflow que precisam de definição
 
-- **Passo 2, "já analisado":** critério proposto: arquivo com mesmo caminho, tamanho e data de modificação não é reprocessado; arquivo alterado gera nova versão do registro.
+- **Passo 2, "já analisado" (definido):** arquivo com mesmo caminho, tamanho e data de modificação não é reprocessado; arquivo alterado gera nova versão do registro. Desde 03/12/2026 só os documentos anexados à proposta são analisados; um anexo com o mesmo conteúdo (hash) de documento já analisado na oportunidade não é extraído de novo.
 - **Passo 2, arquivo vigente:** com várias versões da planilha de custo na mesma pasta, o orçamentista indica qual é a oficial (seção 3.1).
 - **Passo 6, proposta existente (definido):** o agente só analisa e cria a página e o dashboard.
 - **Passo 6, template (definido em parte):** há templates de Proposta Técnica e Proposta Comercial; planilha de preços, cronograma e histograma não têm template.

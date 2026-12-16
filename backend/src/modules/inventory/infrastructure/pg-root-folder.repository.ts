@@ -1,16 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import { Database } from '../../../shared/database/database.js';
+import type { TransactionContext } from '../../../shared/database/unit-of-work.js';
 import type { InventoryCounts, InventoryRepository, RootFolderOverview, RootFolderRepository } from '../application/ports.js';
 import type { InventoryRun, RootFolder } from '../domain/entities.js';
 
-interface RootFolderRow { id: string; path: string; name: string; read_only: boolean; registered_at: Date }
+interface RootFolderRow { id: string; path: string; name: string; read_only: boolean; registered_at: Date; removed_at: Date | null }
 export interface InventoryRow {
   id: string; root_folder_id: string; task_id: string | null; status: InventoryRun['status']; started_at: Date; finished_at: Date | null;
   opportunities: number; files: number; added: number; changed: number; unchanged: number; removed: number; out_of_scope: number;
   cloud_only: number; queued: number; errors: InventoryRun['errors']; error: string | null;
 }
 
-const toRootFolder = (r: RootFolderRow): RootFolder => ({ id: r.id, path: r.path, name: r.name, readOnly: r.read_only, registeredAt: r.registered_at });
+const toRootFolder = (r: RootFolderRow): RootFolder => ({
+  id: String(r.id), path: r.path, name: r.name, readOnly: r.read_only, registeredAt: r.registered_at, removedAt: r.removed_at ? new Date(r.removed_at) : null,
+});
+
+const FILES_OF_ROOT = `SELECT f.id::text AS id FROM file f JOIN opportunity o ON o.id = f.opportunity_id WHERE o.root_folder_id = $1`;
 export const toInventory = (r: InventoryRow): InventoryRun => ({
   id: String(r.id), rootFolderId: String(r.root_folder_id), taskId: r.task_id == null ? null : String(r.task_id), status: r.status,
   startedAt: new Date(r.started_at), finishedAt: r.finished_at ? new Date(r.finished_at) : null, opportunities: r.opportunities, files: r.files,
@@ -47,7 +52,30 @@ export class PgRootFolderRepository implements RootFolderRepository {
   }
 
   async paths(): Promise<string[]> {
-    return (await this.db.query<{ path: string }>('SELECT path FROM root_folder')).rows.map((r) => r.path);
+    return (await this.db.query<{ path: string }>('SELECT path FROM root_folder WHERE removed_at IS NULL')).rows.map((r) => r.path);
+  }
+
+  async deactivate(id: string, tx: TransactionContext): Promise<{ fileIds: string[] }> {
+    await tx.query('UPDATE root_folder SET removed_at = coalesce(removed_at, now()) WHERE id = $1', [id]);
+    await tx.query('UPDATE opportunity SET removed_at = now() WHERE root_folder_id = $1 AND removed_at IS NULL', [id]);
+    return { fileIds: (await tx.query<{ id: string }>(FILES_OF_ROOT, [id])).rows.map((r) => r.id) };
+  }
+
+  async reactivate(id: string, tx?: TransactionContext): Promise<void> {
+    await (tx ?? this.db).query('UPDATE root_folder SET removed_at = NULL WHERE id = $1', [id]);
+  }
+
+  async lockActive(id: string, tx: TransactionContext): Promise<boolean> {
+    const r = await tx.query<{ active: boolean }>('SELECT removed_at IS NULL AS active FROM root_folder WHERE id = $1 FOR SHARE', [id]);
+    return !!r.rows[0]?.active;
+  }
+
+  async purge(id: string, tx: TransactionContext): Promise<{ fileIds: string[] }> {
+    const fileIds = (await tx.query<{ id: string }>(FILES_OF_ROOT, [id])).rows.map((r) => r.id);
+    // A escolha da planilha vigente trava a exclusão do arquivo (ON DELETE RESTRICT): sai antes da cascata.
+    await tx.query('DELETE FROM cost_study_selection WHERE opportunity_id IN (SELECT id FROM opportunity WHERE root_folder_id = $1)', [id]);
+    await tx.query('DELETE FROM root_folder WHERE id = $1', [id]);
+    return { fileIds };
   }
 }
 

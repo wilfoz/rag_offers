@@ -1,12 +1,13 @@
 // Comparação entre provedores na tarefa answer_with_sources (add-document-ingestion, tarefa 5.2).
 // Uso: npm run compare-providers -w backend -- --questions eval/questions.json --providers anthropic:claude-opus-5-5,gemini:<modelo>
-// Cada chamada é cobrada pelo provedor. O resultado vai para OUTPUT_DIR (padrão /data/output), num arquivo novo.
+// Cada chamada é cobrada pelo provedor. O resultado vai para OUTPUT_DIR (padrão ./data/saida), num arquivo novo.
 import 'reflect-metadata';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../../../../app.module.js';
+import { APP_CONFIG, type AppConfig } from '../../../../config/app-config.js';
 import { PROVIDERS, type ProviderName } from '../../../model-gateway/domain/model-task.js';
 import { parseQuestions } from '../../domain/provider-comparison.js';
 import { CompareProviders, type ProviderSpec } from '../../application/compare-providers.use-case.js';
@@ -41,7 +42,7 @@ async function main() {
   try {
     const runId = `eval-${new Date().toISOString().replace(/[:.]/g, '-')}`;
     const result = await app.get(CompareProviders).execute(questions, providers, runId);
-    const dir = process.env.OUTPUT_DIR || '/data/output';
+    const dir = app.get<AppConfig>(APP_CONFIG).outputDir;
     fs.mkdirSync(dir, { recursive: true });
     const out = freshPath(dir, `comparacao-provedores-${runId.slice(5, 15)}`, '.json');
     fs.writeFileSync(out, JSON.stringify(result, null, 2), { flag: 'wx' });

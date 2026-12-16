@@ -15,34 +15,42 @@ const OPPORTUNITY_SQL = `
   SELECT o.id, o.folder, o.category, o.code, o.project_type, o.client, o.project, o.created_at,
          f.id AS root_folder_id, f.path AS root_folder,
          count(a.id) FILTER (WHERE a.state <> 'removed')::int AS files,
-         count(a.id) FILTER (WHERE a.state <> 'removed' AND a.analyzed_at IS NOT NULL)::int AS analyzed,
-         count(a.id) FILTER (WHERE a.state <> 'removed' AND a.analysis_status = 'pending')::int AS pending,
-         count(a.id) FILTER (WHERE a.state = 'changed' AND a.analysis_status = 'pending')::int AS changed_pending,
+         -- Situação e andamento da análise contam só os documentos anexados à proposta (add-proposal-documents).
+         count(a.id) FILTER (WHERE a.state <> 'removed' AND p.file_id IS NOT NULL)::int AS attached,
+         count(a.id) FILTER (WHERE a.state <> 'removed' AND p.file_id IS NOT NULL
+           AND a.analysis_status NOT IN ('out_of_scope', 'cloud_only'))::int AS attached_analyzable,
+         count(a.id) FILTER (WHERE a.state <> 'removed' AND p.file_id IS NOT NULL AND a.analyzed_at IS NOT NULL)::int AS analyzed,
+         count(a.id) FILTER (WHERE a.state <> 'removed' AND p.file_id IS NOT NULL AND a.analysis_status = 'pending')::int AS pending,
+         count(a.id) FILTER (WHERE a.state = 'changed' AND p.file_id IS NOT NULL AND a.analysis_status = 'pending')::int AS changed_pending,
          count(a.id) FILTER (WHERE a.state <> 'removed' AND a.analysis_status = 'out_of_scope')::int AS out_of_scope,
          count(a.id) FILTER (WHERE a.state <> 'removed' AND a.analysis_status = 'cloud_only')::int AS cloud_only,
          max(a.analyzed_at) AS last_analysis_at,
          (SELECT count(*) FROM task t JOIN file x ON x.id = (t.payload->>'fileId')::bigint
            WHERE t.type = '${ANALYZE_FILE_TASK}' AND t.status = 'running' AND x.opportunity_id = o.id)::int AS running,
+         (SELECT count(*) FROM task t JOIN file x ON x.id = (t.payload->>'fileId')::bigint
+           WHERE t.type = '${ANALYZE_FILE_TASK}' AND t.status IN ('pending', 'running') AND x.opportunity_id = o.id)::int AS queued,
          (SELECT coalesce(json_agg(json_build_object('scope', s.scope, 'role', s.role, 'reidi', s.reidi,
              'fileId', s.file_id::text, 'name', x.name, 'revision', x.revision) ORDER BY s.scope, s.role), '[]')
            FROM cost_study_selection s JOIN file x ON x.id = s.file_id WHERE s.opportunity_id = o.id) AS selections
   FROM opportunity o
   JOIN root_folder f ON f.id = o.root_folder_id
   LEFT JOIN file a ON a.opportunity_id = o.id
+  LEFT JOIN proposal_document p ON p.file_id = a.id
   WHERE o.removed_at IS NULL`;
 
 interface OpportunityRow {
   id: string; folder: string; category: OpportunityCategory; code: string | null; project_type: string | null; client: string | null;
-  project: string | null; created_at: Date; root_folder_id: string; root_folder: string; files: number; analyzed: number; pending: number;
-  changed_pending: number; out_of_scope: number; cloud_only: number; last_analysis_at: Date | null; running: number;
+  project: string | null; created_at: Date; root_folder_id: string; root_folder: string; files: number; attached: number; attached_analyzable: number;
+  analyzed: number; pending: number; changed_pending: number; out_of_scope: number; cloud_only: number; last_analysis_at: Date | null; running: number; queued: number;
   selections: CostStudySelectionSummary[];
 }
 
 const toOpportunity = (r: OpportunityRow): OpportunityRecord => ({
   id: r.id, folder: r.folder, category: r.category, code: r.code, projectType: r.project_type, client: r.client, project: r.project,
-  createdAt: r.created_at, rootFolderId: r.root_folder_id, rootFolder: r.root_folder, files: r.files, analyzed: r.analyzed, pending: r.pending,
+  createdAt: r.created_at, rootFolderId: r.root_folder_id, rootFolder: r.root_folder, files: r.files, attached: r.attached,
+  attachedAnalyzable: r.attached_analyzable, analyzed: r.analyzed, pending: r.pending,
   changedPending: r.changed_pending, outOfScope: r.out_of_scope, cloudOnly: r.cloud_only, lastAnalysisAt: r.last_analysis_at,
-  running: r.running, selections: r.selections,
+  running: r.running, queued: r.queued, selections: r.selections,
 });
 
 @Injectable()
@@ -112,10 +120,10 @@ export class PgFileRepository implements FileRepository {
           batch.map((a) => a.modifiedAt), batch.map((a) => a.info.section), batch.map((a) => a.info.deliveryDate), batch.map((a) => a.info.revision),
           batch.map((a) => a.analysisStatus)],
       );
-      toAnalyze.push(...r.rows.filter((x) => x.analysis_status === 'pending').map((x) => x.id));
+      // Arquivo novo ainda não está anexado à proposta: fica a analisar, sem entrar na fila (add-proposal-documents).
       await tx.query(
         `INSERT INTO file_event (inventory_id, file_id, state, queued)
-         SELECT $1, a.id, 'new', a.analysis_status = 'pending' FROM file a WHERE a.id = ANY($2::bigint[])`,
+         SELECT $1, a.id, 'new', false FROM file a WHERE a.id = ANY($2::bigint[])`,
         [c.inventoryId, r.rows.map((x) => x.id)],
       );
     }
@@ -129,13 +137,14 @@ export class PgFileRepository implements FileRepository {
       );
     }
     for (const { known, seen, hash } of c.changed) {
-      const r = await tx.query<{ analysis_status: FileAnalysisStatus }>(
+      const r = await tx.query<{ analysis_status: FileAnalysisStatus; attached: boolean }>(
         `UPDATE file SET state = 'changed', size = $2, modified_at = $3, hash = $4, removed_at = NULL,
            analysis_status = CASE WHEN analysis_status = 'analyzed' THEN 'pending' ELSE analysis_status END, updated_at = now()
-         WHERE id = $1 RETURNING analysis_status`,
+         WHERE id = $1 RETURNING analysis_status, EXISTS (SELECT 1 FROM proposal_document p WHERE p.file_id = file.id) AS attached`,
         [known.id, seen.size, seen.modifiedAt, hash],
       );
-      const queued = r.rows[0].analysis_status === 'pending';
+      // Só o anexado à proposta volta para a fila; os demais ficam a analisar se forem anexados.
+      const queued = r.rows[0].analysis_status === 'pending' && r.rows[0].attached;
       if (queued) toAnalyze.push(known.id);
       await tx.query(
         `INSERT INTO file_event (inventory_id, file_id, state, size_before, modified_before, queued) VALUES ($1, $2, 'changed', $3, $4, $5)`,
@@ -214,6 +223,8 @@ export class PgCostStudySelectionRepository implements CostStudySelectionReposit
   async replace(opportunityId: string, input: CostStudySelectionInput): Promise<void> {
     await this.db.transaction(async (c) => {
       await c.query('DELETE FROM cost_study_selection WHERE opportunity_id = $1 AND scope = $2', [opportunityId, input.scope]);
+      // A vigente substitui a planilha-modelo escolhida para o mesmo escopo (add-proposal-documents).
+      await c.query('DELETE FROM cost_study_template WHERE opportunity_id = $1 AND scope = $2', [opportunityId, input.scope]);
       await c.query(
         `INSERT INTO cost_study_selection (opportunity_id, scope, file_id, role, reidi) VALUES ($1, $2, $3, 'current', $4)`,
         [opportunityId, input.scope, input.current.fileId, input.current.reidi],

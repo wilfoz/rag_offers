@@ -5,6 +5,9 @@ import type { AssemblyView, ClimatePointView, ClimateView, OpportunityFile, Proj
 import { draftFile, draftPendings, fieldCount, latestDraft } from '../assembly/assembly';
 import { CurrentOpportunity } from '../../core/layout/current-opportunity';
 import { SourceDirective } from '../../core/source-panel/source.directive';
+import { ProposalDocumentsSection } from './proposal-documents-section';
+import { ProposalPreparationBlock } from './proposal-preparation-block';
+import { ProposalPreparationStore } from './proposal-preparation.store';
 import { ANALYSIS_STATUS_LABEL, formatDateTime, formatNumber, formatPlainDate } from '../../shared/formatting/formatting';
 import {
   MONTH_SHORT, RESULT_LABEL, SECTION_LABEL, bars, climateSource, commentSource, deliveryCount, fileStatus, filesInScope, monthNames, offerSource, plural,
@@ -17,17 +20,20 @@ const FILE_PAGE = 100;
 /**
  * Página do projeto (protótipo, seção 3): informações gerais, engenharia, escopo, condições comerciais, histórico
  * climático, situação da proposta e documentos-fonte. Cada valor abre a origem no painel lateral; o campo sem
- * fonte aparece pendente, com o motivo.
+ * fonte aparece pendente, com o motivo. No topo, a preparação da proposta: planilha da proposta e documentos anexados,
+ * os únicos analisados (add-proposal-documents).
  */
 @Component({
   selector: 'app-project-page',
-  imports: [RouterLink, SourceDirective],
+  imports: [RouterLink, SourceDirective, ProposalPreparationBlock, ProposalDocumentsSection],
+  providers: [ProposalPreparationStore],
   templateUrl: './project-page.html',
   styleUrl: './project-page.css',
 })
 export class ProjectPage implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly current = inject(CurrentOpportunity);
+  protected readonly preparation = inject(ProposalPreparationStore);
   protected readonly opportunity = this.current.value;
   protected readonly scope = signal('');
   protected readonly view = signal<ProjectPageView | null>(null);
@@ -71,15 +77,33 @@ export class ProjectPage implements OnInit, OnDestroy {
     return this.scopedFiles().filter((x) => !filter || fileStatus(x).label === filter);
   });
   protected readonly clientDeliveries = computed(() => deliveryCount(this.scopedFiles().filter((x) => /cliente/i.test(x.section ?? ''))));
+  /** Nenhum documento anexado analisado: a página orienta a preparar a proposta (sem análise da oportunidade inteira). */
   protected readonly unanalyzed = computed(() => {
     const o = this.opportunity();
-    return !!o && (o.analysisStatus === 'not_analyzed' || (o.pending > 0 && o.analyzed === 0));
+    return !!o && o.analysisStatus !== 'analyzing' && o.analyzed === 0;
   });
 
   ngOnInit(): void {
+    // Anexar, retirar ou terminar a fila muda as contagens da oportunidade e a marca de anexado dos arquivos.
+    this.preparation.onChanged = () => void this.reloadOpportunity();
     void this.selectScope(this.scope());
+    this.loadFiles();
+  }
+
+  private loadFiles(): void {
     const o = this.opportunity();
     if (o) this.api.files(o.id).then((x) => this.files.set(x), (e) => this.error.set(errorMessage(e)));
+  }
+
+  private async reloadOpportunity(): Promise<void> {
+    const o = this.opportunity();
+    if (!o) return;
+    try {
+      this.current.value.set(await this.api.opportunity(o.id));
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    }
+    this.loadFiles();
   }
 
   ngOnDestroy(): void {
@@ -91,7 +115,8 @@ export class ProjectPage implements OnInit, OnDestroy {
     this.fileLimit.set(FILE_PAGE);
     // A página devolve o escopo efetivo (o primeiro lote, num estudo de leilão sem lote escolhido); o clima segue esse escopo.
     await this.load();
-    await Promise.all([this.loadClimate(), this.loadAssembly()]);
+    const o = this.opportunity();
+    await Promise.all([this.loadClimate(), this.loadAssembly(), o ? this.preparation.load(o.id, this.scope()) : null]);
   }
 
   private async loadAssembly(): Promise<void> {
@@ -172,21 +197,6 @@ export class ProjectPage implements OnInit, OnDestroy {
       const r = await this.api.fillProjectFields(o.id, this.scope());
       this.notice.set(r.created ? 'Preenchimento pelos documentos na fila: a página atualiza sozinha.' : 'Já há um preenchimento em andamento.');
       await this.load();
-    } catch (e) {
-      this.error.set(errorMessage(e));
-    } finally {
-      this.busy.set(false);
-    }
-  }
-
-  async startAnalysis(): Promise<void> {
-    const o = this.opportunity();
-    if (!o) return;
-    this.busy.set(true);
-    try {
-      const r = await this.api.startAnalysis(o.id);
-      this.notice.set(r.queued ? `${plural(r.queued, 'arquivo posto', 'arquivos postos')} na fila de análise.` : r.pending ? 'A análise dos arquivos pendentes já está na fila.' : 'Nenhum arquivo pendente de análise.');
-      this.current.value.set(await this.api.opportunity(o.id));
     } catch (e) {
       this.error.set(errorMessage(e));
     } finally {

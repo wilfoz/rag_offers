@@ -1,7 +1,7 @@
-import path from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { Database } from '../../../shared/database/database.js';
 import type { TransactionContext } from '../../../shared/database/unit-of-work.js';
+import { fileInRoot } from '../../../shared/domain/file-paths.js';
 import type { AnalysisFile, AnalysisFileSource } from '../application/ports.js';
 
 @Injectable()
@@ -16,9 +16,8 @@ export class PgAnalysisFileSource implements AnalysisFileSource {
        FROM file a JOIN opportunity o ON o.id = a.opportunity_id JOIN root_folder f ON f.id = o.root_folder_id WHERE a.id = $1`, [fileId],
     )).rows[0];
     if (!r) return null;
-    const root = path.resolve(String(r.root_path));
-    const absolutePath = path.resolve(root, String(r.folder), ...String(r.path).split('/'));
-    if (!absolutePath.startsWith(root + path.sep)) return null;
+    const absolutePath = fileInRoot(String(r.root_path), String(r.folder), String(r.path));
+    if (!absolutePath) return null;
     return {
       id: String(r.id), opportunityId: String(r.opportunity_id), category: String(r.category), path: String(r.path), name: String(r.name),
       extension: String(r.extension), size: Number(r.size), modifiedAt: r.modified_at as Date, hash: (r.hash as string | null) ?? null,

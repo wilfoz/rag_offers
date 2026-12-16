@@ -3,14 +3,14 @@
     <div>
       <div class="kicker">Passos 1 a 3 do workflow</div>
       <h1 class="titulo">Oportunidades</h1>
-      <p class="lead">Informe a pasta das propostas. O sistema inventaria as oportunidades e analisa só o que é novo ou foi alterado desde a última vez.</p>
+      <p class="lead">Informe a pasta das propostas. O sistema inventaria as oportunidades e todos os arquivos, mas só analisa os documentos anexados à proposta na página do projeto, e deles só o que é novo ou foi alterado.</p>
     </div>
     <div class="actions">
-      <button class="btn btn-secondary" type="button" (click)="checkForChanges()" [disabled]="!rootFolders().length || inProgress()">
+      <button class="btn btn-secondary" type="button" (click)="checkForChanges()" [disabled]="!activeFolders().length || inProgress()">
         <i class="ph-duotone ph-arrows-clockwise"></i>Verificar alterações
       </button>
       <button class="btn btn-primary" type="button" (click)="openDialog()">
-        <i class="ph-duotone ph-folder-plus"></i>Registrar pasta
+        <i class="ph-duotone ph-folders"></i>Pastas de propostas
       </button>
     </div>
   </div>
@@ -20,12 +20,11 @@
   <section class="sec">
     <div class="side">
       <h3>Pastas registradas</h3>
-      <div>{{ rootFolders().length }} {{ rootFolders().length === 1 ? 'pasta' : 'pastas' }} · somente leitura</div>
+      <div>{{ activeFolders().length }} {{ activeFolders().length === 1 ? 'pasta' : 'pastas' }} · somente leitura</div>
     </div>
     <div class="body">
-      @for (p of rootFolders(); track p.id) {
-        <div class="row"><div class="k">Pasta raiz</div><div class="v">{{ p.path }}
-          @if (!p.readOnly) { <span class="tag tag-accent-2">Montada com escrita</span> }</div></div>
+      @for (p of activeFolders(); track p.id) {
+        <div class="row"><div class="k">Pasta raiz</div><div class="v">{{ p.path }}</div></div>
         @if (p.lastInventory; as i) {
           <div class="row"><div class="k">Último inventário</div>
             <div class="v">{{ f.formatDateTime(i.finishedAt) }} · {{ f.formatNumber(i.opportunities) }} oportunidades · {{ f.formatNumber(i.files) }} arquivos</div></div>
@@ -51,7 +50,7 @@
           }
         }
       } @empty {
-        <p class="pend">{{ loading() ? 'Carregando…' : 'Nenhuma pasta registrada. Use "Registrar pasta".' }}</p>
+        <p class="pend">{{ loading() ? 'Carregando…' : 'Nenhuma pasta registrada. Use "Pastas de propostas".' }}</p>
       }
     </div>
   </section>
@@ -74,6 +73,17 @@
       </div>
     </div>
     <div class="body">
+      @if (analysis(); as a) {
+        <div class="analysis-progress" role="status" aria-live="polite">
+          <div class="analysis-progress-head">
+            <i class="ph-duotone ph-circle-notch spin" aria-hidden="true"></i><strong>Análise em andamento</strong>
+            <span>{{ a.opportunities }} {{ a.opportunities === 1 ? 'oportunidade' : 'oportunidades' }} · {{ f.formatNumber(a.queued) }} {{ a.queued === 1 ? 'arquivo' : 'arquivos' }} na fila</span>
+          </div>
+          <div class="bar progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="a.percent" aria-label="Andamento da análise">
+            <div [style.width.%]="a.percent"></div></div>
+          <small>{{ f.formatNumber(a.done) }} de {{ f.formatNumber(a.analyzable) }} documentos anexados analisados ({{ a.percent }}%). A página se atualiza sozinha.</small>
+        </div>
+      }
       <table class="table">
         <thead><tr><th>Oportunidade</th><th>Controle de Ofertas</th><th>Análise</th><th>Planilha vigente</th><th></th></tr></thead>
         <tbody>
@@ -85,7 +95,14 @@
                   @else { {{ o.projectType }} · {{ o.project }} }</small></td>
               <td><span class="pend">Ainda não importado</span></td>
               <td><span class="tag {{ ANALYSIS_STATUS_CLASS[o.analysisStatus] }}">{{ ANALYSIS_STATUS_LABEL[o.analysisStatus] }}</span>
-                <small>{{ f.formatNumber(o.files) }} arquivos · {{ f.formatNumber(o.pending) }} a analisar</small></td>
+                @if (o.queued > 0) {
+                  @let p = progress(o);
+                  <div class="bar sm progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="p.percent"
+                    [attr.aria-label]="'Andamento da análise de ' + f.opportunityLabel(o)"><div [style.width.%]="p.percent"></div></div>
+                  <small class="progress-text">{{ f.formatNumber(p.done) }} de {{ f.formatNumber(p.analyzable) }} analisados · {{ f.formatNumber(o.queued) }} na fila</small>
+                } @else {
+                  <small>{{ f.formatNumber(o.files) }} arquivos · @if (o.attached) { {{ f.formatNumber(o.attached) }} {{ o.attached === 1 ? 'anexado' : 'anexados' }}@if (o.pending) { · {{ f.formatNumber(o.pending) }} a analisar } } @else { nenhum anexado }</small>
+                }</td>
               <td>
                 @if (f.currentSelectionSummary(o.selections); as v) { {{ v }} }
                 @else if (o.costVersions) {
@@ -105,39 +122,122 @@
 
   @if (dialogOpen()) {
     <div class="dialog-backdrop" (click)="dialogOpen.set(false)">
-      <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="register-title" (click)="$event.stopPropagation()" (ngSubmit)="register()">
-        <h2 class="dialog-title" id="register-title">Registrar pasta de propostas</h2>
-        <div class="dialog-body">
-          <p class="note">Navegue até a pasta das propostas e registre a pasta aberta. A pasta é só lida: o sistema não cria, altera nem apaga nada nela.</p>
-          @if (listing(); as l) {
-            <nav class="crumbs" aria-label="Pasta aberta">
-              @for (c of l.breadcrumb; track c.path; let last = $last) {
-                @if (last) { <span class="crumb atual" aria-current="page">{{ c.name }}</span> }
-                @else { <button class="crumb" type="button" (click)="browse(c.path)" [disabled]="browsing()">{{ c.name }}</button><span class="crumb-sep" aria-hidden="true">›</span> }
-              }
-            </nav>
-            <ul class="folder-list" aria-label="Subpastas">
-              @for (d of l.folders; track d.path) {
-                <li><button class="folder" type="button" (click)="browse(d.path)" [disabled]="browsing()">
-                  <i class="ph-duotone ph-folder" aria-hidden="true"></i><span class="folder-name">{{ d.name }}</span>
-                  @if (d.registered) { <span class="tag tag-neutral">Registrada</span> } @else if (d.containsRegistered) { <span class="tag tag-outline">Contém pasta registrada</span> }
-                </button></li>
-              } @empty { <li class="pend">Sem subpastas.</li> }
+      <div class="dialog folders-dialog" role="dialog" aria-modal="true" aria-labelledby="folders-title" (click)="$event.stopPropagation()">
+        @if (view() === 'list') {
+          <h2 class="dialog-title" id="folders-title">Pastas de propostas</h2>
+          <div class="dialog-body">
+            <p class="note">As pastas são só lidas: o sistema não cria, altera nem apaga nada nelas. Remover tira a pasta das listas e guarda os dados; registrar de novo a mesma pasta a reativa.</p>
+            <h3 class="folder-group">Registradas</h3>
+            <ul class="folder-list managed" aria-label="Pastas registradas">
+              @for (p of activeFolders(); track p.id) {
+                <li>
+                  <div class="managed-row">
+                    <i class="ph-duotone ph-folder" aria-hidden="true"></i>
+                    <div class="managed-text">
+                      <div class="folder-name">{{ p.path }}</div>
+                      <div class="meta">{{ f.formatNumber(p.opportunities) }} {{ p.opportunities === 1 ? 'oportunidade' : 'oportunidades' }}
+                        @if (p.lastTask?.status === 'pending' || p.lastTask?.status === 'running') { · inventário em andamento }
+                        @else if (p.lastInventory; as i) { · último inventário em {{ f.formatDateTime(i.finishedAt) }} }</div>
+                    </div>
+                    @if (!isConfirming(p.id, 'remove')) {
+                      <button class="btn btn-ghost" type="button" (click)="confirm(p.id, 'remove')" [disabled]="acting()"><i class="ph-duotone ph-folder-minus"></i>Remover</button>
+                    }
+                  </div>
+                  @if (isConfirming(p.id, 'remove')) {
+                    <div class="confirm-box" role="group" aria-label="Confirmar remoção">
+                      <p class="note">Remover "{{ p.name }}"? A pasta e as oportunidades dela saem das listas e as análises pendentes são canceladas. Os dados ficam guardados e voltam ao reativar. Os arquivos originais não são tocados.</p>
+                      <div class="confirm-actions">
+                        <button class="btn btn-secondary" type="button" (click)="confirming.set(null)" [disabled]="acting()">Cancelar</button>
+                        <button class="btn btn-primary" type="button" (click)="remove(p)" [disabled]="acting()">Remover pasta</button>
+                      </div>
+                    </div>
+                  }
+                </li>
+              } @empty { <li class="pend">Nenhuma pasta registrada. Use "Adicionar pasta".</li> }
             </ul>
-            <div class="row"><div class="k">Pasta a registrar</div><div class="v">{{ l.absolutePath }}@if (l.registered) { <span class="tag tag-neutral">Já registrada</span> }</div></div>
-            @if (l.blocked; as b) { <p class="note" role="status">{{ b }} Entre numa subpasta que ainda não foi registrada.</p> }
-          } @else if (browsing()) {
-            <p class="pend">Carregando pastas…</p>
-          }
-          @if (registerError(); as e) { <p class="erro" role="alert">{{ e }}</p> }
-        </div>
-        <div class="dialog-actions">
-          <button class="btn btn-secondary" type="button" (click)="dialogOpen.set(false)">Cancelar</button>
-          <button class="btn btn-primary" type="submit" [disabled]="registering() || browsing() || !listing() || !!listing()?.blocked">
-            <i class="ph-duotone ph-folder-plus"></i>@if (listing()?.registered) { Inventariar de novo } @else { Registrar esta pasta e inventariar }
-          </button>
-        </div>
-      </form>
+            @if (removedFolders().length) {
+              <h3 class="folder-group">Removidas</h3>
+              <ul class="folder-list managed" aria-label="Pastas removidas">
+                @for (p of removedFolders(); track p.id) {
+                  <li>
+                    <div class="managed-row">
+                      <i class="ph-duotone ph-folder-dashed" aria-hidden="true"></i>
+                      <div class="managed-text">
+                        <div class="folder-name">{{ p.path }}</div>
+                        <div class="meta">removida em {{ f.formatDateTime(p.removedAt!) }} · dados guardados</div>
+                      </div>
+                      @if (!isConfirming(p.id, 'purge')) {
+                        <button class="btn btn-ghost" type="button" (click)="reactivate(p)" [disabled]="acting()"><i class="ph-duotone ph-arrow-counter-clockwise"></i>Reativar</button>
+                        <button class="btn btn-ghost danger" type="button" (click)="confirm(p.id, 'purge')" [disabled]="acting()"><i class="ph-duotone ph-trash"></i>Apagar dados</button>
+                      }
+                    </div>
+                    @if (isConfirming(p.id, 'purge')) {
+                      <div class="confirm-box" role="group" aria-label="Confirmar apagamento dos dados">
+                        <p class="note">Apagar todos os dados gerados para "{{ p.name }}": oportunidades, análises e trechos, extrações da planilha, página do projeto, análise do RFP, montagens e fichas. Não dá para desfazer: registrar de novo refaz o inventário e as análises. Os arquivos originais e os gerados na pasta de destino não são apagados.</p>
+                        <div class="field">
+                          <label [for]="'purge-' + p.id">Digite {{ p.name }} para confirmar</label>
+                          <input class="input" [id]="'purge-' + p.id" autocomplete="off" [ngModel]="purgeName()" (ngModelChange)="purgeName.set($event)">
+                        </div>
+                        <div class="confirm-actions">
+                          <button class="btn btn-secondary" type="button" (click)="confirming.set(null)" [disabled]="acting()">Cancelar</button>
+                          <button class="btn btn-primary danger" type="button" (click)="purge(p)" [disabled]="acting() || purgeName().trim() !== p.name">Apagar dados</button>
+                        </div>
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+            @if (registerError(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+          </div>
+          <div class="dialog-actions">
+            <button class="btn btn-secondary" type="button" (click)="dialogOpen.set(false)">Fechar</button>
+            <button class="btn btn-primary" type="button" (click)="addFolder()"><i class="ph-duotone ph-folder-plus"></i>Adicionar pasta</button>
+          </div>
+        } @else {
+          <h2 class="dialog-title" id="folders-title">Adicionar pasta</h2>
+          <div class="dialog-body">
+            <p class="note">Navegue a partir de "Este computador" até a pasta das propostas e registre a pasta aberta. Os atalhos do Google Drive abrem a pasta de destino. A pasta é só lida: o sistema não cria, altera nem apaga nada nela.</p>
+            <div class="browse-head">
+              @if (listing(); as l) {
+                <nav class="crumbs" aria-label="Pasta aberta">
+                  @for (c of l.breadcrumb; track c.path; let last = $last) {
+                    @if (last) { <span class="crumb atual" aria-current="page">{{ c.name }}</span> }
+                    @else { <button class="crumb" type="button" (click)="browse(c.path)" [disabled]="browsing()">{{ c.name }}</button><span class="crumb-sep" aria-hidden="true">›</span> }
+                  }
+                </nav>
+              } @else { <span></span> }
+              <button class="btn btn-ghost refresh" type="button" (click)="refresh()" [disabled]="browsing()">
+                <i class="ph-duotone ph-arrows-clockwise" aria-hidden="true"></i>Atualizar lista
+              </button>
+            </div>
+            @if (listing(); as l) {
+              <ul class="folder-list" aria-label="Subpastas">
+                @for (d of l.folders; track d.path) {
+                  <li><button class="folder" type="button" (click)="browse(d.path)" [disabled]="browsing()">
+                    <i class="ph-duotone" [class.ph-hard-drives]="!l.path" [class.ph-folder]="l.path && !d.shortcut" [class.ph-folder-simple-dashed]="d.shortcut" aria-hidden="true"></i><span class="folder-name">{{ d.name }}</span>
+                    @if (d.shortcut) { <span class="tag tag-outline">Atalho do Drive</span> }
+                    @if (d.registered) { <span class="tag tag-neutral">Registrada</span> }
+                    @else if (d.removed) { <span class="tag tag-outline">Removida</span> }
+                    @else if (d.containsRegistered) { <span class="tag tag-outline">Contém pasta registrada</span> }
+                  </button></li>
+                } @empty { <li class="pend">{{ l.path ? 'Sem subpastas.' : 'Nenhuma unidade encontrada.' }}</li> }
+              </ul>
+              <div class="row"><div class="k">Pasta a registrar</div><div class="v register-path">{{ l.path ?? 'Escolha uma unidade e navegue até a pasta' }}@if (l.registered) { <span class="tag tag-neutral">Já registrada</span> } @else if (l.removed) { <span class="tag tag-outline">Removida</span> }</div></div>
+              @if (l.blocked; as b) { <p class="note" role="status">{{ b }}</p> }
+            } @else if (browsing()) {
+              <p class="pend">Carregando pastas…</p>
+            }
+            @if (registerError(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+          </div>
+          <div class="dialog-actions">
+            <button class="btn btn-secondary" type="button" (click)="backToList()"><i class="ph-duotone ph-arrow-left"></i>Voltar</button>
+            <button class="btn btn-primary" type="button" (click)="register()" [disabled]="registering() || browsing() || !listing()?.path || !!listing()?.blocked">
+              <i class="ph-duotone ph-folder-plus"></i>@if (listing()?.registered) { Inventariar de novo } @else if (listing()?.removed) { Reativar e inventariar } @else { Registrar esta pasta e inventariar }
+            </button>
+          </div>
+        }
+      </div>
     </div>
   }
 </main>

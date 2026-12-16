@@ -1,7 +1,9 @@
 import path from 'node:path';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { UNIT_OF_WORK, type UnitOfWork } from '../../../shared/database/unit-of-work.js';
-import { NotFoundError } from '../../../shared/errors/application-errors.js';
+import { InvalidInputError, NotFoundError } from '../../../shared/errors/application-errors.js';
+import type { RootFolder } from '../domain/entities.js';
+import { inventoryRefusal } from '../domain/root-folder-removal.js';
 import { TASK_QUEUE, type TaskQueue } from '../../../shared/queue/application/task-queue.port.js';
 import { initialAnalysisStatus, parseFilePath } from '../domain/file-path.js';
 import { contentUnchanged, diffFiles, needsHash, type ScanError, type ScannedFile } from '../domain/inventory-diff.js';
@@ -39,20 +41,32 @@ export class RunInventory {
   async execute(rootFolderId: string, taskId: string | null = null): Promise<InventoryResult> {
     const root = await this.rootFolders.get(rootFolderId);
     if (!root) throw new NotFoundError(`Pasta raiz ${rootFolderId} não registrada`);
+    const refusal = inventoryRefusal(root);
+    if (refusal) throw new InvalidInputError(refusal);
     const inventoryId = await this.inventories.start(root.id, taskId);
     try {
-      const counts = await this.inventory(root.id, root.path, inventoryId);
+      const counts = await this.inventory(root, inventoryId);
+      // Pasta removida durante o inventário: a remoção vale e o resultado não é gravado.
+      if (!(await this.uow.run((tx) => this.rootFolders.lockActive(root.id, tx)))) throw new RootFolderRemovedError(root.name);
       await this.inventories.complete(inventoryId, counts);
       this.log.log(`inventário ${inventoryId}: ${counts.files} arquivos, ${counts.added} novos, ${counts.changed} alterados, `
         + `${counts.removed} removidos, ${counts.queued} encaminhados`);
       return { inventoryId, ...counts };
     } catch (e) {
       await this.inventories.fail(inventoryId, (e as Error).message);
+      // O inventário pode ter trazido de volta oportunidades da pasta removida e posto análises na fila: desfaz.
+      if (e instanceof RootFolderRemovedError) {
+        await this.uow.run(async (tx) => {
+          const { fileIds } = await this.rootFolders.deactivate(root.id, tx);
+          await this.queue.cancelPending(fileIds.map(analysisTaskKey), tx);
+        });
+      }
       throw e;
     }
   }
 
-  private async inventory(rootFolderId: string, rootPath: string, inventoryId: string): Promise<InventoryCounts> {
+  private async inventory(root: RootFolder, inventoryId: string): Promise<InventoryCounts> {
+    const { id: rootFolderId, path: rootPath } = root;
     let folders: string[];
     try {
       folders = (await this.scanner.listFolders(rootPath)).filter((n) => !isSystemFolder(n)).sort();
@@ -72,17 +86,17 @@ export class RunInventory {
       const scan = await this.scanner.scan(dir);
       fileCount += scan.files.length;
       errors.push(...scan.errors.map((e) => ({ path: e.path ? `${o.folder}/${e.path}` : o.folder, error: e.error })));
-      add(await this.compareOpportunity(inventoryId, o.id, dir, scan.files, scan.errors));
+      add(await this.compareOpportunity(root, inventoryId, o.id, dir, scan.files, scan.errors));
     }
     // Oportunidade cuja pasta sumiu: os seus arquivos são dados como removidos.
-    for (const o of gone) add(await this.compareOpportunity(inventoryId, o.id, '', [], []));
+    for (const o of gone) add(await this.compareOpportunity(root, inventoryId, o.id, '', [], []));
 
     const byStatus = await this.files.countByAnalysisStatus(rootFolderId);
     return { opportunities: present.length, files: fileCount, ...total, outOfScope: byStatus.out_of_scope, cloudOnly: byStatus.cloud_only, errors };
   }
 
   /** Compara o que foi visto com o que o inventário conhece e grava o resultado numa transação. */
-  private async compareOpportunity(inventoryId: string, opportunityId: string, dir: string, seen: ScannedFile[], errors: ScanError[]): Promise<Tally> {
+  private async compareOpportunity(root: RootFolder, inventoryId: string, opportunityId: string, dir: string, seen: ScannedFile[], errors: ScanError[]): Promise<Tally> {
     const diff = diffFiles(await this.files.known(opportunityId), seen, errors);
     const change: InventoryChange = {
       inventoryId, opportunityId,
@@ -99,6 +113,8 @@ export class RunInventory {
       else change.changed.push({ known, seen: s, hash });
     }
     return this.uow.run(async (tx) => {
+      // Trava a pasta contra uma remoção simultânea; removida, o inventário para aqui.
+      if (!(await this.rootFolders.lockActive(root.id, tx))) throw new RootFolderRemovedError(root.name);
       const { toAnalyze } = await this.files.applyInventoryChange(change, tx);
       if (change.removedIds.length) await this.queue.cancelPending(change.removedIds.map(analysisTaskKey), tx);
       const queued = await this.queue.enqueueMany(ANALYZE_FILE_TASK, toAnalyze.map((id) => ({ payload: { fileId: id }, key: analysisTaskKey(id) })), tx);
@@ -108,4 +124,9 @@ export class RunInventory {
       };
     });
   }
+}
+
+/** A pasta foi removida enquanto o inventário rodava: o inventário falha e a remoção prevalece. */
+export class RootFolderRemovedError extends InvalidInputError {
+  constructor(name: string) { super(`A pasta "${name}" foi removida durante o inventário; o resultado não foi gravado.`); this.name = 'RootFolderRemovedError'; }
 }

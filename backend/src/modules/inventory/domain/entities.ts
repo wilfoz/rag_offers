@@ -4,7 +4,8 @@ import type { FileAnalysisStatus, FileState } from './file-path.js';
 import type { OpportunityCategory } from './opportunity-folder.js';
 import type { ScanError } from './inventory-diff.js';
 
-export interface RootFolder { id: string; path: string; name: string; readOnly: boolean; registeredAt: Date }
+/** Pasta raiz registrada; `removedAt` marca a pasta removida (dados guardados, fora das listas e do inventário). */
+export interface RootFolder { id: string; path: string; name: string; readOnly: boolean; registeredAt: Date; removedAt: Date | null }
 
 export interface InventoryRun {
   id: string; rootFolderId: string; taskId: string | null; status: 'running' | 'completed' | 'failed'; startedAt: Date; finishedAt: Date | null;
@@ -17,8 +18,18 @@ export interface CostStudySelectionSummary { scope: string; role: SelectionRole;
 export interface Opportunity {
   id: string; folder: string; category: OpportunityCategory; code: string | null; projectType: string | null; client: string | null;
   project: string | null; rootFolderId: string; rootFolder: string; createdAt: Date;
-  files: number; analyzed: number; pending: number; changedPending: number; outOfScope: number; cloudOnly: number;
-  lastAnalysisAt: Date | null; running: number; selections: CostStudySelectionSummary[];
+  files: number;
+  /** Documentos anexados à proposta e, entre eles, os analisáveis (fora os fora da análise e os só na nuvem). */
+  attached: number; attachedAnalyzable: number;
+  /** Contagens da análise, só dos documentos anexados (add-proposal-documents). */
+  analyzed: number; pending: number; changedPending: number;
+  outOfScope: number; cloudOnly: number;
+  lastAnalysisAt: Date | null;
+  /** Arquivos em análise agora (tarefa em execução). */
+  running: number;
+  /** Arquivos na fila de análise: tarefas pendentes ou em execução (add-analysis-progress). */
+  queued: number;
+  selections: CostStudySelectionSummary[];
   analysisStatus: AnalysisStatus;
   /** Versões da planilha de custo encontradas, somando os escopos. */
   costVersions: number;

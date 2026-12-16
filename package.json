@@ -12,7 +12,10 @@
     "build": "npm run build -w @rag-ofertas/spreadsheets && npm run build -w backend && npm run build -w frontend",
     "test": "npm test -w @rag-ofertas/spreadsheets && npm test -w backend && npm test -w frontend",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "spec:validate": "openspec validate --all"
+    "spec:validate": "openspec validate --all",
+    "build:backend": "npm run build -w @rag-ofertas/spreadsheets && npm run build -w backend",
+    "api": "node --env-file=.env backend/dist/main.js",
+    "worker": "node --env-file=.env backend/dist/worker.js"
   },
   "engines": {
     "node": ">=22.20"

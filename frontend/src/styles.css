@@ -36,6 +36,8 @@
   --largura-barra: 420px;
   --largura-barra-sm: 120px;
   --altura-barra: 4px;
+  --duracao-barra: 400ms;
+  --duracao-giro: 1.2s;
   --borda-fina: 1px;
   --borda-destaque: 2px;
   --linha-suave: color-mix(in srgb, var(--color-text) 8%, transparent);
@@ -73,6 +75,19 @@ main.pagina { max-width: var(--largura-max); margin: 0 auto; padding: var(--spac
 .bar { height: var(--altura-barra); background: var(--color-neutral-300); max-width: var(--largura-barra); margin-top: var(--space-2); }
 .bar > div { height: 100%; background: var(--color-accent); }
 .bar.sm { max-width: var(--largura-barra-sm); margin-top: var(--space-1); }
+
+/* Andamento da análise (add-analysis-progress): barra que avança a cada atualização e ícone girando. */
+.bar.progress > div { transition: width var(--duracao-barra) ease-out; }
+.analysis-progress { padding: var(--space-3) 0 var(--space-4); margin-bottom: var(--space-3); border-bottom: var(--borda-fina) solid var(--linha-suave); }
+.analysis-progress-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.analysis-progress-head > span, .analysis-progress > small { font-size: var(--text-sm); color: var(--color-neutral-700); }
+.analysis-progress > small { display: block; margin-top: var(--space-2); }
+.spin { display: inline-block; color: var(--color-accent); animation: giro var(--duracao-giro) linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation: none; }
+  .bar.progress > div { transition: none; }
+}
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--largura-coluna), 1fr)); gap: var(--space-4) var(--space-6); }
 .field select, .field .input { max-width: 100%; }
 .seg { margin-bottom: var(--space-4); }
@@ -105,7 +120,24 @@ main.pagina { max-width: var(--largura-max); margin: 0 auto; padding: var(--spac
 
 /* Navegação de pastas do registro de pasta de propostas (add-folder-browser). */
 .dialog:has(.folder-list) { width: min(640px, 100%); }
-.crumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); margin: var(--space-3) 0 var(--space-2); font-size: var(--text-md); }
+.browse-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-3) 0 var(--space-2); }
+.browse-head .refresh { flex-shrink: 0; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); font-size: var(--text-md); }
+.register-path { overflow-wrap: anywhere; }
+
+/* Diálogo "Pastas de propostas" (add-root-folder-management): lista de pastas com remover, reativar e apagar dados. */
+.folder-group { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-md); font-weight: var(--font-heading-weight); }
+.folder-list.managed > li { padding: var(--space-2) var(--space-3); }
+.managed-row { display: flex; align-items: center; gap: var(--space-2); }
+.managed-row > i { font-size: var(--icon-md); color: var(--color-accent-700); }
+.managed-text { flex: 1; min-width: 0; }
+.managed-text .folder-name { overflow-wrap: anywhere; }
+.managed-text .meta { font-size: var(--text-sm); color: var(--color-neutral-700); }
+.confirm-box { margin: var(--space-2) 0 var(--space-1) calc(var(--icon-md) + var(--space-2)); }
+.confirm-box .field { margin: var(--space-2) 0; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.btn-ghost.danger { color: var(--color-accent-2-700); }
+.btn-primary.danger { background: var(--color-accent-2-700); }
 .crumb { background: transparent; border: 0; padding: 0; color: var(--color-accent-700); cursor: pointer; font: inherit; text-decoration: underline; }
 .crumb:disabled { cursor: default; opacity: 0.6; }
 .crumb.atual { color: var(--color-text); font-weight: var(--font-heading-weight); text-decoration: none; }

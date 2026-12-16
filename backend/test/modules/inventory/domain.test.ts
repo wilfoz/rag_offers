@@ -123,9 +123,11 @@ describe('diffFiles e situação da análise', () => {
   });
 
   it('situação da análise da oportunidade', () => {
-    expect(opportunityAnalysisStatus({ analyzed: 0, pending: 3, running: 0 })).toBe('not_analyzed');
-    expect(opportunityAnalysisStatus({ analyzed: 2, pending: 1, running: 0 })).toBe('changed');
-    expect(opportunityAnalysisStatus({ analyzed: 2, pending: 0, running: 0 })).toBe('analyzed');
-    expect(opportunityAnalysisStatus({ analyzed: 2, pending: 0, running: 1 })).toBe('analyzing');
+    expect(opportunityAnalysisStatus({ analyzed: 0, pending: 3, queued: 0 })).toBe('not_analyzed');
+    expect(opportunityAnalysisStatus({ analyzed: 2, pending: 1, queued: 0 })).toBe('changed');
+    expect(opportunityAnalysisStatus({ analyzed: 2, pending: 0, queued: 0 })).toBe('analyzed');
+    expect(opportunityAnalysisStatus({ analyzed: 2, pending: 0, queued: 1 })).toBe('analyzing');
+    // Arquivo esperando na fila, sem nenhum em execução: continua "Em análise".
+    expect(opportunityAnalysisStatus({ analyzed: 2, pending: 5, queued: 5 })).toBe('analyzing');
   });
 });

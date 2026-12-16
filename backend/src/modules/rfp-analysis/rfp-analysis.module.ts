@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_CONFIG, type AppConfig } from '../../config/app-config.js';
 import { QueueModule } from '../../shared/queue/queue.module.js';
 import { ModelGatewayModule } from '../model-gateway/model-gateway.module.js';
 import { DeliveryComparison } from './application/delivery-comparison.use-case.js';
@@ -18,7 +19,7 @@ import { RfpAnalysisController } from './presentation/rfp-analysis.controller.js
     { provide: RFP_ANALYSIS_REPOSITORY, useClass: PgRfpAnalysisRepository },
     { provide: CHANGE_EFFECT_REPOSITORY, useClass: PgChangeEffectRepository },
     // Pasta de destino dos arquivos gerados (montada em /data/output no contêiner).
-    { provide: OUTPUT_WRITER, useFactory: () => new FsOutputWriter(process.env.OUTPUT_DIR || '/data/output') },
+    { provide: OUTPUT_WRITER, useFactory: (c: AppConfig) => new FsOutputWriter(c.outputDir), inject: [APP_CONFIG] },
     GenerateRfpAnalysis, RfpAnalysisQueries, DeliveryComparison,
   ],
   exports: [GenerateRfpAnalysis, DeliveryComparison],

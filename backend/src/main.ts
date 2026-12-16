@@ -10,7 +10,7 @@ async function bootstrap() {
   const app = configureHttpApp(await NestFactory.create(AppModule));
   await migrate(app.get(Database).pool);
   const config = app.get<AppConfig>(APP_CONFIG);
-  await app.listen(config.port, '0.0.0.0');
+  await app.listen(config.port, config.apiHost);
   console.log(`API ouvindo na porta ${config.port}`);
 }
 

@@ -3,6 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type {
   AssembleResult,
+  AttachResponse,
+  ProposalDocumentsView,
+  ProposalWorkbookView,
   FolderListing,
   QuotesView,
   FormId,
@@ -70,6 +73,16 @@ export class ApiService {
   }
 
   /** Põe na fila um novo inventário da pasta raiz. */
+  /** Remove (desativa) a pasta raiz; os dados ficam guardados e os originais não são tocados. */
+  removeRootFolder(rootFolderId: string) {
+    return firstValueFrom(this.http.delete<{ rootFolder: RootFolder; cancelledTasks: number }>(`/api/root-folders/${rootFolderId}`));
+  }
+
+  /** Apaga os dados de uma pasta removida; `name` é o nome da pasta digitado pelo usuário. */
+  purgeRootFolder(rootFolderId: string, name: string) {
+    return firstValueFrom(this.http.post<{ rootFolderId: string; name: string; files: number }>(`/api/root-folders/${rootFolderId}/purge`, { name }));
+  }
+
   checkForChanges(rootFolderId: string) {
     return firstValueFrom(this.http.post<EnqueueResult>(`/api/root-folders/${rootFolderId}/inventories`, {}));
   }
@@ -182,8 +195,30 @@ export class ApiService {
     return firstValueFrom(this.http.post<{ runId: string | null; taskId: string; created: boolean }>(`/api/opportunities/${id}/project/fields`, { scope }));
   }
 
-  startAnalysis(id: string) {
-    return firstValueFrom(this.http.post<{ pending: number; queued: number }>(`/api/opportunities/${id}/project/analysis`, {}));
+  // Documentos da proposta e planilha-modelo (add-proposal-documents).
+
+  proposalDocuments(id: string) {
+    return firstValueFrom(this.http.get<ProposalDocumentsView>(`/api/opportunities/${id}/proposal-documents`));
+  }
+
+  attachDocuments(id: string, fileIds: string[]) {
+    return firstValueFrom(this.http.post<AttachResponse>(`/api/opportunities/${id}/proposal-documents`, { fileIds }));
+  }
+
+  detachDocument(id: string, fileId: string) {
+    return firstValueFrom(this.http.delete<{ detached: true; cancelled: number }>(`/api/opportunities/${id}/proposal-documents/${fileId}`));
+  }
+
+  proposalWorkbook(id: string) {
+    return firstValueFrom(this.http.get<ProposalWorkbookView>(`/api/opportunities/${id}/proposal-workbook`));
+  }
+
+  chooseCostTemplate(id: string, scope: string, fileName: string) {
+    return firstValueFrom(this.http.put<ProposalWorkbookView>(`/api/opportunities/${id}/cost-template`, { scope, fileName }));
+  }
+
+  removeCostTemplate(id: string, scope: string) {
+    return firstValueFrom(this.http.delete<ProposalWorkbookView>(`/api/opportunities/${id}/cost-template`, { params: { scope } }));
   }
 
   climate(id: string, scope: string) {

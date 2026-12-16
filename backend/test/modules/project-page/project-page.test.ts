@@ -211,15 +211,9 @@ describe.skipIf(noDatabase)('página do projeto e histórico climático', () => 
     await db.query(`UPDATE climate_api_call SET calls = 0`);
   });
 
-  it('sem traçado nem municípios: seção pendente; oportunidade não analisada pode iniciar a análise', async () => {
+  it('sem traçado nem municípios: seção pendente', async () => {
     const v = await history.view(bareId, '');
     expect(v.pending).toBe('sem traçado KMZ nem municípios identificados nos documentos');
     await expect(history.refresh(bareId, '')).rejects.toBeInstanceOf(InvalidInputError);
-    // Análise já na fila desde o inventário: não duplica. Sem tarefa ativa, põe o arquivo pendente na fila.
-    expect(await page.startAnalysis(bareId)).toEqual({ pending: 1, queued: 0 });
-    await db.query(`UPDATE task SET status = 'completed' WHERE type = 'analyze_file' AND status = 'pending'`);
-    const r = await page.startAnalysis(bareId);
-    expect(r).toEqual({ pending: 1, queued: 1 });
-    expect((await page.startAnalysis(bareId)).queued).toBe(0);
   });
 });

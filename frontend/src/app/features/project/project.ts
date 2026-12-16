@@ -104,9 +104,11 @@ export function offerSource(r: OfferControlRecord, importedAt: string | null, ti
 export type FileTag = 'tag-neutral' | 'tag-accent' | 'tag-accent-2' | 'tag-outline';
 
 /** Situação de um arquivo para a tabela de documentos-fonte. */
-export function fileStatus(f: Pick<OpportunityFile, 'state' | 'analysisStatus'>): { label: string; tag: FileTag } {
+export function fileStatus(f: Pick<OpportunityFile, 'state' | 'analysisStatus' | 'attached'>): { label: string; tag: FileTag } {
   if (f.analysisStatus === 'out_of_scope') return { label: 'Fora da análise', tag: 'tag-outline' };
   if (f.analysisStatus === 'cloud_only') return { label: 'Apenas na nuvem', tag: 'tag-outline' };
+  // Não anexado à proposta: não é analisado, então não está "a analisar" (add-proposal-documents).
+  if (f.attached === false && f.analysisStatus === 'pending') return { label: f.state === 'changed' ? 'Alterado · sem análise' : 'Sem análise', tag: 'tag-outline' };
   if (f.state === 'changed') return f.analysisStatus === 'analyzed' ? { label: 'Alterado · reanalisado', tag: 'tag-accent' } : { label: 'Alterado · a analisar', tag: 'tag-accent-2' };
   if (f.analysisStatus === 'pending') return { label: f.state === 'new' ? 'Novo · a analisar' : 'A analisar', tag: 'tag-accent-2' };
   return { label: 'Analisado', tag: 'tag-neutral' };

@@ -34,13 +34,15 @@
     }
   }
 
+  <app-proposal-preparation-block [opportunityId]="o.id" />
+
   @if (unanalyzed()) {
     <div class="banner" role="status">
-      <span>Oportunidade ainda não analisada · {{ f.plural(o.pending, 'arquivo a analisar', 'arquivos a analisar') }}. Os campos dos documentos e o clima dependem da análise.</span>
-      <button class="btn btn-primary" type="button" (click)="startAnalysis()" [disabled]="busy()"><i class="ph-duotone ph-play"></i>Iniciar análise</button>
+      <span>Nenhum documento anexado foi analisado. Indique a planilha da proposta e anexe os documentos que a compõem: só eles são analisados. Os campos dos documentos e o clima dependem da análise.</span>
+      <button class="btn btn-primary" type="button" (click)="preparation.openDialog()"><i class="ph-duotone ph-paperclip"></i>Anexar documentos</button>
     </div>
   } @else if (o.analysisStatus === 'analyzing') {
-    <p class="note" role="status">Análise em andamento · {{ f.plural(o.pending, 'arquivo a analisar', 'arquivos a analisar') }}.</p>
+    <p class="note" role="status">Análise em andamento · {{ f.plural(o.pending, 'documento anexado a analisar', 'documentos anexados a analisar') }}.</p>
   }
 
   @if (error(); as e) { <p class="erro" role="alert">{{ e }}</p> }
@@ -279,6 +281,8 @@
     </section>
   }
 
+  <app-proposal-documents-section />
+
   <section class="sec">
     <div class="side"><h3>Documentos-fonte</h3>
       <div>{{ f.plural(clientDeliveries(), 'remessa do cliente', 'remessas do cliente') }} · {{ f.plural(scopedFiles().length, 'arquivo inventariado', 'arquivos inventariados') }}</div>
@@ -291,16 +295,17 @@
     </div>
     <div class="body">
       <table class="table">
-        <thead><tr><th>Arquivo</th><th>Seção</th><th>Remessa / revisão</th><th>Situação</th></tr></thead>
+        <thead><tr><th>Arquivo</th><th>Seção</th><th>Remessa / revisão</th><th>Proposta</th><th>Situação</th></tr></thead>
         <tbody>
           @for (x of shownFiles().slice(0, fileLimit()); track x.id) {
             <tr>
               <td><a class="file" [href]="'/api/files/' + x.id + '/content'" target="_blank" rel="noopener">{{ x.name }}</a><small>{{ x.path }}</small></td>
               <td>{{ x.section ?? '—' }}</td>
               <td>{{ x.deliveryDate ? f.formatPlainDate(x.deliveryDate) : '' }}@if (x.deliveryDate && x.revision) { · }{{ x.revision ?? '' }}@if (!x.deliveryDate && !x.revision) { — }</td>
+              <td>@if (x.attached) { <span class="tag tag-accent">Anexado</span> } @else { <span class="pend">Não anexado</span> }</td>
               <td><span class="tag" [class]="'tag ' + f.fileStatus(x).tag">{{ f.fileStatus(x).label }}</span></td>
             </tr>
-          } @empty { <tr><td colspan="4" class="pend">Nenhum arquivo inventariado.</td></tr> }
+          } @empty { <tr><td colspan="5" class="pend">Nenhum arquivo inventariado.</td></tr> }
         </tbody>
       </table>
       @if (shownFiles().length > fileLimit()) {

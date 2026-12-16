@@ -2,6 +2,7 @@ import path from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
 import { SKIP_DIR_RE, SUPERADO_RE } from '@rag-ofertas/spreadsheets';
 import { NotFoundError } from '../../../shared/errors/application-errors.js';
+import { fileInRoot } from '../../../shared/domain/file-paths.js';
 import { opportunityAnalysisStatus } from '../domain/analysis-status.js';
 import { costScope, costWorkbookScope } from '../domain/cost-scope.js';
 import type { CostScope, CostVersion, Opportunity, OpportunityFile } from '../domain/entities.js';
@@ -72,9 +73,8 @@ export class OpportunityQueries {
   async locateFile(fileId: string) {
     const f = /^\d+$/.test(fileId) ? await this.files.locate(fileId) : null;
     if (!f || f.state === 'removed') throw new NotFoundError(`Arquivo ${fileId} não encontrado`);
-    const root = path.resolve(f.rootPath);
-    const absolutePath = path.resolve(root, f.folder, ...f.path.split('/'));
-    if (!absolutePath.startsWith(root + path.sep)) throw new NotFoundError(`Arquivo ${fileId} não encontrado`);
+    const absolutePath = fileInRoot(f.rootPath, f.folder, f.path);
+    if (!absolutePath) throw new NotFoundError(`Arquivo ${fileId} não encontrado`);
     return { ...f, absolutePath };
   }
 

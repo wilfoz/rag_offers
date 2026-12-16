@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { strFromU8, unzipSync } from 'fflate';
 import { Database } from '../../../shared/database/database.js';
+import { fileInRoot } from '../../../shared/domain/file-paths.js';
 import { axisCoordinates } from '../../documents/domain/route.js';
 import type { RouteGeometryReader } from '../application/ports.js';
 
@@ -28,9 +28,8 @@ export class FsRouteGeometryReader implements RouteGeometryReader {
        WHERE d.id = $1`, [documentId],
     )).rows[0];
     if (!r) return null;
-    const root = path.resolve(String(r.root_path));
-    const file = path.resolve(root, String(r.folder), ...String(r.path).split('/'));
-    if (!file.startsWith(root + path.sep)) return null;
+    const file = fileInRoot(String(r.root_path), String(r.folder), String(r.path));
+    if (!file) return null;
     const buf = await fs.readFile(file, { flag: 'r' });
     let bytes = new Uint8Array(buf.buffer, buf.byteOffset, buf.length);
     const member = String(r.member_path ?? '');

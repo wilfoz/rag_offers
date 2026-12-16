@@ -16,6 +16,9 @@ Ordem sugerida de implementação. Cada mudança está em `openspec/changes/<id>
 | 10 | `add-supplier-quote-ranking` | `supplier-quotes` | 7 | 10 |
 | 11 | `add-folder-browser` | `opportunity-inventory` | 1 (alterado) | 6 |
 | 12 | `fix-nested-root-folders` | `opportunity-inventory` | 1 (alterado) | 4 |
+| — | `add-proposal-documents` | `proposal-documents`, `opportunity-inventory`, `project-page` | 8 novos, 4 alterados | 24 |
+
+Em 03/12/2026 entrou a `add-proposal-documents` (em andamento): só os documentos anexados à proposta na página do projeto são analisados; o passo 1 é a planilha vigente ou uma planilha-modelo de `templates/planilhas/`. Substitui o passo "analisar sob demanda a oportunidade inteira" do plano de 02/12/2026. Deve ser arquivada depois de `add-native-folder-browse`, `add-analysis-progress` e `add-root-folder-management`, que alteram a mesma capacidade; a troca de caminho da `BRA-2026` para o G: só deve ser feita com ela no ar.
 
 Em 28/11/2026 a análise do RFP saiu de `add-document-ingestion` para `add-rfp-analysis`, e o código das mudanças 1 a 3 passou para o inglês e para clean architecture (`refactor-english-clean-architecture`, arquivada).
 

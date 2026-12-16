@@ -1,0 +1,132 @@
+<section class="sec">
+  <div class="side"><h3>Documentos da proposta</h3>
+    <div>Só os documentos anexados são analisados@if (store.docs()?.summary; as s) { · {{ f.formatNumber(s.attached) }} {{ s.attached === 1 ? 'anexado' : 'anexados' }} }</div>
+  </div>
+  <div class="body">
+    @for (g of sections(); track g.section) {
+      <div class="label doc-group">{{ g.section }} · {{ g.docs.length }}</div>
+      <table class="table">
+        <thead><tr><th>Documento</th><th>Remessa / revisão</th><th>Anexado em</th><th>Situação</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+          @for (d of g.docs; track d.fileId) {
+            @let s = f.attachmentLabel(d);
+            <tr>
+              <td><a class="file" [href]="'/api/files/' + d.fileId + '/content'" target="_blank" rel="noopener">{{ d.name }}</a><small>{{ d.path }}</small></td>
+              <td>{{ d.deliveryDate ? f.formatPlainDate(d.deliveryDate) : '' }}@if (d.deliveryDate && d.revision) { · }{{ d.revision ?? '' }}@if (!d.deliveryDate && !d.revision) { — }</td>
+              <td>{{ d.attachedAt ? f.formatDate(d.attachedAt) : '—' }}@if (d.origin === 'migration') { <small>análise anterior</small> }</td>
+              <td><span [class]="'tag ' + s.tag">{{ s.label }}</span>
+                @if (s.detail) { <small>{{ s.detail }}</small> }
+                @if (d.alsoAnalyzedIn.length) { <small>Também analisado em {{ d.alsoAnalyzedIn[0].folder }}@if (d.alsoAnalyzedIn.length > 1) { e mais {{ d.alsoAnalyzedIn.length - 1 }} }</small> }
+              </td>
+              <td class="row-actions">
+                @if (store.confirmDetach() === d.fileId) {
+                  <span class="confirm-inline" role="group" aria-label="Confirmar retirada">
+                    <button class="btn btn-secondary" type="button" (click)="store.confirmDetach.set(null)" [disabled]="store.busy()">Cancelar</button>
+                    <button class="btn btn-primary" type="button" (click)="store.detach(d.fileId)" [disabled]="store.busy()">Retirar</button>
+                  </span>
+                } @else {
+                  <button class="btn btn-ghost" type="button" (click)="store.confirmDetach.set(d.fileId)" [disabled]="store.busy()" [attr.aria-label]="'Retirar ' + d.name">Retirar</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @empty {
+      <p class="pend">Nenhum documento anexado.</p>
+    }
+    @if (store.confirmDetach()) { <p class="note">Retirar tira o documento da proposta: a análise já feita continua disponível, a pendente é cancelada e as alterações futuras do arquivo não são analisadas. O arquivo original não é tocado.</p> }
+    <div class="actions" style="margin-top: var(--space-4)">
+      <button class="btn btn-primary" type="button" (click)="store.openDialog()"><i class="ph-duotone ph-paperclip"></i>Anexar documentos</button>
+    </div>
+  </div>
+</section>
+
+@if (store.dialogOpen()) {
+  <div class="dialog-backdrop" (click)="store.closeDialog()">
+    <div class="dialog attach-dialog" role="dialog" aria-modal="true" aria-labelledby="attach-title" (click)="$event.stopPropagation()">
+      <h2 class="dialog-title" id="attach-title">Anexar documentos</h2>
+      <div class="dialog-body">
+        @if (store.result(); as r) {
+          <p class="note">Resultado do anexo:</p>
+          <ul class="attach-summary">@for (l of summaryLines(); track l) { <li>{{ l }}</li> }</ul>
+          <ul class="attach-results" aria-label="Situação de cada documento">
+            @for (x of r.results; track x.fileId) {
+              @let s = f.attachmentLabel(x, { justAttached: true, queued: x.queued });
+              <li><span class="nm">{{ x.path }}</span> <span [class]="'tag ' + s.tag">{{ x.alreadyAttached ? 'Já anexado · ' : '' }}{{ s.label }}</span>
+                @if (s.detail) { <small>{{ s.detail }}</small> }
+                @if (x.alsoAnalyzedIn.length) { <small>Também analisado em {{ x.alsoAnalyzedIn[0].folder }}; analisado de novo nesta oportunidade</small> }</li>
+            }
+            @for (x of r.refused; track x.fileId) {
+              <li><span class="nm">{{ x.path }}</span> <span class="tag tag-outline">Recusado</span> <small>{{ x.reason }}</small></li>
+            }
+          </ul>
+        } @else {
+          <p class="note">Escolha os arquivos da pasta da oportunidade que compõem ou vão compor a proposta (engenharia, documentos do cliente…). Nada é copiado nem alterado na pasta. Ao anexar, o sistema informa se cada documento já foi analisado.</p>
+          <input class="input" type="search" placeholder="Buscar por nome ou pasta" aria-label="Buscar arquivos" [ngModel]="store.search()" (ngModelChange)="store.search.set($event)">
+          @if (store.filesLoading()) {
+            <p class="pend">Carregando os arquivos…</p>
+          } @else {
+            @let root = store.tree();
+            <ul class="attach-tree" aria-label="Arquivos da oportunidade">
+              <ng-container *ngTemplateOutlet="level; context: { $implicit: root }" />
+              @if (!root.count) {
+                <li class="pend">@if (store.search()) { Nenhum arquivo com "{{ store.search() }}". } @else { Nenhum arquivo inventariado. }</li>
+              }
+            </ul>
+          }
+        }
+        @if (store.attaching()) { <p class="note" role="status">Conferindo o conteúdo dos arquivos…</p> }
+        @if (store.dialogError(); as e) { <p class="erro" role="alert">{{ e }}</p> }
+      </div>
+      <div class="dialog-actions">
+        @if (store.result()) {
+          <button class="btn btn-secondary" type="button" (click)="store.result.set(null)">Anexar mais</button>
+          <button class="btn btn-primary" type="button" (click)="store.closeDialog()">Fechar</button>
+        } @else {
+          <button class="btn btn-secondary" type="button" (click)="store.closeDialog()" [disabled]="store.attaching()">Cancelar</button>
+          <button class="btn btn-primary" type="button" (click)="store.attach()" [disabled]="store.attaching() || !store.selected().size">
+            <i class="ph-duotone ph-paperclip"></i>Anexar {{ store.selected().size ? f.formatNumber(store.selected().size) + ' ' + (store.selected().size === 1 ? 'documento' : 'documentos') : '' }}</button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Um nível da árvore do diálogo: subpastas (recursivas) e depois os arquivos da pasta. -->
+<ng-template #level let-node>
+  @for (g of node.folders; track g.path) {
+    @let state = store.folderState(g.path);
+    @let open = !!store.search() || store.expanded().has(g.path);
+    <li class="tree-folder">
+      <div class="tree-row">
+        <button class="btn btn-ghost tree-toggle" type="button" (click)="store.toggleExpanded(g.path)" [attr.aria-expanded]="open" [attr.aria-label]="(open ? 'Recolher ' : 'Abrir ') + g.path">
+          <i class="ph-duotone" [class.ph-caret-down]="open" [class.ph-caret-right]="!open"></i></button>
+        <label class="tree-label">
+          <input type="checkbox" [checked]="state === 'all'" [indeterminate]="state === 'some'" [disabled]="state === 'empty' || store.attaching()"
+            (change)="store.toggleFolder(g.path, $any($event.target).checked)" [attr.aria-label]="'Pasta inteira ' + g.path">
+          <i class="ph-duotone" [class.ph-folder-open]="open" [class.ph-folder]="!open" aria-hidden="true"></i>
+          <span class="nm" [title]="g.path">{{ g.name }}</span>
+          <span class="meta">{{ f.formatNumber(g.count) }} {{ g.count === 1 ? 'arquivo' : 'arquivos' }}</span>
+        </label>
+      </div>
+      @if (open) {
+        <ul><ng-container *ngTemplateOutlet="level; context: { $implicit: g }" /></ul>
+      }
+    </li>
+  }
+  @for (x of node.files; track x.id) {
+    @let s = f.attachmentLabel(x.attachment ?? { status: 'to_analyze', date: null, detail: null });
+    <li class="tree-file">
+      <label class="pick">
+        <input type="checkbox" [checked]="x.attached || store.selected().has(x.id)" [disabled]="!f.selectable(x) || store.attaching()"
+          (change)="store.toggleFile(x.id, $any($event.target).checked)">
+        <span><span class="nm">{{ x.name }}</span></span>
+        <span class="tags">
+          @if (x.attached) { <span class="tag tag-accent">Anexado</span> }
+          <span [class]="'tag ' + s.tag" [title]="s.detail ?? ''">{{ s.label }}</span>
+        </span>
+      </label>
+    </li>
+  }
+</ng-template>

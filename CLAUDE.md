@@ -23,9 +23,9 @@ Agente especialista em ofertas e orçamentos de construção de linhas de transm
 | `backend/` | API NestJS (ESM) e processo trabalhador, em camadas por módulo (`src/modules/<módulo>/{domain,application,infrastructure,presentation}`); migrações SQL em `backend/migrations/` |
 | `frontend/` | Aplicação Angular (`src/app/{core,features,shared}`); `src/styles/broadsheet.css` é cópia gerada da folha do protótipo |
 | `packages/spreadsheets/` | Biblioteca de planilhas: `src/lib` copiada do `lt-ofertas-dashboard`, sem edição (origem em `ORIGEM.md`); `src/extraction` é a extração nova, pelo mapa `maps/calculo-lt.json` |
-| `data/` | Cópia local das propostas (`data/propostas`, montada somente leitura), arquivos gerados e valores de controle das pilotos (`pilot-control-values.json`); fora do git |
+| `data/` | Arquivos gerados (`data/saida`), valores de controle das pilotos (`pilot-control-values.json`) e a cópia de teste `data/propostas`, sem uso no fluxo normal; fora do git |
 
-Propostas (somente leitura): `G:\.shortcut-targets-by-id\1ChVJIaInitLfD6fJfUcG-UM2FMiCySeO\BRA-2026`.
+Propostas (somente leitura): `G:\.shortcut-targets-by-id\1ChVJIaInitLfD6fJfUcG-UM2FMiCySeO\BRA-2026`, alcançada no app por `G:\Meu Drive` e o atalho `BRA-2026`.
 
 Oportunidades-piloto: `2026-050 - LT - ENGIE - Asa Branca`, e em `004-2026` o Lote 04 (Celeo) e o Lote 02 (Axia).
 
@@ -62,7 +62,7 @@ Comandos: `/opsx:propose`, `/opsx:apply`, `/opsx:archive`, disponíveis depois d
 
 ## Stack
 
-Backend NestJS e frontend Angular, ambos em TypeScript; PostgreSQL com pgvector; fila de tarefas no próprio banco; tudo em Docker. Modelos da Anthropic, do Gemini e de um terceiro provedor a definir, escolhidos por tarefa; embeddings do Gemini. O LangChain fica restrito ao serviço de modelos do backend: nenhum outro módulo o importa. Chamadas registradas no banco, sem rastreamento externo. A leitura das planilhas parte da biblioteca do `lt-ofertas-dashboard` (`C:\Users\wilerson.rufino\Desktop\DEV\lt-ofertas-dashboard`, somente leitura).
+Backend NestJS e frontend Angular, ambos em TypeScript; PostgreSQL com pgvector; fila de tarefas no próprio banco. Banco e tela no Docker; API e trabalhador no Windows (`npm run api` e `npm run worker`), porque o Docker Desktop não lê o `G:`. Modelos da Anthropic, do Gemini e de um terceiro provedor a definir, escolhidos por tarefa; embeddings do Gemini. O LangChain fica restrito ao serviço de modelos do backend: nenhum outro módulo o importa. Chamadas registradas no banco, sem rastreamento externo. A leitura das planilhas parte da biblioteca do `lt-ofertas-dashboard` (`C:\Users\wilerson.rufino\Desktop\DEV\lt-ofertas-dashboard`, somente leitura).
 
 ## Interface
 

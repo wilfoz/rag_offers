@@ -1,18 +1,32 @@
 import type { TransactionContext } from '../../../shared/database/unit-of-work.js';
+import type { ShortcutTarget } from '../domain/browse-locations.js';
 import type { CostStudySelectionInput } from '../domain/cost-study-selection.js';
 import type { CostStudySelectionSummary, InventoryRun, Opportunity, OpportunityFile, RootFolder } from '../domain/entities.js';
 import type { FileAnalysisStatus, FileState, ParsedFilePath } from '../domain/file-path.js';
 import type { KnownFile, ScanError, ScannedFile } from '../domain/inventory-diff.js';
 import type { OpportunityCategory, ParsedOpportunityFolder } from '../domain/opportunity-folder.js';
+import type { AttachmentFacts } from '../domain/proposal-document.js';
 
 export interface RootFolderOverview extends RootFolder { opportunities: number; lastInventory: InventoryRun | null }
 
 export interface RootFolderRepository {
   insertIfAbsent(input: { path: string; name: string; readOnly: boolean }): Promise<{ rootFolder: RootFolder; created: boolean }>;
   get(id: string): Promise<RootFolder | null>;
+  /** Todas as pastas raiz, ativas e removidas. */
   list(): Promise<RootFolderOverview[]>;
-  /** Caminhos de todas as pastas raiz registradas. */
+  /** Caminhos das pastas raiz ativas. */
   paths(): Promise<string[]>;
+  /**
+   * Remove (desativa) a pasta e marca as oportunidades ativas dela como removidas. Devolve os arquivos da pasta, para
+   * cancelar as análises pendentes. Repetir não muda nada.
+   */
+  deactivate(id: string, tx: TransactionContext): Promise<{ fileIds: string[] }>;
+  /** Reativa a pasta; o inventário seguinte traz de volta as oportunidades encontradas. */
+  reactivate(id: string, tx?: TransactionContext): Promise<void>;
+  /** Trava a linha da pasta até o fim da transação e diz se ela está ativa (inventário contra remoção simultânea). */
+  lockActive(id: string, tx: TransactionContext): Promise<boolean>;
+  /** Apaga a pasta e, em cascata, todos os dados gerados para ela. Devolve os arquivos, para cancelar análises pendentes. */
+  purge(id: string, tx: TransactionContext): Promise<{ fileIds: string[] }>;
 }
 
 export interface InventoryCounts {
@@ -59,7 +73,10 @@ export interface LocatedFile { id: string; rootPath: string; folder: string; pat
 
 export interface FileRepository {
   known(opportunityId: string): Promise<KnownFile[]>;
-  /** Grava as mudanças; devolve os arquivos a encaminhar para análise (novos e alterados ainda por analisar). */
+  /**
+   * Grava as mudanças; devolve os arquivos a encaminhar para análise: os alterados ainda por analisar que estão anexados à
+   * proposta. Arquivo novo nunca está anexado e fica a analisar (add-proposal-documents).
+   */
   applyInventoryChange(change: InventoryChange, tx: TransactionContext): Promise<{ toAnalyze: string[] }>;
   countByAnalysisStatus(rootFolderId: string): Promise<Record<FileAnalysisStatus, number>>;
   list(opportunityId: string, includeRemoved: boolean): Promise<OpportunityFile[]>;
@@ -74,6 +91,52 @@ export interface FileRepository {
 export interface CostStudySelectionRepository {
   replace(opportunityId: string, input: CostStudySelectionInput): Promise<void>;
   list(opportunityId: string): Promise<CostStudySelectionSummary[]>;
+}
+
+/** Arquivo da oportunidade com o que é preciso para a situação do anexo (add-proposal-documents). */
+export interface AttachmentRecord extends AttachmentFacts {
+  fileId: string; path: string; name: string; section: string | null; revision: string | null; deliveryDate: string | null;
+  size: number; hash: string | null; analyzedHash: string | null;
+  /** Anexo à proposta, quando houver. */
+  attachedAt: Date | null; origin: 'user' | 'migration' | null;
+}
+
+/** Outra oportunidade (ativa) em que o mesmo conteúdo já foi analisado. */
+export interface AnalyzedElsewhere { hash: string; opportunityId: string; folder: string }
+
+export interface ProposalDocumentRepository {
+  /** Arquivos da oportunidade com a situação da análise; `fileIds` restringe, `attachedOnly` só os anexados. */
+  records(opportunityId: string, options?: { fileIds?: string[]; attachedOnly?: boolean }): Promise<AttachmentRecord[]>;
+  /** Oportunidade de cada arquivo dado (para recusar arquivo de outra oportunidade). */
+  owners(fileIds: string[]): Promise<Map<string, string>>;
+  /** Caminho de um arquivo analisado da oportunidade com o mesmo conteúdo, fora o próprio. */
+  sameContent(opportunityId: string, hash: string, exceptFileId: string): Promise<string | null>;
+  /** Outras oportunidades ativas com arquivo analisado do mesmo conteúdo. */
+  analyzedElsewhere(opportunityId: string, hashes: string[]): Promise<AnalyzedElsewhere[]>;
+  /** Grava o hash do conteúdo atual do arquivo (conferido no anexo). */
+  saveHash(fileId: string, hash: string): Promise<void>;
+  /** Anexa (repetir não muda nada); devolve os que foram anexados agora. */
+  attach(opportunityId: string, fileIds: string[], tx: TransactionContext): Promise<string[]>;
+  /** Retira o anexo; false se o arquivo não estava anexado. */
+  detach(opportunityId: string, fileId: string, tx: TransactionContext): Promise<boolean>;
+}
+
+/** Planilha-modelo da pasta de templates (`TEMPLATES_DIR/planilhas`). */
+export interface CostTemplateFile { name: string; size: number; modifiedAt: Date }
+export interface CostTemplateChoice { scope: string; fileName: string; selectedAt: Date }
+
+export interface CostTemplateRepository {
+  list(opportunityId: string): Promise<CostTemplateChoice[]>;
+  save(opportunityId: string, scope: string, fileName: string): Promise<void>;
+  remove(opportunityId: string, scope: string): Promise<boolean>;
+}
+
+/** Leitura da pasta das planilhas-modelo; nunca escreve. */
+export interface CostTemplateSource {
+  /** Planilhas XLSX e XLSM da pasta; pasta ausente devolve lista vazia. */
+  list(): Promise<CostTemplateFile[]>;
+  /** Pasta onde os modelos devem ser colocados. */
+  readonly folder: string;
 }
 
 /** Leitura das pastas, sem abrir o conteúdo dos arquivos. */
@@ -94,17 +157,24 @@ export interface FolderProbe {
   isWritable(path: string): Promise<boolean>;
 }
 
-/** Leitura dos nomes das subpastas (navegação para registrar a pasta raiz); nunca escreve. */
+/** Leitura das pastas para a navegação do registro de pasta raiz; nunca escreve. */
 export interface FolderLister {
   /** Caminho real (links resolvidos), ou null se a pasta não existe ou não pode ser lida. */
   realPath(path: string): Promise<string | null>;
-  /** Nomes das subpastas (só pastas). */
-  subfolders(path: string): Promise<string[]>;
+  /** Nomes das subpastas e dos arquivos de atalho (".lnk") da pasta. */
+  entries(path: string): Promise<{ folders: string[]; links: string[] }>;
+  /** Unidades do computador que existem (C:\, G:\); fora do Windows, "/". */
+  drives(): Promise<string[]>;
+  /** Destinos de atalhos do Google Drive na unidade (<unidade>\.shortcut-targets-by-id\<id>\<nome>). */
+  shortcutTargets(driveRoot: string): Promise<ShortcutTarget[]>;
 }
 
 export const FOLDER_LISTER = Symbol('FOLDER_LISTER');
-/** Raiz de navegação: a pasta de propostas montada no servidor. */
-export const BROWSE_ROOT = Symbol('BROWSE_ROOT');
+/** Locais de navegação configurados (BROWSE_ROOTS, string[]); vazio usa as unidades do computador. */
+export const BROWSE_ROOTS = Symbol('BROWSE_ROOTS');
+/** Pastas do sistema ({ outputDir, templatesDir }) que uma pasta raiz não pode conter. */
+export const SYSTEM_FOLDERS = Symbol('SYSTEM_FOLDERS');
+export interface SystemFolders { outputDir: string; templatesDir: string }
 export const ROOT_FOLDER_REPOSITORY = Symbol('ROOT_FOLDER_REPOSITORY');
 export const INVENTORY_REPOSITORY = Symbol('INVENTORY_REPOSITORY');
 export const OPPORTUNITY_REPOSITORY = Symbol('OPPORTUNITY_REPOSITORY');
@@ -112,4 +182,10 @@ export const FILE_REPOSITORY = Symbol('FILE_REPOSITORY');
 export const COST_STUDY_SELECTION_REPOSITORY = Symbol('COST_STUDY_SELECTION_REPOSITORY');
 export const FILE_SCANNER = Symbol('FILE_SCANNER');
 export const FILE_HASHER = Symbol('FILE_HASHER');
+export const PROPOSAL_DOCUMENT_REPOSITORY = Symbol('PROPOSAL_DOCUMENT_REPOSITORY');
+export const COST_TEMPLATE_REPOSITORY = Symbol('COST_TEMPLATE_REPOSITORY');
+export const COST_TEMPLATE_SOURCE = Symbol('COST_TEMPLATE_SOURCE');
+/** Ajustes do anexo ({ hashBudgetMs }): tempo máximo, por pedido, para conferir o conteúdo dos arquivos anexados. */
+export const PROPOSAL_DOCUMENT_SETTINGS = Symbol('PROPOSAL_DOCUMENT_SETTINGS');
+export interface ProposalDocumentSettings { hashBudgetMs: number }
 export const FOLDER_PROBE = Symbol('FOLDER_PROBE');

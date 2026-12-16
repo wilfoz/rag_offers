@@ -72,8 +72,7 @@ describe.skipIf(noDatabase)('análise do RFP', () => {
   beforeAll(async () => {
     await resetTestDatabase();
     out = fs.mkdtempSync(path.join(os.tmpdir(), 'rag-out-'));
-    process.env.OUTPUT_DIR = out;
-    ({ module, db } = await createTestModule({}, (b) => b.overrideProvider(MODEL_GATEWAY).useValue(gateway)));
+    ({ module, db } = await createTestModule({ OUTPUT_DIR: out }, (b) => b.overrideProvider(MODEL_GATEWAY).useValue(gateway)));
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'rag-rfp-'));
     writeFile(root, `${OP}/${CLIENT}/01 - 14.09.2026/Minuta de Contrato EPC R0.pdf`, buildPdf([
       ['Cláusula 5.1. O prazo de execução das obras deverá ser de 20 (vinte) meses.', 'Cláusula 14.3. A multa deverá ser de 0,05% por dia de atraso.'],
@@ -110,7 +109,6 @@ describe.skipIf(noDatabase)('análise do RFP', () => {
 
   afterAll(async () => {
     await module?.close();
-    delete process.env.OUTPUT_DIR;
     for (const d of [root, out]) if (d) fs.rmSync(d, { recursive: true, force: true });
   });
 

@@ -1,0 +1,41 @@
+/* Preparação da proposta e documentos anexados (add-proposal-documents), pelas variáveis do sistema de design. */
+.prep { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--largura-lateral), 1fr)); gap: var(--space-4) var(--space-8);
+  padding: var(--space-4) 0 var(--space-6); margin-bottom: var(--cabecalho-espaco); border-top: var(--borda-fina) solid var(--color-divider);
+  border-bottom: var(--borda-fina) solid var(--color-divider); }
+.prep > .erro { grid-column: 1 / -1; }
+.prep-step { display: flex; gap: var(--space-3); align-items: flex-start; }
+.prep-num { flex: 0 0 auto; font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: var(--text-display-sm); line-height: 1;
+  color: var(--color-accent-700); }
+.prep-body { flex: 1; min-width: 0; }
+.prep-body .label { margin: 0 0 var(--space-1); }
+.prep-text { margin: 0 0 var(--space-3); font-size: var(--text-base); overflow-wrap: anywhere; }
+.prep-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.prep-body .note { margin-top: var(--space-2); }
+.input-sm { min-height: 30px; padding: 2px var(--space-2); font-size: var(--text-md); width: auto; max-width: 100%; }
+
+.doc-group { margin-top: var(--space-4); }
+.doc-group:first-child { margin-top: 0; }
+td small { display: block; font-size: var(--text-sm); color: var(--color-neutral-700); overflow-wrap: anywhere; }
+.row-actions { text-align: right; white-space: nowrap; }
+.confirm-inline { display: inline-flex; gap: var(--space-2); }
+a.file { color: inherit; text-decoration: none; }
+a.file:hover { text-decoration: underline; }
+
+.attach-dialog { width: min(760px, 100%); max-height: calc(100vh - 2 * var(--space-4)); }
+.attach-dialog .dialog-body { overflow-y: auto; min-height: 0; }
+.attach-tree, .attach-tree ul, .attach-summary, .attach-results { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+.attach-tree ul { margin: 0 0 var(--space-2) calc(var(--icon-md) + var(--space-6)); }
+.tree-folder { border-bottom: var(--borda-fina) solid var(--linha-suave); }
+.tree-row { display: flex; align-items: center; gap: var(--space-1); }
+.tree-toggle { padding: var(--space-1); min-height: 0; }
+.tree-label { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; cursor: pointer; }
+.tree-label input { accent-color: var(--color-accent); }
+.tree-label > i { font-size: var(--icon-md); color: var(--color-accent-700); }
+.tree-label .nm { overflow-wrap: anywhere; }
+.tree-label .meta { margin-left: auto; font-size: var(--text-sm); color: var(--color-neutral-700); white-space: nowrap; }
+.attach-summary li { padding: var(--space-1) 0; font-size: var(--text-base); }
+.attach-results li { padding: var(--space-2) 0; border-bottom: var(--borda-fina) solid var(--linha-suave); }
+.attach-results .nm { overflow-wrap: anywhere; }
+.attach-results small { display: block; font-size: var(--text-sm); color: var(--color-neutral-700); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.attach-results .tag { margin-left: var(--space-2); }
