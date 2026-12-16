@@ -4,8 +4,8 @@
 // Os arquivos vão para OUTPUT_DIR (padrão ./data/saida), em conferencia/<oportunidade>/<data e hora>.
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from '../../../../app.module.js';
-import { AssembleProposal } from '../../application/assemble-proposal.use-case.js';
+import { AppModule } from '../app.module.js';
+import { AssembleProposal } from '../modules/proposal-assembly/application/assemble-proposal.use-case.js';
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);

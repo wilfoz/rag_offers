@@ -16,7 +16,7 @@ import { SelectCostStudy } from '../../../src/modules/inventory/application/sele
 import { MODEL_GATEWAY } from '../../../src/modules/model-gateway/application/ports.js';
 import type { Database } from '../../../src/shared/database/database.js';
 import { MIGRATIONS_DIR } from '../../../src/shared/database/migrate.js';
-import { UNIT_OF_WORK } from '../../../src/shared/database/unit-of-work.js';
+import { UNIT_OF_WORK } from '../../../src/shared/application/unit-of-work.port.js';
 import { ConflictError, InvalidInputError, NotFoundError } from '../../../src/shared/errors/application-errors.js';
 import { TASK_QUEUE } from '../../../src/shared/queue/application/task-queue.port.js';
 import { buildPdf, fakeGateway } from '../../support/documents.js';

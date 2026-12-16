@@ -81,3 +81,43 @@ Um construtor de grafo de imports, `backend/scripts/import-graph.mjs`, lê `back
 ## Migration Plan
 
 Não há migração de banco nem de dados. A ordem segue `tasks.md`: primeiro o teste de arquitetura, que falha com os desvios atuais, depois cada correção, até ele passar. Para desfazer, basta reverter o commit; nada fora do código muda.
+
+## Medição
+
+`npm run architecture-metrics -w backend` antes da mudança (reproduz a medição de 16/12/2026) e depois dela, em 16/12/2026. Ca e Ce contam arquivos; D = |A + I − 1|. As saídas completas ficam em `data/saida/refactor-dependency-direction/` (fora do git).
+
+Por módulo:
+
+| Módulo | D antes | D depois | Ca antes → depois | Ce antes → depois |
+|---|---|---|---|---|
+| `shared` | 0,83 | 0,84 | 87 → 88 | 4 → 4 |
+| `model-gateway` | 0,73 | 0,73 | 20 → 20 | 2 → 2 |
+| `project-page` | 0,48 | 0,48 | 12 → 12 | 6 → 6 |
+| `documents` | 0,46 | 0,43 | 19 → 17 | 12 → 12 |
+| `supplier-quotes` | 0,43 | 0,43 | 3 → 3 | 3 → 3 |
+| `inventory` | 0,26 | 0,26 | 12 → 12 | 18 → 18 |
+| `offer-control` | 0,18 | 0,18 | 3 → 3 | 7 → 7 |
+| `climate` | 0,17 | 0,02 | 3 → 1 | 7 → 8 |
+| `proposal-dashboard` | 0,09 | 0,09 | 1 → 1 | 4 → 4 |
+| `knowledge-search` | 0,09 | 0,01 | 1 → 2 | 9 → 8 |
+| `opportunity-forms` | 0,08 | 0,08 | 3 → 3 | 7 → 7 |
+| `rfp-analysis` | 0,07 | 0,07 | 3 → 3 | 10 → 10 |
+| `cost-extraction` | 0,05 | 0,13 | 3 → 4 | 10 → 9 |
+| `proposal-assembly` | 0,04 | 0,17 | 3 → 5 | 10 → 9 |
+| `cli` (novo) | — | 0,00 | — → 0 | — → 4 |
+
+Sem mudança: `config` (1,00), pacote de planilhas (0,96), `health` (0,50) e raiz da aplicação (0,29).
+
+Critérios da tarefa 6.2:
+
+- Nenhuma camada `application` importa `shared/database` (regra 2). `shared/application` passou de 2 para 17 dependentes, com a porta de transação.
+- Nenhuma aresta entre infraestruturas de módulos diferentes (regra 3). `climate/infrastructure` caiu de Ca 3 para 1, e `documents/infrastructure` de 3 para 1.
+- Só `cli` depende da raiz da aplicação; o grafo de módulos não tem ciclos (regras 4 e 5).
+
+Leitura dos aumentos de D:
+
+- `proposal-assembly` (0,04 → 0,17) e `cost-extraction` (0,05 → 0,13): os scripts de linha de comando saíram de dentro deles e passaram a importá-los de `cli/`. Com isso, Ca sobe (os scripts contam como dependentes) e Ce desce (os imports dos scripts deixam de contar como saída do módulo). I diminui sem que A mude. É o efeito de os pontos de entrada saírem do módulo, não um desvio novo.
+- `shared/database` (0,67 → 0,78 por camada): ganhou `sqlOf`, `toVectorLiteral` e `currentWorkbook`, que são funções concretas usadas por várias infraestruturas. É o lugar previsto para eles na decisão "Utilitários de consulta em `shared/database`".
+- `shared` (0,83 → 0,84): continua no valor esperado para uma pasta de base estável e concreta, como previsto em Non-Goals.
+
+Além do previsto em Decisions: a porta `TaskQueue` (`shared/queue/application`) também recebia o `SqlExecutor` de `shared/database` e passou a receber o `TransactionContext`. O tipo `WorkbookRef` ficou em `shared/domain/value-source.ts`, que já o tinha, e não em `shared/database`: lá ele faria a porta de `climate` importar o banco.

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Database } from '../../../shared/database/database.js';
-import { currentWorkbook } from '../../climate/infrastructure/pg-climate-source.reader.js';
-import { toVectorLiteral } from '../../documents/infrastructure/pg-chunk-vector.repository.js';
+import { currentWorkbook } from '../../../shared/database/current-workbook.query.js';
+import { toVectorLiteral } from '../../../shared/database/vector-literal.js';
 import type { CellDatum, LineData, WorkbookData } from '../domain/page-fields.js';
 import type { ProjectPassage, ProjectSourceReader } from '../application/ports.js';
 

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { fileInRoot } from '../../../shared/domain/file-paths.js';
-import { UNIT_OF_WORK, type UnitOfWork } from '../../../shared/database/unit-of-work.js';
+import { UNIT_OF_WORK, type UnitOfWork } from '../../../shared/application/unit-of-work.port.js';
 import { InvalidInputError, NotFoundError } from '../../../shared/errors/application-errors.js';
 import { TASK_QUEUE, type TaskQueue } from '../../../shared/queue/application/task-queue.port.js';
 import type { OpportunityFile } from '../domain/entities.js';

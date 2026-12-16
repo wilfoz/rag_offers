@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Database } from '../../../shared/database/database.js';
-import { toVectorLiteral } from '../../documents/infrastructure/pg-chunk-vector.repository.js';
+import { toVectorLiteral } from '../../../shared/database/vector-literal.js';
 import type { SearchFilters } from '../domain/search-filters.js';
 import type { FoundPassage, PassageSearch } from '../application/ports.js';
 

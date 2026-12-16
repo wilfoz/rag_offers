@@ -6,11 +6,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from '../../../../app.module.js';
-import { APP_CONFIG, type AppConfig } from '../../../../config/app-config.js';
-import { PROVIDERS, type ProviderName } from '../../../model-gateway/domain/model-task.js';
-import { parseQuestions } from '../../domain/provider-comparison.js';
-import { CompareProviders, type ProviderSpec } from '../../application/compare-providers.use-case.js';
+import { AppModule } from '../app.module.js';
+import { APP_CONFIG, type AppConfig } from '../config/app-config.js';
+import { PROVIDERS, type ProviderName } from '../modules/model-gateway/domain/model-task.js';
+import { parseQuestions } from '../modules/knowledge-search/domain/provider-comparison.js';
+import { CompareProviders, type ProviderSpec } from '../modules/knowledge-search/application/compare-providers.use-case.js';
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);

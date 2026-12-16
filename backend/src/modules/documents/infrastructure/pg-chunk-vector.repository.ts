@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Database } from '../../../shared/database/database.js';
+import { toVectorLiteral } from '../../../shared/database/vector-literal.js';
 import type { ChunkVectorRepository, EmbeddingIndexState } from '../application/ports.js';
-
-export const toVectorLiteral = (v: number[]) => `[${v.map((x) => (Number.isFinite(x) ? x : 0)).join(',')}]`;
 
 @Injectable()
 export class PgChunkVectorRepository implements ChunkVectorRepository {

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Database } from '../../../shared/database/database.js';
-import type { TransactionContext } from '../../../shared/database/unit-of-work.js';
+import type { TransactionContext } from '../../../shared/application/unit-of-work.port.js';
+import { sqlOf } from '../../../shared/database/pg-unit-of-work.js';
 import type {
   AnalyzedElsewhere, AttachmentRecord, CostTemplateChoice, CostTemplateRepository, ProposalDocumentRepository,
 } from '../application/ports.js';
@@ -93,7 +94,7 @@ export class PgProposalDocumentRepository implements ProposalDocumentRepository 
 
   async attach(opportunityId: string, fileIds: string[], tx: TransactionContext): Promise<string[]> {
     if (!fileIds.length) return [];
-    const r = await tx.query<{ file_id: string }>(
+    const r = await sqlOf(tx).query<{ file_id: string }>(
       `INSERT INTO proposal_document (opportunity_id, file_id) SELECT $1, unnest($2::bigint[])
        ON CONFLICT DO NOTHING RETURNING file_id`, [opportunityId, fileIds],
     );
@@ -101,7 +102,7 @@ export class PgProposalDocumentRepository implements ProposalDocumentRepository 
   }
 
   async detach(opportunityId: string, fileId: string, tx: TransactionContext): Promise<boolean> {
-    const r = await tx.query('DELETE FROM proposal_document WHERE opportunity_id = $1 AND file_id = $2', [opportunityId, fileId]);
+    const r = await sqlOf(tx).query('DELETE FROM proposal_document WHERE opportunity_id = $1 AND file_id = $2', [opportunityId, fileId]);
     return (r.rowCount ?? 0) > 0;
   }
 }

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { freshPath, parseProviders } from '../../../src/modules/knowledge-search/infrastructure/cli/compare-providers.js';
+import { freshPath, parseProviders } from '../../../src/cli/compare-providers.js';
 import { parseQuestions, scoreAnswer, summarize, type EvalQuestion } from '../../../src/modules/knowledge-search/domain/provider-comparison.js';
 
 const q: EvalQuestion = { id: 'a', question: 'Prazo?', opportunity: 'X', expectedTerms: ['18 meses'], expectedDocument: 'TR.pdf', expectNotFound: false, validated: true };

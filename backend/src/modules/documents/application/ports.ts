@@ -1,4 +1,4 @@
-import type { TransactionContext } from '../../../shared/database/unit-of-work.js';
+import type { TransactionContext } from '../../../shared/application/unit-of-work.port.js';
 import type { TextUnit, Chunk } from '../domain/chunking.js';
 import type { DocumentKind, DocumentSubtype } from '../domain/document-kind.js';
 import type { ExtractorKind } from '../domain/analysis-scope.js';

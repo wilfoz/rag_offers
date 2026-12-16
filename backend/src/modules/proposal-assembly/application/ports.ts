@@ -1,10 +1,12 @@
 import type { WorkbookRef } from '../../../shared/domain/value-source.js';
 import type { FillInput, FillResult, FilledField, PriceSet } from '../domain/field-map.js';
+import type { Change } from '../domain/revision.js';
 import type { TemplateKind } from '../domain/template-marks.js';
 import type { ClientModelKind, CostFact, FactSet, ModelRow, ValidSuggestion } from '../domain/client-model.js';
 
+export type { Change };
+
 export interface DraftFile { kind: 'PT' | 'PC' | 'histogram' | 'prices' | 'schedule'; name: string }
-export interface Change { key: string; label: string; line: number | null; kind: 'filled' | 'changed' | 'resolved' | 'pending'; before: string | null; after: string | null }
 
 export interface ProposalDraft {
   id: string; opportunityId: string; scope: string; revision: number; status: 'draft' | 'approved'; folder: string; files: DraftFile[];

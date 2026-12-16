@@ -1,5 +1,7 @@
 // Lista de alterações entre duas revisões da proposta, campo a campo (por marcador e linha de transmissão).
-import type { Change } from '../application/ports.js';
+
+/** Alteração de um campo entre duas revisões. */
+export interface Change { key: string; label: string; line: number | null; kind: 'filled' | 'changed' | 'resolved' | 'pending'; before: string | null; after: string | null }
 
 export interface ComparableField { key: string; label: string; line: number | null; status: 'filled' | 'pending'; value: string | null }
 

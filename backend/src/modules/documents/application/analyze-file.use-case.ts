@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
-import { UNIT_OF_WORK, type UnitOfWork } from '../../../shared/database/unit-of-work.js';
+import { UNIT_OF_WORK, type UnitOfWork } from '../../../shared/application/unit-of-work.port.js';
 import { TASK_QUEUE, type TaskQueue } from '../../../shared/queue/application/task-queue.port.js';
 import { ANALYZE_FILE_TASK, analysisTaskKey } from './task-types.js';
 import { costWorkbookScope } from '../../inventory/domain/cost-scope.js';

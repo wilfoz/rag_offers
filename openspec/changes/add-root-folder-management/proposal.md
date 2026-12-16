@@ -8,7 +8,7 @@ Apagar o registro de uma pasta apagaria em cascata tudo o que o sistema gerou pa
 
 ## What Changes
 
-- O formulário passa a se chamar "Pastas de propostas" e abre na lista das pastas registradas (caminho no computador, oportunidades, último inventário), com "Adicionar pasta", que leva ao navegador de pastas, e "Remover" em cada pasta.
+- O formulário passa a se chamar "Pastas de propostas" e abre na lista das pastas registradas (caminho, oportunidades, último inventário), com "Adicionar pasta", que leva ao navegador de pastas, e "Remover" em cada pasta.
 - **Remover** desativa a pasta raiz: ela e as oportunidades dela saem das listas e das páginas, o inventário deixa de rodar e as análises pendentes dos arquivos dela são canceladas. Os dados ficam guardados. Os arquivos originais nunca são tocados.
 - As pastas removidas aparecem numa seção própria, com **Reativar** e **Apagar dados**. Registrar de novo a mesma pasta, pelo navegador ou por "Reativar", reativa a pasta raiz e faz um inventário incremental: o que não mudou não é reanalisado.
 - **Apagar dados** só vale para pasta removida e exige digitar o nome da pasta; apaga o registro e todos os dados gerados para ela.
@@ -29,4 +29,4 @@ Nenhuma.
 - Banco: coluna `root_folder.removed_at` (migração nova).
 - Backend: regra de domínio da remoção e do apagamento; casos de uso de remover, reativar (no registro) e apagar; o inventário recusa pasta removida; rotas `DELETE /api/root-folders/:id` e `POST /api/root-folders/:id/purge`; a lista de pastas devolve as removidas com a data.
 - Frontend: diálogo "Pastas de propostas" e botão da página Oportunidades.
-- Depende de `add-parent-browse-location` (locais de navegação e caminho no computador), que deve ser arquivada antes.
+- Depende de `add-native-folder-browse` (arquivada em 16/12/2026), que trouxe a navegação pelas pastas do computador e substituiu `add-parent-browse-location`.

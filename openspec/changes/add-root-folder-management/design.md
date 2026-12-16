@@ -10,7 +10,7 @@
 
 Arquivos, documentos, trechos, extrações e demais dados não mudam.
 
-Reativar é registrar de novo: quando o caminho (do contêiner ou no computador, como em `add-parent-browse-location`) é o de uma pasta removida, o registro limpa `root_folder.removed_at` e põe um inventário na fila. O inventário já limpa `opportunity.removed_at` das pastas que encontra e compara cada arquivo com o registro anterior, então só o que mudou é reanalisado. Oportunidades que já estavam removidas antes (pasta apagada do disco) continuam removidas se a pasta não existir.
+Reativar é registrar de novo: quando o caminho real é o de uma pasta removida, o registro limpa `root_folder.removed_at` e põe um inventário na fila. O inventário já limpa `opportunity.removed_at` das pastas que encontra e compara cada arquivo com o registro anterior, então só o que mudou é reanalisado. Oportunidades que já estavam removidas antes (pasta apagada do disco) continuam removidas se a pasta não existir.
 
 A pasta removida não entra na recusa de pastas aninhadas, para não impedir o registro de uma pasta vizinha ou mãe. Por isso a reativação verifica a sobreposição com as pastas ativas e é recusada se houver.
 

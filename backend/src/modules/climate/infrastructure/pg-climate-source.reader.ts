@@ -1,24 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { currentWorkbook } from '../../../shared/database/current-workbook.query.js';
 import { Database } from '../../../shared/database/database.js';
 import { spanishMonth, type PrecipClass } from '../domain/precip-comparison.js';
-import type { ClimateRouteCandidate, ClimateSourceReader, MunicipalitySource, ScheduleSource, WorkbookRef } from '../application/ports.js';
+import type { ClimateRouteCandidate, ClimateSourceReader, MunicipalitySource, ScheduleSource } from '../application/ports.js';
 
 type Row = Record<string, unknown>;
 const str = (v: unknown) => (v === null || v === undefined ? null : String(v));
-
-/** Extração concluída da planilha de custo vigente do escopo (indicada pelo orçamentista). */
-export async function currentWorkbook(db: Database, opportunityId: string, scope: string): Promise<WorkbookRef | null> {
-  const r = (await db.query<Row>(
-    `SELECT e.id, e.file_id, e.file_name, coalesce(f.path, e.file_path) AS path, f.revision, e.finished_at
-     FROM cost_study_selection s JOIN extraction e ON e.file_id = s.file_id LEFT JOIN file f ON f.id = e.file_id
-     WHERE s.opportunity_id = $1 AND s.scope = $2 AND s.role = 'current' AND e.source = 'workbook' AND e.status = 'completed'
-     ORDER BY e.finished_at DESC LIMIT 1`, [opportunityId, scope],
-  )).rows[0];
-  return r ? {
-    extractionId: String(r.id), fileId: str(r.file_id), fileName: String(r.file_name), path: str(r.path), revision: str(r.revision),
-    extractedAt: r.finished_at instanceof Date ? r.finished_at.toISOString() : str(r.finished_at),
-  } : null;
-}
 
 /** Lista de municípios de um texto livre ("Fundão/ES, Viana/ES e Serra/ES"). */
 export function splitMunicipalities(text: string): string[] {

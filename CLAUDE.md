@@ -20,7 +20,7 @@ Agente especialista em ofertas e orçamentos de construção de linhas de transm
 | `.claude/skills/` | Skills de fontes oficiais; origem em `.claude/skills/FONTES.md` |
 | `templates/` | Templates de proposta (`20XX-XXX-LT-CLIENTE-PROJETO-PT-R0.docx`, `...-PC-R0.docx`), cópias marcadas (`marcadores/`), fichas em branco (`fichas/`) e Controle de Ofertas (`FI.BRA.GER-06.01B - CONTROLE DE OFERTAS - *.xlsx`). Só na máquina, fora do git: têm contatos e valores reais |
 | `Prototipagem/` | Protótipo das telas e sistema de design Broadsheet; referência visual da aplicação, não alterar |
-| `backend/` | API NestJS (ESM) e processo trabalhador, em camadas por módulo (`src/modules/<módulo>/{domain,application,infrastructure,presentation}`); migrações SQL em `backend/migrations/` |
+| `backend/` | API NestJS (ESM) e processo trabalhador, em camadas por módulo (`src/modules/<módulo>/{domain,application,infrastructure,presentation}`); comandos de linha de comando em `src/cli/`; migrações SQL em `backend/migrations/`; regras de dependência verificadas em `test/architecture/` (métricas com `npm run architecture-metrics -w backend`) |
 | `frontend/` | Aplicação Angular (`src/app/{core,features,shared}`); `src/styles/broadsheet.css` é cópia gerada da folha do protótipo |
 | `packages/spreadsheets/` | Biblioteca de planilhas: `src/lib` copiada do `lt-ofertas-dashboard`, sem edição (origem em `ORIGEM.md`); `src/extraction` é a extração nova, pelo mapa `maps/calculo-lt.json` |
 | `data/` | Arquivos gerados (`data/saida`), valores de controle das pilotos (`pilot-control-values.json`) e a cópia de teste `data/propostas`, sem uso no fluxo normal; fora do git |

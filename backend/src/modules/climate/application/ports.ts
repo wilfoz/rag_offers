@@ -1,3 +1,4 @@
+import type { WorkbookRef } from '../../../shared/domain/value-source.js';
 import type { LonLat } from '../domain/geo.js';
 import type { DailySeries, MonthlyClimate } from '../domain/monthly-climate.js';
 import type { PrecipClass } from '../domain/precip-comparison.js';
@@ -13,7 +14,7 @@ export interface ClimateRouteCandidate extends RouteCandidate {
 }
 
 /** Arquivo da planilha de custo vigente usada na comparação e no comentário. */
-export interface WorkbookRef { extractionId: string; fileId: string | null; fileName: string; path: string | null; revision: string | null; extractedAt: string | null }
+export type { WorkbookRef };
 
 export interface ScheduleSource {
   workbook: WorkbookRef | null;

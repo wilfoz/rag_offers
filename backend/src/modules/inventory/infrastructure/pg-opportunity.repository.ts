@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Database } from '../../../shared/database/database.js';
-import type { TransactionContext } from '../../../shared/database/unit-of-work.js';
+import type { TransactionContext } from '../../../shared/application/unit-of-work.port.js';
+import { sqlOf } from '../../../shared/database/pg-unit-of-work.js';
 import type {
   CostStudySelectionRepository, FileRepository, InventoryChange, LocatedFile, OpportunityRecord, OpportunityRepository, SpreadsheetFile,
 } from '../application/ports.js';
@@ -112,7 +113,7 @@ export class PgFileRepository implements FileRepository {
     const toAnalyze: string[] = [];
     for (let i = 0; i < c.added.length; i += 500) {
       const batch = c.added.slice(i, i + 500);
-      const r = await tx.query<{ id: string; analysis_status: FileAnalysisStatus }>(
+      const r = await sqlOf(tx).query<{ id: string; analysis_status: FileAnalysisStatus }>(
         `INSERT INTO file (opportunity_id, path, name, extension, size, modified_at, section, delivery_date, revision, analysis_status, state)
          SELECT $1::bigint, *, 'new' FROM unnest($2::text[], $3::text[], $4::text[], $5::bigint[], $6::timestamptz[], $7::text[], $8::date[], $9::text[], $10::text[])
          RETURNING id, analysis_status`,
@@ -121,23 +122,23 @@ export class PgFileRepository implements FileRepository {
           batch.map((a) => a.analysisStatus)],
       );
       // Arquivo novo ainda não está anexado à proposta: fica a analisar, sem entrar na fila (add-proposal-documents).
-      await tx.query(
+      await sqlOf(tx).query(
         `INSERT INTO file_event (inventory_id, file_id, state, queued)
          SELECT $1, a.id, 'new', false FROM file a WHERE a.id = ANY($2::bigint[])`,
         [c.inventoryId, r.rows.map((x) => x.id)],
       );
     }
     if (c.unchangedIds.length) {
-      await tx.query(`UPDATE file SET state = 'unchanged' WHERE id = ANY($1::bigint[]) AND state <> 'unchanged'`, [c.unchangedIds]);
+      await sqlOf(tx).query(`UPDATE file SET state = 'unchanged' WHERE id = ANY($1::bigint[]) AND state <> 'unchanged'`, [c.unchangedIds]);
     }
     for (const x of c.confirmed) {
-      await tx.query(
+      await sqlOf(tx).query(
         `UPDATE file SET state = 'unchanged', modified_at = $2, hash = $3, removed_at = NULL, updated_at = now() WHERE id = $1`,
         [x.id, x.modifiedAt, x.hash],
       );
     }
     for (const { known, seen, hash } of c.changed) {
-      const r = await tx.query<{ analysis_status: FileAnalysisStatus; attached: boolean }>(
+      const r = await sqlOf(tx).query<{ analysis_status: FileAnalysisStatus; attached: boolean }>(
         `UPDATE file SET state = 'changed', size = $2, modified_at = $3, hash = $4, removed_at = NULL,
            analysis_status = CASE WHEN analysis_status = 'analyzed' THEN 'pending' ELSE analysis_status END, updated_at = now()
          WHERE id = $1 RETURNING analysis_status, EXISTS (SELECT 1 FROM proposal_document p WHERE p.file_id = file.id) AS attached`,
@@ -146,14 +147,14 @@ export class PgFileRepository implements FileRepository {
       // Só o anexado à proposta volta para a fila; os demais ficam a analisar se forem anexados.
       const queued = r.rows[0].analysis_status === 'pending' && r.rows[0].attached;
       if (queued) toAnalyze.push(known.id);
-      await tx.query(
+      await sqlOf(tx).query(
         `INSERT INTO file_event (inventory_id, file_id, state, size_before, modified_before, queued) VALUES ($1, $2, 'changed', $3, $4, $5)`,
         [c.inventoryId, known.id, known.size, known.modifiedAt, queued],
       );
     }
     if (c.removedIds.length) {
-      await tx.query(`UPDATE file SET state = 'removed', removed_at = now(), updated_at = now() WHERE id = ANY($1::bigint[])`, [c.removedIds]);
-      await tx.query(
+      await sqlOf(tx).query(`UPDATE file SET state = 'removed', removed_at = now(), updated_at = now() WHERE id = ANY($1::bigint[])`, [c.removedIds]);
+      await sqlOf(tx).query(
         `INSERT INTO file_event (inventory_id, file_id, state) SELECT $1, id, 'removed' FROM unnest($2::bigint[]) AS id`,
         [c.inventoryId, c.removedIds],
       );

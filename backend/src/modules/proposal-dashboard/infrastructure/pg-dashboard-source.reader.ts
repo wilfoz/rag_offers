@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Database } from '../../../shared/database/database.js';
 import type { WorkbookRef } from '../../../shared/domain/value-source.js';
-import { currentWorkbook } from '../../climate/infrastructure/pg-climate-source.reader.js';
+import { currentWorkbook } from '../../../shared/database/current-workbook.query.js';
 import type { DashboardData, Datum, MonthValue } from '../domain/dashboard.js';
 import type { DashboardSourceReader } from '../application/ports.js';
 

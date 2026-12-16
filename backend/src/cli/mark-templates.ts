@@ -2,8 +2,8 @@
 // Uso: npm run mark-templates -w backend [-- --dir <pasta dos templates>] [--force]
 import fs from 'node:fs';
 import path from 'node:path';
-import { TEMPLATE_FILES, type TemplateKind } from '../../domain/template-marks.js';
-import { markTemplate } from '../mark-templates.js';
+import { TEMPLATE_FILES, type TemplateKind } from '../modules/proposal-assembly/domain/template-marks.js';
+import { markTemplate } from '../modules/proposal-assembly/infrastructure/mark-templates.js';
 
 const args = process.argv.slice(2);
 const dirArg = args.indexOf('--dir');

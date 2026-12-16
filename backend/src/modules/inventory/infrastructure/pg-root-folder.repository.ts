@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Database } from '../../../shared/database/database.js';
-import type { TransactionContext } from '../../../shared/database/unit-of-work.js';
+import type { TransactionContext } from '../../../shared/application/unit-of-work.port.js';
+import { sqlOf } from '../../../shared/database/pg-unit-of-work.js';
 import type { InventoryCounts, InventoryRepository, RootFolderOverview, RootFolderRepository } from '../application/ports.js';
 import type { InventoryRun, RootFolder } from '../domain/entities.js';
 
@@ -56,25 +57,25 @@ export class PgRootFolderRepository implements RootFolderRepository {
   }
 
   async deactivate(id: string, tx: TransactionContext): Promise<{ fileIds: string[] }> {
-    await tx.query('UPDATE root_folder SET removed_at = coalesce(removed_at, now()) WHERE id = $1', [id]);
-    await tx.query('UPDATE opportunity SET removed_at = now() WHERE root_folder_id = $1 AND removed_at IS NULL', [id]);
-    return { fileIds: (await tx.query<{ id: string }>(FILES_OF_ROOT, [id])).rows.map((r) => r.id) };
+    await sqlOf(tx).query('UPDATE root_folder SET removed_at = coalesce(removed_at, now()) WHERE id = $1', [id]);
+    await sqlOf(tx).query('UPDATE opportunity SET removed_at = now() WHERE root_folder_id = $1 AND removed_at IS NULL', [id]);
+    return { fileIds: (await sqlOf(tx).query<{ id: string }>(FILES_OF_ROOT, [id])).rows.map((r) => r.id) };
   }
 
   async reactivate(id: string, tx?: TransactionContext): Promise<void> {
-    await (tx ?? this.db).query('UPDATE root_folder SET removed_at = NULL WHERE id = $1', [id]);
+    await (tx ? sqlOf(tx) : this.db).query('UPDATE root_folder SET removed_at = NULL WHERE id = $1', [id]);
   }
 
   async lockActive(id: string, tx: TransactionContext): Promise<boolean> {
-    const r = await tx.query<{ active: boolean }>('SELECT removed_at IS NULL AS active FROM root_folder WHERE id = $1 FOR SHARE', [id]);
+    const r = await sqlOf(tx).query<{ active: boolean }>('SELECT removed_at IS NULL AS active FROM root_folder WHERE id = $1 FOR SHARE', [id]);
     return !!r.rows[0]?.active;
   }
 
   async purge(id: string, tx: TransactionContext): Promise<{ fileIds: string[] }> {
-    const fileIds = (await tx.query<{ id: string }>(FILES_OF_ROOT, [id])).rows.map((r) => r.id);
+    const fileIds = (await sqlOf(tx).query<{ id: string }>(FILES_OF_ROOT, [id])).rows.map((r) => r.id);
     // A escolha da planilha vigente trava a exclusão do arquivo (ON DELETE RESTRICT): sai antes da cascata.
-    await tx.query('DELETE FROM cost_study_selection WHERE opportunity_id IN (SELECT id FROM opportunity WHERE root_folder_id = $1)', [id]);
-    await tx.query('DELETE FROM root_folder WHERE id = $1', [id]);
+    await sqlOf(tx).query('DELETE FROM cost_study_selection WHERE opportunity_id IN (SELECT id FROM opportunity WHERE root_folder_id = $1)', [id]);
+    await sqlOf(tx).query('DELETE FROM root_folder WHERE id = $1', [id]);
     return { fileIds };
   }
 }

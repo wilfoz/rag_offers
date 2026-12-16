@@ -1,6 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../../config/app-config.js';
+import type { TransactionContext } from '../../application/unit-of-work.port.js';
 import { Database, type SqlExecutor } from '../../database/database.js';
+import { sqlOf } from '../../database/pg-unit-of-work.js';
 import { NEW_TASK_CHANNEL, type EnqueueOptions, type TaskQueue } from '../application/task-queue.port.js';
 import { retryDelaySeconds, type Task, type TaskStatus } from '../domain/task.js';
 
@@ -22,7 +24,8 @@ export class PgTaskQueue implements TaskQueue {
     @Inject(APP_CONFIG) private readonly config: Pick<AppConfig, 'queueLockTimeoutMin'>,
   ) {}
 
-  async enqueue<P extends object>(type: string, payload: P, options: EnqueueOptions = {}, ex: SqlExecutor = this.db) {
+  async enqueue<P extends object>(type: string, payload: P, options: EnqueueOptions = {}, tx?: TransactionContext) {
+    const ex: SqlExecutor = tx ? sqlOf(tx) : this.db;
     const ins = await ex.query<TaskRow>(
       `INSERT INTO task (type, payload, key, max_attempts) VALUES ($1, $2, $3, $4)
        ON CONFLICT (key) WHERE key IS NOT NULL AND status IN ('pending', 'running') DO NOTHING
@@ -37,7 +40,8 @@ export class PgTaskQueue implements TaskQueue {
     return { task: toTask<P>(active.rows[0]), created: false };
   }
 
-  async enqueueMany(type: string, items: { payload: object; key: string }[], ex: SqlExecutor = this.db): Promise<number> {
+  async enqueueMany(type: string, items: { payload: object; key: string }[], tx?: TransactionContext): Promise<number> {
+    const ex: SqlExecutor = tx ? sqlOf(tx) : this.db;
     if (!items.length) return 0;
     const r = await ex.query(
       `INSERT INTO task (type, payload, key)
@@ -88,7 +92,8 @@ export class PgTaskQueue implements TaskQueue {
     return status;
   }
 
-  async cancelPending(keys: string[], ex: SqlExecutor = this.db): Promise<number> {
+  async cancelPending(keys: string[], tx?: TransactionContext): Promise<number> {
+    const ex: SqlExecutor = tx ? sqlOf(tx) : this.db;
     if (!keys.length) return 0;
     const r = await ex.query(
       `UPDATE task SET status = 'cancelled', finished_at = now() WHERE key = ANY($1::text[]) AND status = 'pending'`, [keys],

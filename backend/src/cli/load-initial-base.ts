@@ -1,12 +1,12 @@
 // Carga inicial, feita uma única vez, a partir de BASE/base.json.
-// Uso: DATABASE_URL=… node backend/dist/modules/cost-extraction/infrastructure/cli/load-initial-base.js <caminho do base.json>
+// Uso: DATABASE_URL=… node backend/dist/cli/load-initial-base.js <caminho do base.json>
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { Database } from '../../../../shared/database/database.js';
-import { migrate } from '../../../../shared/database/migrate.js';
-import { LoadInitialBase } from '../../application/load-initial-base.use-case.js';
-import type { BaseFile } from '../../domain/initial-load.js';
-import { PgInitialLoadRepository } from '../pg-initial-load.repository.js';
+import { Database } from '../shared/database/database.js';
+import { migrate } from '../shared/database/migrate.js';
+import { LoadInitialBase } from '../modules/cost-extraction/application/load-initial-base.use-case.js';
+import type { BaseFile } from '../modules/cost-extraction/domain/initial-load.js';
+import { PgInitialLoadRepository } from '../modules/cost-extraction/infrastructure/pg-initial-load.repository.js';
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const file = process.argv[2];

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { UNIT_OF_WORK, type UnitOfWork } from '../../../shared/database/unit-of-work.js';
+import { UNIT_OF_WORK, type UnitOfWork } from '../../../shared/application/unit-of-work.port.js';
 import { InvalidInputError, NotFoundError } from '../../../shared/errors/application-errors.js';
 import type { RootFolder } from '../domain/entities.js';
 import { inventoryRefusal } from '../domain/root-folder-removal.js';

@@ -1,4 +1,4 @@
-import type { TransactionContext } from '../../../shared/database/unit-of-work.js';
+import type { TransactionContext } from '../../../shared/application/unit-of-work.port.js';
 import type { ShortcutTarget } from '../domain/browse-locations.js';
 import type { CostStudySelectionInput } from '../domain/cost-study-selection.js';
 import type { CostStudySelectionSummary, InventoryRun, Opportunity, OpportunityFile, RootFolder } from '../domain/entities.js';

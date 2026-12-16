@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { UNIT_OF_WORK, type UnitOfWork } from '../../../shared/database/unit-of-work.js';
+import { UNIT_OF_WORK, type UnitOfWork } from '../../../shared/application/unit-of-work.port.js';
 import { InvalidInputError, NotFoundError } from '../../../shared/errors/application-errors.js';
 import { TASK_QUEUE, type TaskQueue } from '../../../shared/queue/application/task-queue.port.js';
 import type { RootFolder } from '../domain/entities.js';

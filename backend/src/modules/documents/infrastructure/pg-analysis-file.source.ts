@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Database } from '../../../shared/database/database.js';
-import type { TransactionContext } from '../../../shared/database/unit-of-work.js';
+import type { TransactionContext } from '../../../shared/application/unit-of-work.port.js';
+import { sqlOf } from '../../../shared/database/pg-unit-of-work.js';
 import { fileInRoot } from '../../../shared/domain/file-paths.js';
 import type { AnalysisFile, AnalysisFileSource } from '../application/ports.js';
 
@@ -27,7 +28,7 @@ export class PgAnalysisFileSource implements AnalysisFileSource {
   }
 
   async markAnalyzed(fileId: string, v: { size: number; modifiedAt: Date; hash: string | null }, tx: TransactionContext) {
-    await tx.query(
+    await sqlOf(tx).query(
       `UPDATE file SET analysis_status = 'analyzed', analyzed_at = now(), analyzed_size = $2, analyzed_modified_at = $3,
               analyzed_hash = $4, hash = COALESCE(hash, $4), updated_at = now()
        WHERE id = $1 AND analysis_status IN ('pending', 'analyzed')`, [fileId, v.size, v.modifiedAt, v.hash],
